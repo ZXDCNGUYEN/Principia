@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BarChart3, Check, ChevronDown, Cloud, CloudOff, Flame, Globe, LogOut, Plus, Settings, Zap } from 'lucide-react';
+import { BarChart3, Check, ChevronDown, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Settings, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
 import type { SyncState } from '../progress/useStudyData';
 import { Avatar } from './Avatar';
 import { PrincipiaLogo } from './PrincipiaLogo';
+import { PALETTES, useTheme } from '../theme/ThemeContext';
 
 export type ActiveView = 'studio' | 'library' | 'graph' | 'compiler' | 'history' | 'progress' | 'settings';
 
@@ -80,6 +81,107 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean; onChange?: (lang: L
               {l.id === lang && <Check className="h-4 w-4 text-blue-700" aria-hidden="true" />}
             </button>
           ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const AppearancePanel: React.FC = () => {
+  const { t } = useI18n();
+  const { mode, palette, setMode, setPalette } = useTheme();
+  const current = PALETTES.find((p) => p.id === palette)!;
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-950">
+          <Palette className="h-4 w-4 text-blue-700" aria-hidden="true" />
+          {t('theme.appearance')}
+        </div>
+        <span className="truncate text-xs font-medium text-slate-500">{t(`theme.${current.id}`)}</span>
+      </div>
+
+      <div>
+        <div className="mb-2 text-xs font-medium text-slate-500">{t('theme.lighting')}</div>
+        <div role="radiogroup" aria-label={t('theme.lighting')} className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+          {(['light', 'dark'] as const).map((m) => {
+            const Icon = m === 'light' ? Sun : Moon;
+            const active = mode === m;
+            return (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setMode(m)}
+                className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  active ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${active && m === 'light' ? 'text-amber-500' : ''}`} aria-hidden="true" />
+                {t(`theme.${m}`)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 text-xs font-medium text-slate-500">{t('theme.palette')}</div>
+        <div role="radiogroup" aria-label={t('theme.palette')} className="space-y-2">
+          {PALETTES.map((p) => {
+            const active = palette === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setPalette(p.id)}
+                className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  active ? 'border-blue-300 bg-blue-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <span className="h-5 w-5 shrink-0 rounded-full ring-2 ring-white" style={{ backgroundColor: p.swatch }} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-slate-950">{t(`theme.${p.id}`)}</span>
+                  <span className="block truncate text-xs text-slate-500">{t(`theme.${p.id}Desc`)}</span>
+                </span>
+                {active && <Check className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ThemeMenu: React.FC = () => {
+  const { t } = useI18n();
+  const { mode, palette } = useTheme();
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss(open, () => setOpen(false));
+  const swatch = PALETTES.find((p) => p.id === palette)!.swatch;
+  const ModeIcon = mode === 'dark' ? Moon : Sun;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={t('nav.theme')}
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:text-sm"
+      >
+        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: swatch }} aria-hidden="true" />
+        <ModeIcon className={`h-4 w-4 ${mode === 'dark' ? 'text-slate-500' : 'text-amber-500'}`} aria-hidden="true" />
+        <span className="hidden xl:inline">{t('nav.theme')}</span>
+      </button>
+      {open && (
+        <div role="dialog" aria-label={t('theme.appearance')} className="menu-pop absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10">
+          <AppearancePanel />
         </div>
       )}
     </div>
@@ -206,7 +308,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewPro
           }}
           className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded font-display text-xl font-semibold tracking-tight text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
-          <PrincipiaLogo className="h-7 w-7 shrink-0" />
+          <PrincipiaLogo className="logo-mark h-7 w-7 shrink-0" />
           <span className="hidden sm:inline">Principia</span>
         </a>
 
@@ -243,6 +345,8 @@ export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewPro
             </button>
           )}
 
+          <ThemeMenu />
+
           <LanguageSwitcher
             compact
             onChange={(lang) => {
@@ -250,38 +354,29 @@ export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewPro
             }}
           />
 
+          {auth.status === 'authed' ? (
+            <UserMenu onNavigate={onNavigate} syncState={syncState} points={points} />
+          ) : auth.status === 'guest' ? (
+            <button
+              type="button"
+              onClick={() => auth.openAuth('login')}
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
+            >
+              <UserCircle2 className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('nav.account')}</span>
+            </button>
+          ) : (
+            <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100" aria-hidden="true" />
+          )}
           <button
             type="button"
             onClick={onNewProblem}
             aria-label={t('nav.newProblem')}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:text-sm"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white shadow-sm shadow-blue-900/20 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:text-sm"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden md:inline">{t('nav.newProblem')}</span>
+            <span className="hidden sm:inline">{t('nav.newProblem')}</span>
           </button>
-
-          {auth.status === 'authed' ? (
-            <UserMenu onNavigate={onNavigate} syncState={syncState} points={points} />
-          ) : auth.status === 'guest' ? (
-            <>
-              <button
-                type="button"
-                onClick={() => auth.openAuth('login')}
-                className="inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:text-sm"
-              >
-                {t('nav.login')}
-              </button>
-              <button
-                type="button"
-                onClick={() => auth.openAuth('register')}
-                className="hidden h-9 items-center whitespace-nowrap rounded-lg bg-slate-900 px-3 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 xl:inline-flex"
-              >
-                {t('nav.signup')}
-              </button>
-            </>
-          ) : (
-            <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100" aria-hidden="true" />
-          )}
         </div>
       </div>
 

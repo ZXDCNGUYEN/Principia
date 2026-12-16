@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRight, Compass, Flame, ImagePlus, RefreshCw, Target, Upload, X } from 'lucide-react';
 import { MATH_SYMBOLS, STEM_SAMPLES, type StemSampleProblem } from '../data/stemSamples';
 import { localizeSample, localizeSymbolTitle } from '../i18n/content';
@@ -42,6 +42,8 @@ interface ProblemIntakeProps {
   todaySteps?: number;
   dailyGoal?: number;
   streak?: number;
+  /** Incremented by the New Problem button to focus the problem box. */
+  focusSignal?: number;
 }
 
 const SUBJECTS: Subject[] = ['calculus', 'physics', 'chemistry', 'it'];
@@ -70,10 +72,17 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
   todaySteps = 0,
   dailyGoal = 10,
   streak = 0,
+  focusSignal = 0,
 }) => {
   const { t, lang } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!focusSignal) return;
+    const id = window.setTimeout(() => textareaRef.current?.focus({ preventScroll: true }), 80);
+    return () => window.clearTimeout(id);
+  }, [focusSignal]);
 
   const handleFileSelected = (file: File | undefined) => {
     if (!file) return;

@@ -9,8 +9,7 @@ import {
   KeyRound,
   Loader2,
   Lock,
-  LogIn,
-  ShieldCheck,
+  Sparkles,
   Smile,
   User,
   UserPlus,
@@ -21,6 +20,7 @@ import { apiRequest, authErrorMessage, friendlyName, passwordStrength } from '..
 import { useI18n } from '../i18n/core';
 import { Mascot } from './Mascot';
 import { useToast } from './Toasts';
+import { onAiUsageChange, readAiUsage, resetAiUsage } from '../utils/aiUsage';
 
 /* ------------------------------------------------------------------ */
 /* Google Identity Services (only when GOOGLE_CLIENT_ID is configured) */
@@ -100,7 +100,7 @@ const FieldLabel: React.FC<{ htmlFor: string; children: React.ReactNode; aside?:
   aside,
 }) => (
   <div className="mb-2 flex items-end justify-between gap-3">
-    <label htmlFor={htmlFor} className="text-[15px] font-bold text-[#1B2A4A]">
+    <label htmlFor={htmlFor} className="text-sm font-semibold text-slate-900">
       {children}
     </label>
     {aside}
@@ -116,16 +116,16 @@ interface TextFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
 const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
   ({ icon: Icon, trailing, invalid, className = '', ...rest }, ref) => (
     <div
-      className={`flex h-[52px] items-center gap-3 rounded-2xl border-2 bg-[#F6F8FC] px-4 transition-colors focus-within:bg-white ${
-        invalid ? 'border-red-300 focus-within:border-red-400' : 'border-[#E1E7F0] focus-within:border-[#2F80ED]'
+      className={`flex h-12 items-center gap-3 rounded-xl border bg-slate-50 px-4 transition-colors focus-within:bg-white ${
+        invalid ? 'border-red-300 focus-within:border-red-400' : 'border-slate-200 focus-within:border-blue-500'
       } ${className}`}
     >
-      <Icon className="h-5 w-5 shrink-0 text-[#4A5D7E]" aria-hidden="true" />
+      <Icon className="h-5 w-5 shrink-0 text-slate-600" aria-hidden="true" />
       <input
         ref={ref}
         {...rest}
         aria-invalid={invalid || undefined}
-        className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-[#1B2A4A] placeholder:text-[#9AA8BF] focus:outline-none"
+        className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
       />
       {trailing}
     </div>
@@ -147,7 +147,7 @@ const PasswordField: React.FC<
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? hideLabel : showLabel}
-          className="rounded-full p-1 text-[#4A5D7E] hover:text-[#1B2A4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F80ED]"
+          className="rounded-full p-1 text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
           {visible ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
         </button>
@@ -168,7 +168,7 @@ const PrimaryButton: React.FC<{
     type={type}
     onClick={onClick}
     disabled={busy || disabled}
-    className="relative inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#1C7CF4] text-lg font-extrabold text-white shadow-[0_4px_0_#0B5FC4] transition-[transform,box-shadow,background-color] hover:bg-[#1272EC] active:translate-y-[3px] active:shadow-[0_1px_0_#0B5FC4] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2F80ED]/30"
+    className="relative inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-blue-600 text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30"
   >
     {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Icon className="h-5 w-5" aria-hidden="true" />}
     <span>{children}</span>
@@ -178,9 +178,9 @@ const PrimaryButton: React.FC<{
 const StrengthMeter: React.FC<{ password: string }> = ({ password }) => {
   const { t } = useI18n();
   const score = passwordStrength(password);
-  if (!password) return <p className="mt-2 text-xs text-[#6B7A93]">{t('auth.pwRules')}</p>;
+  if (!password) return <p className="mt-2 text-xs text-slate-500">{t('auth.pwRules')}</p>;
   const labels = [t('auth.strengthWeak'), t('auth.strengthWeak'), t('auth.strengthFair'), t('auth.strengthGood'), t('auth.strengthStrong')];
-  const colors = ['#DC3C3D', '#DC3C3D', '#F18A59', '#2F80ED', '#0AAC23'];
+  const colors = ['#DC3C3D', '#DC3C3D', '#F18A59', 'var(--color-blue-500)', '#0AAC23'];
   return (
     <div className="mt-2 space-y-1.5" aria-live="polite">
       <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
@@ -188,11 +188,11 @@ const StrengthMeter: React.FC<{ password: string }> = ({ password }) => {
           <span
             key={i}
             className="h-1.5 rounded-full transition-colors"
-            style={{ backgroundColor: i <= Math.max(1, score) ? colors[score] : '#E1E7F0' }}
+            style={{ backgroundColor: i <= Math.max(1, score) ? colors[score] : 'var(--color-slate-200)' }}
           />
         ))}
       </div>
-      <p className="text-xs text-[#6B7A93]">
+      <p className="text-xs text-slate-500">
         {t('auth.strength', { level: labels[score] })} · {t('auth.pwRules')}
       </p>
     </div>
@@ -203,67 +203,73 @@ const StrengthMeter: React.FC<{ password: string }> = ({ password }) => {
 /* Illustrated side panel                                              */
 /* ------------------------------------------------------------------ */
 
-const IllustrationPanel: React.FC = () => {
-  const { t } = useI18n();
-  const tips = [t('auth.tip1'), t('auth.tip2'), t('auth.tip3'), t('auth.tip4')];
-  const [tipIndex, setTipIndex] = useState(0);
+const GoogleGlyph: React.FC = () => (
+  <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
+    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+  </svg>
+);
 
+/* ------------------------------------------------------------------ */
+/* AI usage tab                                                        */
+/* ------------------------------------------------------------------ */
+
+const AiUsagePanel: React.FC = () => {
+  const { t, formatNumber } = useI18n();
+  const [usage, setUsage] = useState(readAiUsage);
+  const [status, setStatus] = useState<'checking' | 'ready' | 'offline'>('checking');
+
+  useEffect(() => onAiUsageChange(() => setUsage(readAiUsage())), []);
   useEffect(() => {
-    const id = window.setInterval(() => setTipIndex((i) => (i + 1) % 4), 4500);
-    return () => window.clearInterval(id);
+    let cancelled = false;
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((d: { hasApiKey?: boolean }) => !cancelled && setStatus(d.hasApiKey ? 'ready' : 'offline'))
+      .catch(() => !cancelled && setStatus('offline'));
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  const statusLabel = status === 'ready' ? t('auth.usageReady') : status === 'offline' ? t('auth.usageOffline') : t('auth.usageChecking');
+  const statusColor = status === 'ready' ? 'bg-emerald-500' : status === 'offline' ? 'bg-amber-500' : 'bg-slate-400';
+
   return (
-    <div className="auth-grid relative hidden min-h-[620px] flex-col items-center overflow-hidden bg-[#EEF5FF] px-8 pb-8 pt-10 md:flex">
-      {/* decorative shapes */}
-      <svg className="absolute right-10 top-10 h-12 w-14 rotate-6 text-[#2F80ED]" viewBox="0 0 56 48" fill="none" aria-hidden="true">
-        <path d="M4 16V4h14M52 32v12H38" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M38 4h14v12M18 44H4V32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
-      </svg>
-      <span className="absolute left-8 top-[46%] select-none font-display text-4xl font-bold text-[#2F80ED]/25" aria-hidden="true">∫</span>
-      <span className="absolute right-10 top-[42%] select-none font-display text-3xl font-bold text-[#F97316]/35" aria-hidden="true">π</span>
-      <span className="absolute bottom-24 left-12 select-none font-display text-3xl font-bold text-[#0AAC23]/30" aria-hidden="true">Σ</span>
-      <svg className="absolute bottom-24 right-8 h-8 w-16 text-[#F97316]" viewBox="0 0 64 32" fill="none" aria-hidden="true">
-        <path d="M18 4 6 16l12 12M46 4l12 12-12 12" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-
-      {/* speech bubble */}
-      <div className="relative z-10 w-full max-w-[360px] rounded-[22px] border-[2.5px] border-[#2F80ED] bg-white px-6 pb-4 pt-5 shadow-[0_6px_0_rgba(47,128,237,0.12)]">
-        <p key={tipIndex} className="tip-fade min-h-[56px] text-[19px] font-extrabold leading-snug text-[#1B2A4A]">
-          {tips[tipIndex]}
-        </p>
-        <div className="mt-3 flex items-center gap-1.5" role="tablist" aria-label="Tips">
-          {tips.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={i === tipIndex}
-              aria-label={`${i + 1}`}
-              onClick={() => setTipIndex(i)}
-              className={`h-2 rounded-full transition-all ${i === tipIndex ? 'w-6 bg-[#1C7CF4]' : 'w-2 bg-[#BFD7F8] hover:bg-[#93BBF2]'}`}
-            />
-          ))}
-        </div>
-        <span
-          className="absolute -bottom-[11px] left-[84px] h-5 w-5 rotate-45 border-b-[2.5px] border-r-[2.5px] border-[#2F80ED] bg-white"
-          aria-hidden="true"
-        />
+    <div className="mt-5 space-y-4">
+      <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-relaxed text-slate-700">{t('auth.usageIntro')}</p>
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+        <span className="text-sm font-medium text-slate-600">{t('auth.usageStatus')}</span>
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <span className={`h-2.5 w-2.5 rounded-full ${statusColor}`} aria-hidden="true" />
+          {statusLabel}
+        </span>
       </div>
-
-      <Mascot className="relative z-10 mt-6 w-[260px] max-w-full" />
-
-      <div className="relative z-10 mt-auto flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-[#4A5D7E] ring-1 ring-[#D6E4F7]">
-        <ShieldCheck className="h-4 w-4 text-[#0AAC23]" aria-hidden="true" />
-        <span>{t('auth.securityNote')}</span>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { label: t('auth.usageToday'), value: usage.today },
+          { label: t('auth.usageTotal'), value: usage.total },
+          { label: t('auth.usageHints'), value: usage.step },
+          { label: t('auth.usageGenerated'), value: usage.generate },
+        ].map((item) => (
+          <div key={item.label} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <div className="font-mono text-2xl font-semibold tabular-nums text-slate-950">{formatNumber(item.value)}</div>
+            <div className="mt-0.5 text-xs leading-snug text-slate-500">{item.label}</div>
+          </div>
+        ))}
       </div>
+      <p className="text-xs leading-relaxed text-slate-500">{t('auth.usageNote')}</p>
+      <button
+        type="button"
+        onClick={resetAiUsage}
+        className="text-sm font-semibold text-blue-600 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      >
+        {t('auth.usageReset')}
+      </button>
     </div>
   );
 };
-
-/* ------------------------------------------------------------------ */
-/* Recovery-code step                                                  */
-/* ------------------------------------------------------------------ */
 
 const RecoveryCodeStep: React.FC<{ code: string; username: string; isReset: boolean; onDone: () => void }> = ({
   code,
@@ -291,15 +297,15 @@ const RecoveryCodeStep: React.FC<{ code: string; username: string; isReset: bool
 
   return (
     <div className="space-y-6">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8F2FF] text-[#1C7CF4]">
+      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
         <KeyRound className="h-7 w-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <h2 className="font-sans text-3xl font-extrabold tracking-tight text-[#1B2A4A]">{t('auth.recoveryTitle')}</h2>
-        <p className="text-[15px] leading-relaxed text-[#4A5D7E]">{isReset ? t('auth.recoveryNewDesc') : t('auth.recoveryDesc')}</p>
+        <h2 className="font-sans text-3xl font-extrabold tracking-tight text-slate-900">{t('auth.recoveryTitle')}</h2>
+        <p className="text-[15px] leading-relaxed text-slate-600">{isReset ? t('auth.recoveryNewDesc') : t('auth.recoveryDesc')}</p>
       </div>
-      <div className="rounded-2xl border-2 border-dashed border-[#2F80ED]/50 bg-[#F6F9FF] px-5 py-5 text-center">
-        <code className="select-all font-mono text-2xl font-semibold tracking-[0.12em] text-[#1B2A4A]">{code}</code>
+      <div className="rounded-2xl border-2 border-dashed border-blue-500/50 bg-slate-50 px-5 py-5 text-center">
+        <code className="select-all font-mono text-2xl font-semibold tracking-[0.12em] text-slate-900">{code}</code>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <button
             type="button"
@@ -309,7 +315,7 @@ const RecoveryCodeStep: React.FC<{ code: string; username: string; isReset: bool
                 window.setTimeout(() => setCopied(false), 1800);
               });
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D6E4F7] bg-white px-4 py-2 text-sm font-semibold text-[#1B2A4A] hover:bg-[#EEF5FF]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-blue-50"
           >
             {copied ? <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {copied ? t('common.copied') : t('common.copy')}
@@ -317,19 +323,19 @@ const RecoveryCodeStep: React.FC<{ code: string; username: string; isReset: bool
           <button
             type="button"
             onClick={download}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D6E4F7] bg-white px-4 py-2 text-sm font-semibold text-[#1B2A4A] hover:bg-[#EEF5FF]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-blue-50"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             {t('auth.downloadCode')}
           </button>
         </div>
       </div>
-      <label className="flex cursor-pointer items-start gap-3 text-[15px] text-[#1B2A4A]">
+      <label className="flex cursor-pointer items-start gap-3 text-[15px] text-slate-900">
         <input
           type="checkbox"
           checked={confirmed}
           onChange={(e) => setConfirmed(e.target.checked)}
-          className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#1C7CF4]"
+          className="mt-1 h-4 w-4 rounded border-slate-300 accent-blue-600"
         />
         <span>{t('auth.savedIt')}</span>
       </label>
@@ -351,7 +357,7 @@ export const AuthModal: React.FC = () => {
   const uid = useId();
   const mode = auth.modalMode;
 
-  const [view, setView] = useState<AuthMode>('login');
+  const [view, setView] = useState<AuthMode | 'usage'>('login');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recovery, setRecovery] = useState<{ code: string; username: string; isReset: boolean } | null>(null);
@@ -419,7 +425,7 @@ export const AuthModal: React.FC = () => {
     return () => window.clearTimeout(id);
   }, [username, view]);
 
-  const switchView = (next: AuthMode) => {
+  const switchView = (next: AuthMode | 'usage') => {
     setView(next);
     setError(null);
   };
@@ -495,7 +501,7 @@ export const AuthModal: React.FC = () => {
   const usernameHint = useMemo(() => {
     switch (usernameState) {
       case 'checking':
-        return <span className="text-[#6B7A93]">{t('auth.usernameChecking')}</span>;
+        return <span className="text-slate-500">{t('auth.usernameChecking')}</span>;
       case 'ok':
         return <span className="text-emerald-700">✓ {t('auth.usernameAvailable')}</span>;
       case 'taken':
@@ -503,20 +509,44 @@ export const AuthModal: React.FC = () => {
       case 'invalid':
         return <span className="text-red-600">{t('auth.usernameHint')}</span>;
       default:
-        return <span className="text-[#6B7A93]">{t('auth.usernameHint')}</span>;
+        return <span className="text-slate-500">{t('auth.usernameHint')}</span>;
     }
   }, [usernameState, t]);
 
   if (!mode) return null;
 
-  const title =
-    view === 'login' ? t('auth.loginTitle') : view === 'register' ? t('auth.registerTitle') : t('auth.forgotTitle');
-  const subtitle =
-    view === 'login' ? t('auth.loginWelcome') : view === 'register' ? t('auth.registerWelcome') : t('auth.forgotDesc');
+  const title = view === 'forgot' ? t('auth.forgotTitle') : t('auth.quickTitle');
+  const subtitle = view === 'forgot' ? t('auth.forgotDesc') : t('auth.quickSubtitle');
+  const tabs: Array<{ id: 'login' | 'register' | 'usage'; label: string; icon?: React.ComponentType<{ className?: string }> }> = [
+    { id: 'login', label: t('auth.tabSignIn') },
+    { id: 'register', label: t('auth.tabCreate') },
+    { id: 'usage', label: t('auth.tabUsage'), icon: Sparkles },
+  ];
+  const googleBlock = view === 'login' || view === 'register' ? (
+    <div className="mt-5 space-y-5">
+      <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <span className="h-px flex-1 bg-slate-200" />
+        {t('common.or')}
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+      {auth.googleClientId ? (
+        <GoogleButton clientId={auth.googleClientId} onCredential={onGoogle} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setError(t('auth.googleOff'))}
+          className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white text-[15px] font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <GoogleGlyph />
+          {t('auth.google')}
+        </button>
+      )}
+    </div>
+  ) : null;
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-[2px] sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 backdrop-blur-[2px] sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !recovery) auth.closeAuth();
       }}
@@ -525,17 +555,15 @@ export const AuthModal: React.FC = () => {
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${uid}-title`}
-        className="auth-pop relative grid max-h-[94vh] w-full max-w-[1000px] overflow-hidden rounded-[28px] bg-white shadow-2xl shadow-slate-950/30 md:grid-cols-[1fr_1.08fr]"
+        className="auth-pop relative w-full max-w-[460px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/30"
       >
-        <IllustrationPanel />
-
-        <div className="max-h-[94vh] overflow-y-auto px-6 pb-8 pt-10 sm:px-12 sm:pt-12">
+        <div className="max-h-[92vh] overflow-y-auto px-6 pb-7 pt-7 sm:px-8">
           {!recovery && (
             <button
               type="button"
               onClick={auth.closeAuth}
               aria-label={t('auth.closeAria')}
-              className="absolute right-4 top-4 z-10 rounded-full p-2 text-[#4A5D7E] hover:bg-slate-100 hover:text-[#1B2A4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F80ED]"
+              className="absolute right-4 top-4 z-10 rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -555,30 +583,43 @@ export const AuthModal: React.FC = () => {
             />
           ) : (
             <>
-              <h2 id={`${uid}-title`} className="font-sans text-[40px] font-extrabold leading-tight tracking-tight text-[#1B2A4A]">
+              <h2 id={`${uid}-title`} className="pr-8 font-display text-[28px] font-semibold leading-tight tracking-tight text-slate-950">
                 {title}
               </h2>
-              <p className="mt-2 text-[17px] font-medium text-[#4A5D7E]">{subtitle}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{subtitle}</p>
 
-              {view !== 'forgot' && auth.googleClientId && (
-                <div className="mt-7 space-y-6">
-                  <GoogleButton clientId={auth.googleClientId} onCredential={onGoogle} />
-                  <div className="flex items-center gap-4 text-sm font-bold tracking-[0.18em] text-[#6B7A93]">
-                    <span className="h-px flex-1 bg-[#DCE3EE]" />
-                    {t('common.or')}
-                    <span className="h-px flex-1 bg-[#DCE3EE]" />
-                  </div>
+              {view !== 'forgot' && (
+                <div role="tablist" aria-label={t('auth.quickTitle')} className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+                  {tabs.map((tab) => {
+                    const active = view === tab.id;
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => switchView(tab.id)}
+                        className={`inline-flex h-9 items-center justify-center gap-1.5 truncate rounded-lg px-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${
+                          active ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {Icon && <Icon className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />}
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
               {error && (
-                <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
                   {error}
                 </div>
               )}
 
               {view === 'login' && (
-                <form onSubmit={onLogin} className="mt-7 space-y-5" noValidate>
+                <form onSubmit={onLogin} className="mt-5 space-y-4" noValidate>
                   <div>
                     <FieldLabel htmlFor={`${uid}-id`}>{t('auth.identifier')}</FieldLabel>
                     <TextField
@@ -602,7 +643,7 @@ export const AuthModal: React.FC = () => {
                             setRecUser(identifier.includes('@') ? '' : identifier);
                             switchView('forgot');
                           }}
-                          className="text-[15px] font-bold text-[#1C7CF4] hover:text-[#0B5FC4]"
+                          className="text-sm font-semibold text-blue-600 hover:text-blue-800"
                         >
                           {t('auth.forgot')}
                         </button>
@@ -621,31 +662,25 @@ export const AuthModal: React.FC = () => {
                       required
                     />
                   </div>
-                  <label className="flex cursor-pointer items-center gap-2.5 text-[15px] text-[#1B2A4A]">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-[15px] text-slate-900">
                     <input
                       type="checkbox"
                       checked={remember}
                       onChange={(e) => setRemember(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#1C7CF4]"
+                      className="h-4 w-4 rounded border-slate-300 accent-blue-600"
                     />
                     {t('auth.remember')}
                   </label>
                   <div className="pt-1">
-                    <PrimaryButton busy={busy} disabled={!identifier.trim() || !password} icon={LogIn}>
-                      {busy ? t('auth.loggingIn') : t('auth.loginBtn')}
+                    <PrimaryButton busy={busy} disabled={!identifier.trim() || !password} icon={KeyRound}>
+                      {busy ? t('auth.loggingIn') : t('auth.signInBtn')}
                     </PrimaryButton>
                   </div>
-                  <p className="pt-1 text-center text-[15px] text-[#4A5D7E]">
-                    {t('auth.noAccount')}{' '}
-                    <button type="button" onClick={() => switchView('register')} className="font-bold text-[#1C7CF4] hover:text-[#0B5FC4]">
-                      {t('auth.signupLink')}
-                    </button>
-                  </p>
                 </form>
               )}
 
               {view === 'register' && (
-                <form onSubmit={onRegister} className="mt-7 space-y-5" noValidate>
+                <form onSubmit={onRegister} className="mt-5 space-y-4" noValidate>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <FieldLabel htmlFor={`${uid}-name`}>{t('auth.displayName')}</FieldLabel>
@@ -663,7 +698,7 @@ export const AuthModal: React.FC = () => {
                     </div>
                     <div>
                       <FieldLabel htmlFor={`${uid}-nick`}>
-                        {t('auth.nickname')} <span className="font-medium text-[#6B7A93]">({t('common.optional')})</span>
+                        {t('auth.nickname')} <span className="font-medium text-slate-500">({t('common.optional')})</span>
                       </FieldLabel>
                       <TextField
                         id={`${uid}-nick`}
@@ -696,7 +731,7 @@ export const AuthModal: React.FC = () => {
                   </div>
                   <div>
                     <FieldLabel htmlFor={`${uid}-email`}>
-                      {t('auth.email')} <span className="font-medium text-[#6B7A93]">({t('common.optional')})</span>
+                      {t('auth.email')} <span className="font-medium text-slate-500">({t('common.optional')})</span>
                     </FieldLabel>
                     <TextField
                       id={`${uid}-email`}
@@ -739,12 +774,12 @@ export const AuthModal: React.FC = () => {
                       <p className="mt-2 text-xs text-red-600">{t('auth.passwordMismatch')}</p>
                     )}
                   </div>
-                  <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-[#1B2A4A]">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-slate-900">
                     <input
                       type="checkbox"
                       checked={agree}
                       onChange={(e) => setAgree(e.target.checked)}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#1C7CF4]"
+                      className="mt-1 h-4 w-4 rounded border-slate-300 accent-blue-600"
                     />
                     {t('auth.agree')}
                   </label>
@@ -755,17 +790,15 @@ export const AuthModal: React.FC = () => {
                   >
                     {busy ? t('auth.registering') : t('auth.registerBtn')}
                   </PrimaryButton>
-                  <p className="text-center text-[15px] text-[#4A5D7E]">
-                    {t('auth.haveAccount')}{' '}
-                    <button type="button" onClick={() => switchView('login')} className="font-bold text-[#1C7CF4] hover:text-[#0B5FC4]">
-                      {t('auth.loginLink')}
-                    </button>
-                  </p>
                 </form>
               )}
 
+              {googleBlock}
+
+              {view === 'usage' && <AiUsagePanel />}
+
               {view === 'forgot' && (
-                <form onSubmit={onRecover} className="mt-7 space-y-5" noValidate>
+                <form onSubmit={onRecover} className="mt-5 space-y-4" noValidate>
                   <div>
                     <FieldLabel htmlFor={`${uid}-ruser`}>{t('auth.username')}</FieldLabel>
                     <TextField
@@ -810,7 +843,7 @@ export const AuthModal: React.FC = () => {
                     {busy ? t('auth.resetting') : t('auth.resetBtn')}
                   </PrimaryButton>
                   <p className="text-center">
-                    <button type="button" onClick={() => switchView('login')} className="text-[15px] font-bold text-[#1C7CF4] hover:text-[#0B5FC4]">
+                    <button type="button" onClick={() => switchView('login')} className="text-[15px] font-bold text-blue-600 hover:text-blue-800">
                       ← {t('auth.backToLogin')}
                     </button>
                   </p>

@@ -285,7 +285,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
           onHoverPoint?.(null);
         }}
       >
-        <rect x={0} y={0} width={SVG_WIDTH} height={height} fill="#FFFFFF" />
+        <rect x={0} y={0} width={SVG_WIDTH} height={height} fill="var(--color-white)" />
 
         {/* Vertical gridlines */}
         {grid.xLines.map((xVal) => {
@@ -298,7 +298,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
                 y1={0}
                 x2={sx}
                 y2={height}
-                stroke={isZero ? '#64748B' : '#E2E8F0'}
+                stroke={isZero ? 'var(--color-slate-500)' : 'var(--color-slate-200)'}
                 strokeWidth={isZero ? 1.5 : 1}
               />
               {!isZero && sx > 18 && sx < SVG_WIDTH - 18 && (
@@ -308,7 +308,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
                   textAnchor="middle"
                   fontSize="10"
                   fontFamily="IBM Plex Mono, monospace"
-                  fill="#64748B"
+                  fill="var(--color-slate-500)"
                 >
                   {formatTick(xVal)}
                 </text>
@@ -328,7 +328,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
                 y1={sy}
                 x2={SVG_WIDTH}
                 y2={sy}
-                stroke={isZero ? '#64748B' : '#E2E8F0'}
+                stroke={isZero ? 'var(--color-slate-500)' : 'var(--color-slate-200)'}
                 strokeWidth={isZero ? 1.5 : 1}
               />
               {!isZero && sy > 12 && sy < height - 12 && (
@@ -338,7 +338,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
                   textAnchor={axisY >= 28 && axisY <= SVG_WIDTH - 18 ? 'end' : 'start'}
                   fontSize="10"
                   fontFamily="IBM Plex Mono, monospace"
-                  fill="#64748B"
+                  fill="var(--color-slate-500)"
                 >
                   {formatTick(yVal)}
                 </text>
@@ -391,7 +391,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
               cx={sx}
               cy={sy}
               r={4.5}
-              fill="#FFFFFF"
+              fill="var(--color-white)"
               stroke="#059669"
               strokeWidth={2}
             />
@@ -407,7 +407,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
               cx={sx}
               cy={sy}
               r={4.5}
-              fill="#FFFFFF"
+              fill="var(--color-white)"
               stroke="#D97706"
               strokeWidth={2}
             />
@@ -431,7 +431,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
               cy={tangentGeometry.sy0}
               r={4.5}
               fill="#DC2626"
-              stroke="#FFFFFF"
+              stroke="var(--color-white)"
               strokeWidth={1.5}
             />
           </g>
@@ -445,7 +445,7 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
               y1={0}
               x2={hoverSvg.sx}
               y2={height}
-              stroke="#94A3B8"
+              stroke="var(--color-slate-400)"
               strokeWidth={1}
               strokeDasharray="2 3"
             />
@@ -453,8 +453,8 @@ export const MathGraphCanvas: React.FC<MathGraphCanvasProps> = ({
               cx={hoverSvg.sx}
               cy={hoverSvg.sy}
               r={3.5}
-              fill="#0F172A"
-              stroke="#FFFFFF"
+              fill="var(--color-slate-900)"
+              stroke="var(--color-white)"
               strokeWidth={1.5}
             />
           </g>

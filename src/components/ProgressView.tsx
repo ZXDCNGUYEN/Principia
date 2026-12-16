@@ -697,7 +697,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                       <span className="font-mono tabular-nums text-slate-600">{steps}</span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-[#257DE0]" style={{ width: `${(steps / maxSubjectSteps) * 100}%` }} />
+                      <div className="h-full rounded-full bg-blue-600" style={{ width: `${(steps / maxSubjectSteps) * 100}%` }} />
                     </div>
                   </li>
                 ))}

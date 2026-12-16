@@ -973,7 +973,7 @@ export const SocraticWorkbench: React.FC<SocraticWorkbenchProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={t('workbench.uploadedImage')}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setModalImageSrc(null)}
         >
           <div

@@ -20,6 +20,7 @@ import { TopNav, type ActiveView } from './components/TopNav';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
 import { useStudyData } from './progress/useStudyData';
+import { recordAiCall } from './utils/aiUsage';
 import { LANGUAGE_SPECS } from './utils/compilerTypes';
 import { computeBadges, summarizeProgress, updateProgressRecord } from './utils/progress';
 import {
@@ -225,6 +226,7 @@ export default function App() {
     existingSteps?: Array<{ title: string; concept: string; status: string }>;
     history?: Array<{ role: 'student' | 'tutor'; content: string }>;
   }): Promise<TutorStructuredPayload> => {
+    recordAiCall('step');
     const response = await fetch('/api/tutor/step', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -328,6 +330,7 @@ export default function App() {
     setErrorMessage(null);
 
     try {
+      recordAiCall('generate');
       const response = await fetch('/api/tutor/generate-problem', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -456,10 +459,16 @@ export default function App() {
     await run();
   };
 
+  const [intakeFocusSignal, setIntakeFocusSignal] = useState(0);
+
   const handleNewProblem = () => {
     setActiveSession(null);
     setErrorMessage(null);
+    setProblemText('');
+    setImageDataUrl(undefined);
     navigate('studio');
+    setIntakeFocusSignal((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDeleteSession = (id: string) => {
@@ -488,7 +497,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <TopNav
         activeView={activeView}
         onNavigate={navigate}
@@ -501,6 +510,7 @@ export default function App() {
       <main className="flex-1">
         {activeView === 'studio' && !activeSession && (
           <ProblemIntake
+            focusSignal={intakeFocusSignal}
             subject={subject}
             onSubjectChange={setSubject}
             problemText={problemText}

@@ -435,7 +435,7 @@ export const CompilerView: React.FC<CompilerViewProps> = ({
           </div>
 
           {/* Line-Numbered Syntax-Colored Code Surface */}
-          <div className="relative flex bg-slate-950 text-slate-100 font-mono text-[13px] leading-6 h-[440px]">
+          <div className="keep-dark relative flex bg-slate-950 text-slate-100 font-mono text-[13px] leading-6 h-[440px]">
             <div
               ref={gutterRef}
               aria-hidden="true"

@@ -8,4 +8,4 @@ coverage/
 !.env.example
 
 # Local account database (users, sessions, synced progress)
-data/
+/data/

@@ -1,0 +1,661 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from './auth/AuthContext';
+import { friendlyName } from './auth/api';
+import { AuthModal } from './components/AuthModal';
+import { CompilerView, type CompilerSeedRequest } from './components/CompilerView';
+import { LibraryView, type LibraryTab } from './components/LibraryView';
+import { MathGraphView } from './components/MathGraphView';
+import { ProblemIntake } from './components/ProblemIntake';
+import { ProgressView } from './components/ProgressView';
+import { SessionHistoryView } from './components/SessionHistoryView';
+import { SettingsView, type SettingsSection } from './components/SettingsView';
+import { SocraticWorkbench } from './components/SocraticWorkbench';
+import { useToast } from './components/Toasts';
+import { TopNav, type ActiveView } from './components/TopNav';
+import type { StemSampleProblem } from './data/stemSamples';
+import { useI18n, type TKey } from './i18n/core';
+import { useStudyData } from './progress/useStudyData';
+import { LANGUAGE_SPECS } from './utils/compilerTypes';
+import { computeBadges, summarizeProgress, updateProgressRecord } from './utils/progress';
+import {
+  applyTutorUpdate,
+  upsertSessionInHistory,
+  type ActionIntent,
+  type DialogueMessage,
+  type DifficultyLevel,
+  type GeneratedProblemPayload,
+  type HintStyle,
+  type ProblemSession,
+  type ReasoningMode,
+  type ResponseLanguage,
+  type Subject,
+  type TutorStructuredPayload,
+} from './utils/socraticEngine';
+
+const GUEST_ACTIVE_KEY = 'principia_socratic_active_id_v1';
+const GUEST_GOAL_KEY = 'principia_daily_goal_v1';
+const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : `principia_u_${owner}_active_v1`);
+
+const VIEWS: ActiveView[] = ['studio', 'library', 'graph', 'compiler', 'history', 'progress', 'settings'];
+const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
+
+function readHash(): { view: ActiveView; section: SettingsSection } {
+  const [view, section] = window.location.hash.replace(/^#\/?/, '').split('/');
+  return {
+    view: VIEWS.includes(view as ActiveView) ? (view as ActiveView) : 'studio',
+    section: SETTINGS_SECTIONS.includes(section as SettingsSection) ? (section as SettingsSection) : 'basic',
+  };
+}
+
+class TutorRequestError extends Error {
+  constructor(message: string, public readonly code?: string) {
+    super(message);
+  }
+}
+
+export default function App() {
+  const auth = useAuth();
+  const { t, lang, setLang } = useI18n();
+  const toast = useToast();
+
+  const initialRoute = useMemo(readHash, []);
+  const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>(initialRoute.section);
+  const [subject, setSubject] = useState<Subject>('calculus');
+  const [problemText, setProblemText] = useState('');
+  const [imageDataUrl, setImageDataUrl] = useState<string | undefined>(undefined);
+  const [hintStyle, setHintStyle] = useState<HintStyle>('socratic');
+  const [reasoningMode, setReasoningMode] = useState<ReasoningMode>('standard');
+  const [graphSeedExpression, setGraphSeedExpression] = useState<string>('x^3 - 3x');
+  const [libraryTab, setLibraryTab] = useState<LibraryTab>('samples');
+  const [compilerSeed, setCompilerSeed] = useState<CompilerSeedRequest | null>(null);
+  const [activeSession, setActiveSession] = useState<ProblemSession | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingProblem, setIsGeneratingProblem] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [guestGoal, setGuestGoal] = useState<number>(() => {
+    const saved = Number(localStorage.getItem(GUEST_GOAL_KEY));
+    return Number.isFinite(saved) && saved > 0 ? saved : 10;
+  });
+  const lastActionRef = useRef<(() => void) | null>(null);
+
+  const study = useStudyData({
+    status: auth.status,
+    user: auth.user,
+    lastEvent: auth.lastEvent,
+    authRequest: auth.authRequest,
+    onImportedGuest: (n) => toast.push(t('auth.importedGuest', { n }), 'success'),
+  });
+  const { history, setHistory, setProgress, historyLimit } = study;
+
+  const responseLanguage: ResponseLanguage =
+    auth.user && auth.user.preferences.aiLanguage !== 'auto' ? auth.user.preferences.aiLanguage : lang;
+  const dailyGoal = auth.user ? auth.user.preferences.dailyGoal : guestGoal;
+  const summary = useMemo(() => summarizeProgress(study.progress), [study.progress]);
+
+  /* ----------------------------- routing ----------------------------- */
+
+  const navigate = useCallback((view: ActiveView) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  useEffect(() => {
+    const hash = activeView === 'settings' ? `#settings/${settingsSection}` : activeView === 'studio' ? '' : `#${activeView}`;
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
+    }
+  }, [activeView, settingsSection]);
+
+  useEffect(() => {
+    const onHash = () => {
+      const route = readHash();
+      setActiveView(route.view);
+      setSettingsSection(route.section);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  /* --------------------- account-driven preferences --------------------- */
+
+  // Apply the account's saved interface language when someone signs in.
+  useEffect(() => {
+    const preferred = auth.user?.preferences.language;
+    if (preferred && preferred !== lang) setLang(preferred);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.user?.id]);
+
+  const prefSubject = auth.user?.preferences.defaultSubject;
+  const prefHint = auth.user?.preferences.hintStyle;
+  const prefDepth = auth.user?.preferences.reasoningMode;
+  useEffect(() => {
+    if (prefSubject) setSubject(prefSubject);
+    if (prefHint) setHintStyle(prefHint);
+    if (prefDepth) setReasoningMode(prefDepth);
+  }, [prefSubject, prefHint, prefDepth]);
+
+  useEffect(() => {
+    if (!auth.lastEvent) return;
+    if (auth.lastEvent.type === 'logout') {
+      toast.push(t('auth.loggedOut'), 'info');
+      if (activeView === 'settings') navigate('studio');
+    }
+    if (auth.lastEvent.type === 'deleted') navigate('studio');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.lastEvent]);
+
+  /* ---------------- active session per owner (guest / user) -------------- */
+
+  useEffect(() => {
+    if (!study.owner) {
+      setActiveSession(null);
+      return;
+    }
+    const savedId = localStorage.getItem(activeKeyFor(study.owner));
+    setActiveSession(savedId ? history.find((s) => s.id === savedId) ?? null : null);
+    setErrorMessage(null);
+    // Only when the data owner changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [study.owner]);
+
+  useEffect(() => {
+    if (!study.owner) return;
+    try {
+      if (activeSession) localStorage.setItem(activeKeyFor(study.owner), activeSession.id);
+      else localStorage.removeItem(activeKeyFor(study.owner));
+    } catch {
+      // ignore
+    }
+  }, [activeSession, study.owner]);
+
+  /* ---------------------- milestone toasts (points, badges) ---------------------- */
+
+  const milestoneRef = useRef<{ owner: string | null; points: number; solved: number; today: number; badges: Set<string> } | null>(null);
+  useEffect(() => {
+    if (!study.isReady) return;
+    const s = summarizeProgress(study.progress);
+    const earned = new Set<string>(computeBadges(study.progress).filter((b) => b.earned).map((b) => b.id));
+    const prev = milestoneRef.current;
+    milestoneRef.current = { owner: study.owner, points: s.points, solved: s.solved, today: s.todaySteps, badges: earned };
+    if (!prev || prev.owner !== study.owner) return;
+    const gained = s.points - prev.points;
+    if (s.solved > prev.solved) toast.push(t('toast.solved', { pts: gained }), 'points');
+    else if (gained > 0) toast.push(t('toast.step', { pts: gained }), 'points');
+    if (prev.today < dailyGoal && s.todaySteps >= dailyGoal) toast.push(t('toast.goal'), 'goal');
+    for (const id of earned) {
+      if (!prev.badges.has(id)) toast.push(t('toast.badge', { name: t(`badges.${id}` as TKey) }), 'badge');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [study.progress, study.isReady, study.owner]);
+
+  /* ------------------------------ tutor flow ------------------------------ */
+
+  const translateError = (err: unknown, fallback: TKey): string => {
+    if (err instanceof TutorRequestError && err.code) {
+      const key = `errors.${err.code}` as TKey;
+      const translated = t(key);
+      if (translated !== key) return translated;
+    }
+    if (err instanceof TypeError) return t('errors.network');
+    return err instanceof Error && err.message ? err.message : t(fallback);
+  };
+
+  const persistSession = (session: ProblemSession) => {
+    setActiveSession(session);
+    setHistory((prev) => upsertSessionInHistory(prev, session, historyLimit));
+    setProgress((prev) => ({ ...prev, [session.id]: updateProgressRecord(prev[session.id], session) }));
+  };
+
+  const callTutorEndpoint = async (payload: {
+    subject: Subject;
+    problemText: string;
+    imageDataUrl?: string;
+    studentImageDataUrl?: string;
+    hintStyle: HintStyle;
+    reasoningMode?: ReasoningMode;
+    actionIntent: ActionIntent;
+    studentMessage?: string;
+    currentStepIndex?: number;
+    existingSteps?: Array<{ title: string; concept: string; status: string }>;
+    history?: Array<{ role: 'student' | 'tutor'; content: string }>;
+  }): Promise<TutorStructuredPayload> => {
+    const response = await fetch('/api/tutor/step', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, responseLanguage }),
+    });
+
+    const json = (await response.json()) as {
+      data?: TutorStructuredPayload;
+      error?: string;
+      code?: string;
+    };
+
+    if (!response.ok || !json.data) {
+      throw new TutorRequestError(json.error || `Tutor request failed (${response.status}).`, json.code);
+    }
+
+    return json.data;
+  };
+
+  const startSessionWith = async (opts: { subj: Subject; text: string; img?: string; depth?: ReasoningMode }) => {
+    const effectiveMode = opts.depth ?? reasoningMode;
+    const run = async () => {
+      setIsLoading(true);
+      setErrorMessage(null);
+      setActiveView('studio');
+
+      try {
+        const result = await callTutorEndpoint({
+          subject: opts.subj,
+          problemText: opts.text,
+          imageDataUrl: opts.img,
+          hintStyle,
+          reasoningMode: effectiveMode,
+          actionIntent: 'start',
+        });
+
+        const { steps, activeStepIndex } = applyTutorUpdate([], result);
+        const now = new Date().toISOString();
+        const tutorMsg: DialogueMessage = {
+          id: `msg-${Date.now()}`,
+          role: 'tutor',
+          content: result.tutorMessage,
+          guidingQuestion: result.guidingQuestion,
+          assessment: result.assessment,
+          stepIndex: activeStepIndex,
+          actionIntent: 'start',
+          timestamp: now,
+        };
+
+        const newSession: ProblemSession = {
+          id: `session-${Date.now()}`,
+          title: result.topicTitle,
+          subject: result.subject,
+          problemText: opts.text,
+          imageDataUrl: opts.img,
+          hintStyle,
+          reasoningMode: effectiveMode,
+          graphExpression: result.graphExpression || undefined,
+          steps,
+          activeStepIndex,
+          corePrinciple: result.corePrinciple,
+          formulaLatex: result.formulaLatex,
+          messages: [tutorMsg],
+          scratchpad: '',
+          isFinalSolved: result.isFinalSolved,
+          updatedAt: now,
+        };
+
+        persistSession(newSession);
+      } catch (err) {
+        setErrorMessage(translateError(err, 'errors.startFailed'));
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    lastActionRef.current = run;
+    await run();
+  };
+
+  const handleStartFromIntake = () => {
+    if (!problemText.trim() && !imageDataUrl) return;
+    void startSessionWith({ subj: subject, text: problemText.trim(), img: imageDataUrl });
+  };
+
+  const handleSelectSample = (sample: StemSampleProblem) => {
+    setSubject(sample.subject);
+    setProblemText(sample.problemText);
+    setImageDataUrl(undefined);
+    void startSessionWith({ subj: sample.subject, text: sample.problemText });
+  };
+
+  const handleGeneratePracticeProblem = async (opts: {
+    subject: Subject;
+    difficulty: DifficultyLevel;
+    topic?: string;
+    basedOnProblem?: string;
+    autoStart?: boolean;
+  }) => {
+    setIsGeneratingProblem(true);
+    setErrorMessage(null);
+
+    try {
+      const response = await fetch('/api/tutor/generate-problem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: opts.subject,
+          difficulty: opts.difficulty,
+          topic: opts.topic,
+          basedOnProblem: opts.basedOnProblem,
+          responseLanguage,
+        }),
+      });
+
+      const json = (await response.json()) as { data?: GeneratedProblemPayload; error?: string; code?: string };
+
+      if (!response.ok || !json.data) {
+        throw new TutorRequestError(json.error || `Unable to generate practice problem (${response.status}).`, json.code);
+      }
+
+      const generated = json.data;
+      const nextDepth: ReasoningMode = opts.difficulty === 'challenge' ? 'very_hard' : reasoningMode;
+      setSubject(generated.subject);
+      setProblemText(generated.problemText);
+      setImageDataUrl(undefined);
+      if (opts.difficulty === 'challenge') {
+        setReasoningMode('very_hard');
+      }
+
+      if (opts.autoStart !== false) {
+        await startSessionWith({ subj: generated.subject, text: generated.problemText, depth: nextDepth });
+      } else {
+        setActiveSession(null);
+        setActiveView('studio');
+      }
+    } catch (err) {
+      setErrorMessage(translateError(err, 'errors.genFailed'));
+    } finally {
+      setIsGeneratingProblem(false);
+    }
+  };
+
+  const handleSendStudentTurn = async (intent: ActionIntent, studentMessage?: string, studentImageDataUrl?: string) => {
+    if (!activeSession) return;
+
+    const studentTurnText =
+      studentMessage?.trim() ||
+      (intent === 'smaller_hint'
+        ? t('workbench.msgSmallerHint')
+        : intent === 'ask_concept'
+        ? t('workbench.msgConcept')
+        : intent === 'reveal_solution'
+        ? t('workbench.msgReveal')
+        : '');
+
+    const now = new Date().toISOString();
+    const studentMsgObj: DialogueMessage = {
+      id: `msg-${Date.now()}-s`,
+      role: 'student',
+      content: studentTurnText,
+      actionIntent: intent,
+      stepIndex: activeSession.activeStepIndex,
+      imageDataUrl: studentImageDataUrl,
+      timestamp: now,
+    };
+
+    const sessionWithStudent: ProblemSession = {
+      ...activeSession,
+      messages: [...activeSession.messages, studentMsgObj],
+      updatedAt: now,
+    };
+    persistSession(sessionWithStudent);
+
+    const run = async () => {
+      setIsLoading(true);
+      setErrorMessage(null);
+      try {
+        const result = await callTutorEndpoint({
+          subject: sessionWithStudent.subject,
+          problemText: sessionWithStudent.problemText,
+          imageDataUrl: sessionWithStudent.imageDataUrl,
+          studentImageDataUrl,
+          hintStyle: sessionWithStudent.hintStyle,
+          reasoningMode: sessionWithStudent.reasoningMode ?? reasoningMode,
+          actionIntent: intent,
+          studentMessage: studentTurnText,
+          currentStepIndex: sessionWithStudent.activeStepIndex,
+          existingSteps: sessionWithStudent.steps,
+          history: sessionWithStudent.messages.map((m) => ({
+            role: m.role,
+            content: m.guidingQuestion ? `${m.content}\n\nQuestion: ${m.guidingQuestion}` : m.content,
+          })),
+        });
+
+        const { steps, activeStepIndex } = applyTutorUpdate(sessionWithStudent.steps, result);
+        const tutorMsgObj: DialogueMessage = {
+          id: `msg-${Date.now()}-t`,
+          role: 'tutor',
+          content: result.tutorMessage,
+          guidingQuestion: result.guidingQuestion,
+          assessment: result.assessment,
+          stepIndex: activeStepIndex,
+          actionIntent: intent,
+          timestamp: new Date().toISOString(),
+        };
+
+        const updatedSession: ProblemSession = {
+          ...sessionWithStudent,
+          steps,
+          activeStepIndex,
+          corePrinciple: result.corePrinciple || sessionWithStudent.corePrinciple,
+          formulaLatex: result.formulaLatex || sessionWithStudent.formulaLatex,
+          graphExpression: result.graphExpression || sessionWithStudent.graphExpression,
+          messages: [...sessionWithStudent.messages, tutorMsgObj],
+          isFinalSolved: result.isFinalSolved,
+          updatedAt: new Date().toISOString(),
+        };
+
+        persistSession(updatedSession);
+      } catch (err) {
+        setErrorMessage(translateError(err, 'errors.stepFailed'));
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    lastActionRef.current = run;
+    await run();
+  };
+
+  const handleNewProblem = () => {
+    setActiveSession(null);
+    setErrorMessage(null);
+    navigate('studio');
+  };
+
+  const handleDeleteSession = (id: string) => {
+    setHistory((prev) => prev.filter((s) => s.id !== id));
+    if (activeSession?.id === id) setActiveSession(null);
+  };
+
+  const resumeSession = (s: ProblemSession) => {
+    setActiveSession(s);
+    setReasoningMode(s.reasoningMode ?? 'standard');
+    setErrorMessage(null);
+    navigate('studio');
+  };
+
+  const changeDailyGoal = (goal: number) => {
+    if (auth.user) {
+      void auth.updateProfile({ preferences: { dailyGoal: goal } }).catch(() => undefined);
+    } else {
+      setGuestGoal(goal);
+      try {
+        localStorage.setItem(GUEST_GOAL_KEY, String(goal));
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+      <TopNav
+        activeView={activeView}
+        onNavigate={navigate}
+        onNewProblem={handleNewProblem}
+        streak={summary.streak}
+        points={summary.points}
+        syncState={study.syncState}
+      />
+
+      <main className="flex-1">
+        {activeView === 'studio' && !activeSession && (
+          <ProblemIntake
+            subject={subject}
+            onSubjectChange={setSubject}
+            problemText={problemText}
+            onProblemTextChange={setProblemText}
+            imageDataUrl={imageDataUrl}
+            onImageChange={setImageDataUrl}
+            hintStyle={hintStyle}
+            onHintStyleChange={setHintStyle}
+            reasoningMode={reasoningMode}
+            onReasoningModeChange={setReasoningMode}
+            onStartTutoring={handleStartFromIntake}
+            onSelectSample={handleSelectSample}
+            onGeneratePractice={(opts) => void handleGeneratePracticeProblem({ ...opts, autoStart: false })}
+            recentSessions={history.slice(0, 2)}
+            onResumeRecentSession={resumeSession}
+            isLoading={isLoading}
+            isGeneratingProblem={isGeneratingProblem}
+            errorMessage={errorMessage}
+            greetingName={auth.user ? friendlyName(auth.user) : undefined}
+            savedToAccount={auth.status === 'authed'}
+            todaySteps={summary.todaySteps}
+            dailyGoal={dailyGoal}
+            streak={summary.streak}
+          />
+        )}
+
+        {activeView === 'studio' && activeSession && (
+          <SocraticWorkbench
+            session={activeSession}
+            isLoading={isLoading}
+            isGeneratingProblem={isGeneratingProblem}
+            errorMessage={errorMessage}
+            onRetryLastAction={() => lastActionRef.current?.()}
+            onSendStudentTurn={(intent, msg, stepImg) => void handleSendStudentTurn(intent, msg, stepImg)}
+            onPracticeSimilar={() =>
+              void handleGeneratePracticeProblem({
+                subject: activeSession.subject,
+                difficulty: activeSession.reasoningMode === 'very_hard' ? 'challenge' : 'standard',
+                basedOnProblem: activeSession.problemText || activeSession.title,
+                autoStart: true,
+              })
+            }
+            onChangeHintStyle={(style) => {
+              setHintStyle(style);
+              persistSession({ ...activeSession, hintStyle: style, updatedAt: new Date().toISOString() });
+            }}
+            onChangeReasoningMode={(mode) => {
+              setReasoningMode(mode);
+              persistSession({ ...activeSession, reasoningMode: mode, updatedAt: new Date().toISOString() });
+            }}
+            onOpenInGraphLab={(expr) => {
+              setGraphSeedExpression(expr);
+              navigate('graph');
+            }}
+            onOpenInCompiler={(code, lang) => {
+              setCompilerSeed({ id: Date.now(), language: lang, code });
+              navigate('compiler');
+            }}
+            onUpdateScratchpad={(text) => {
+              persistSession({ ...activeSession, scratchpad: text, updatedAt: new Date().toISOString() });
+            }}
+            onResetToNewProblem={handleNewProblem}
+          />
+        )}
+
+        {activeView === 'library' && (
+          <LibraryView
+            activeTab={libraryTab}
+            onTabChange={setLibraryTab}
+            onSelectSample={handleSelectSample}
+            onGeneratePractice={(opts) => void handleGeneratePracticeProblem({ ...opts, autoStart: true })}
+            onPracticeFormula={(subj, formulaName) =>
+              void handleGeneratePracticeProblem({ subject: subj, difficulty: 'standard', topic: formulaName, autoStart: true })
+            }
+            isLoading={isLoading}
+            isGeneratingProblem={isGeneratingProblem}
+            errorMessage={errorMessage}
+          />
+        )}
+
+        {activeView === 'compiler' && (
+          <CompilerView
+            seedRequest={compilerSeed}
+            onAskTutorAboutCode={({ language: codeLang, code, stdin, diagnostics }) => {
+              const label = LANGUAGE_SPECS[codeLang].label;
+              const promptLines = [t('compiler.tutorPrompt', { lang: label }), `\`\`\`${codeLang}\n${code.trim()}\n\`\`\``];
+              if (stdin.trim()) {
+                promptLines.push(`${t('compiler.stdinBlock')}\n\`\`\`\n${stdin.trim()}\n\`\`\``);
+              }
+              if (diagnostics.trim()) {
+                promptLines.push(`${t('compiler.diagBlock')}\n\`\`\`\n${diagnostics.trim()}\n\`\`\``);
+              }
+              const prompt = promptLines.join('\n\n');
+              setSubject('it');
+              setProblemText(prompt);
+              setImageDataUrl(undefined);
+              setActiveSession(null);
+              void startSessionWith({ subj: 'it', text: prompt });
+            }}
+          />
+        )}
+
+        {activeView === 'graph' && (
+          <MathGraphView
+            key={graphSeedExpression}
+            initialExpression={graphSeedExpression}
+            onStartTutorFromGraph={(subj, text) => {
+              setSubject(subj);
+              setProblemText(text);
+              setImageDataUrl(undefined);
+              void startSessionWith({ subj, text });
+            }}
+          />
+        )}
+
+        {activeView === 'history' && (
+          <SessionHistoryView
+            sessions={history}
+            onResumeSession={resumeSession}
+            onDeleteSession={handleDeleteSession}
+            onGoToStudio={() => navigate('studio')}
+          />
+        )}
+
+        {activeView === 'progress' && (
+          <ProgressView
+            progress={study.progress}
+            history={history}
+            dailyGoal={dailyGoal}
+            onChangeDailyGoal={changeDailyGoal}
+            onResumeSession={resumeSession}
+            onPracticeSkill={(subj, topic) =>
+              void handleGeneratePracticeProblem({ subject: subj, difficulty: 'standard', topic, autoStart: true })
+            }
+            onGoToStudio={handleNewProblem}
+            isBusy={isLoading || isGeneratingProblem}
+          />
+        )}
+
+        {activeView === 'settings' && (
+          <SettingsView
+            section={settingsSection}
+            onSectionChange={setSettingsSection}
+            history={history}
+            progress={study.progress}
+            onImportGuest={study.importGuestData}
+            onClearHistory={() => {
+              study.clearAll();
+              setActiveSession(null);
+            }}
+          />
+        )}
+      </main>
+
+      <AuthModal />
+    </div>
+  );
+}

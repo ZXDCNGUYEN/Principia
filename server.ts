@@ -1,0 +1,487 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { collectGeminiApiKeys, GeminiKeyPool } from './src/utils/keyPool.ts';
+import {
+  compileAndExecuteCode,
+  validateCompilePayload,
+} from './src/utils/compilerSandbox.ts';
+import { AccountStore } from './server/accountStore.ts';
+import { registerAccountRoutes } from './server/accountRoutes.ts';
+import {
+  buildLanguageDirective,
+  buildSocraticSystemInstruction,
+  extractBase64FromDataUrl,
+  normalizeResponseLanguage,
+  GEMINI_FLASH_MODEL,
+  parseGeneratedProblemResponse,
+  parseTutorJsonResponse,
+  type ActionIntent,
+  type DifficultyLevel,
+  type HintStyle,
+  type ReasoningMode,
+  type ResponseLanguage,
+  type Subject,
+} from './src/utils/socraticEngine.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const defaultJsonParser = express.json({ limit: '12mb' });
+// The synced study-data endpoint registers its own, larger JSON parser.
+app.use((req, res, next) => (req.path === '/api/account/data' ? next() : defaultJsonParser(req, res, next)));
+
+const accountStore = new AccountStore(
+  path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'))
+);
+registerAccountRoutes(app, accountStore, { googleClientId: process.env.GOOGLE_CLIENT_ID });
+
+function createGeminiClientForKey(apiKey: string) {
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
+
+function getKeyPool(): GeminiKeyPool {
+  return new GeminiKeyPool(collectGeminiApiKeys(process.env));
+}
+
+const sharedKeyPool = getKeyPool();
+
+const TUTOR_RESPONSE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    subject: {
+      type: Type.STRING,
+      description: 'Detected STEM subject: calculus, physics, chemistry, or it.',
+    },
+    topicTitle: {
+      type: Type.STRING,
+      description: 'Short 3 to 6 word conceptual title of the problem.',
+    },
+    corePrinciple: {
+      type: Type.STRING,
+      description: 'Primary theorem, physical law, or chemical principle involved.',
+    },
+    formulaLatex: {
+      type: Type.STRING,
+      description: 'General symbolic formula in LaTeX without problem-specific numbers.',
+    },
+    graphExpression: {
+      type: Type.STRING,
+      description:
+        'Plain math expression in variable x (e.g. "x*exp(2*x)" or "x^3 - 3*x") if problem defines a plottable curve y=f(x), otherwise "".',
+    },
+    steps: {
+      type: Type.ARRAY,
+      description: '3 to 5 conceptual milestone steps without leaking numerical answers.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING, description: 'Short conceptual step title.' },
+          concept: { type: Type.STRING, description: 'Underlying concept for this step.' },
+        },
+        required: ['title', 'concept'],
+      },
+    },
+    activeStepIndex: {
+      type: Type.INTEGER,
+      description: 'Zero-based index of the step the student is currently working on.',
+    },
+    completedStepIndices: {
+      type: Type.ARRAY,
+      items: { type: Type.INTEGER },
+      description: 'Zero-based indices of steps the student has genuinely completed.',
+    },
+    assessment: {
+      type: Type.STRING,
+      description: 'One of: neutral, on_track, needs_correction, solved.',
+    },
+    tutorMessage: {
+      type: Type.STRING,
+      description:
+        'Socratic response in markdown with $...$ or $$...$$ LaTeX. Give only one step hint at a time.',
+    },
+    guidingQuestion: {
+      type: Type.STRING,
+      description: 'A single focused question prompting the student for their next step.',
+    },
+    isFinalSolved: {
+      type: Type.BOOLEAN,
+      description: 'True only when the entire problem has been solved or revealed.',
+    },
+  },
+  required: [
+    'subject',
+    'topicTitle',
+    'corePrinciple',
+    'formulaLatex',
+    'graphExpression',
+    'steps',
+    'activeStepIndex',
+    'completedStepIndices',
+    'assessment',
+    'tutorMessage',
+    'guidingQuestion',
+    'isFinalSolved',
+  ],
+};
+
+const GENERATED_PROBLEM_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    subject: {
+      type: Type.STRING,
+      description: 'One of: calculus, physics, chemistry, or it.',
+    },
+    title: {
+      type: Type.STRING,
+      description: 'Short 3 to 6 word title of the generated practice problem.',
+    },
+    level: {
+      type: Type.STRING,
+      description: 'Course level and topic tag, e.g., AP Calculus BC · Integration.',
+    },
+    previewFormula: {
+      type: Type.STRING,
+      description: 'Key equation or symbolic expression in LaTeX without outer dollar signs.',
+    },
+    problemText: {
+      type: Type.STRING,
+      description:
+        'Complete self-contained STEM problem statement with inline math wrapped in $...$ LaTeX delimiters.',
+    },
+  },
+  required: ['subject', 'title', 'level', 'previewFormula', 'problemText'],
+};
+
+interface TutorRequestBody {
+  subject: Subject;
+  problemText: string;
+  imageDataUrl?: string;
+  studentImageDataUrl?: string;
+  hintStyle: HintStyle;
+  reasoningMode?: ReasoningMode;
+  actionIntent: ActionIntent;
+  studentMessage?: string;
+  currentStepIndex?: number;
+  existingSteps?: Array<{ title: string; concept: string; status: string }>;
+  history?: Array<{ role: 'student' | 'tutor'; content: string }>;
+  responseLanguage?: ResponseLanguage;
+}
+
+interface GenerateProblemBody {
+  subject?: Subject;
+  difficulty?: DifficultyLevel;
+  topic?: string;
+  basedOnProblem?: string;
+  responseLanguage?: ResponseLanguage;
+}
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    hasApiKey: sharedKeyPool.hasKeys(),
+  });
+});
+
+app.post('/api/tutor/step', async (req, res) => {
+  try {
+    if (!sharedKeyPool.hasKeys()) {
+      res.status(401).json({
+        error:
+          'No Gemini API key is configured yet. Add GEMINI_API_KEY (or GEMINI_API_KEYS) in Settings > Secrets.',
+        code: 'MISSING_API_KEY',
+      });
+      return;
+    }
+
+    const body = req.body as TutorRequestBody;
+    const subject: Subject =
+      body.subject === 'physics' || body.subject === 'chemistry' || body.subject === 'it'
+        ? body.subject
+        : 'calculus';
+    const hintStyle: HintStyle = body.hintStyle === 'scaffolding' ? 'scaffolding' : 'socratic';
+    const reasoningMode: ReasoningMode =
+      body.reasoningMode === 'very_hard' ? 'very_hard' : 'standard';
+    const actionIntent: ActionIntent = body.actionIntent || 'start';
+    const responseLanguage = normalizeResponseLanguage(body.responseLanguage);
+
+    if (!body.problemText?.trim() && !body.imageDataUrl) {
+      res.status(400).json({
+        error: 'Please enter a STEM problem or upload an image of your homework first.',
+        code: 'EMPTY_PROBLEM',
+      });
+      return;
+    }
+
+    const parsedImg = body.imageDataUrl
+      ? extractBase64FromDataUrl(body.imageDataUrl)
+      : null;
+    if (body.imageDataUrl && !parsedImg) {
+      res.status(400).json({
+        error: 'Uploaded problem file must be a valid base64 image.',
+        code: 'INVALID_IMAGE',
+      });
+      return;
+    }
+
+    const parsedStudentImg = body.studentImageDataUrl
+      ? extractBase64FromDataUrl(body.studentImageDataUrl)
+      : null;
+    if (body.studentImageDataUrl && !parsedStudentImg) {
+      res.status(400).json({
+        error: 'Uploaded step work file must be a valid base64 image.',
+        code: 'INVALID_STUDENT_IMAGE',
+      });
+      return;
+    }
+
+    const systemInstruction = buildSocraticSystemInstruction(
+      subject,
+      hintStyle,
+      actionIntent,
+      reasoningMode,
+      responseLanguage
+    );
+
+    const contextSummaryLines = [
+      `Subject selected by student: ${subject}`,
+      `Action requested: ${actionIntent}`,
+      `Problem statement: ${body.problemText?.trim() || '(See attached problem image)'}`,
+    ];
+
+    if (Array.isArray(body.existingSteps) && body.existingSteps.length > 0) {
+      contextSummaryLines.push(
+        `Current roadmap steps: ${JSON.stringify(body.existingSteps)}`,
+        `Current activeStepIndex: ${body.currentStepIndex ?? 0}`
+      );
+    }
+
+    if (Array.isArray(body.history) && body.history.length > 0) {
+      const formattedHistory = body.history
+        .slice(-10)
+        .map((m) => `${m.role === 'student' ? 'Student' : 'Tutor'}: ${m.content}`)
+        .join('\n\n');
+      contextSummaryLines.push(`Recent dialogue:\n${formattedHistory}`);
+    }
+
+    if (body.studentMessage?.trim()) {
+      contextSummaryLines.push(`Latest student input: ${body.studentMessage.trim()}`);
+    }
+
+    if (parsedStudentImg) {
+      contextSummaryLines.push(
+        'The student also attached an image of their handwritten step work. Inspect it carefully alongside their text.'
+      );
+    }
+
+    const parts: Array<
+      | { text: string }
+      | { inlineData: { mimeType: string; data: string } }
+    > = [];
+
+    if (parsedImg) {
+      parts.push({
+        inlineData: {
+          mimeType: parsedImg.mimeType,
+          data: parsedImg.data,
+        },
+      });
+    }
+
+    if (parsedStudentImg) {
+      parts.push({
+        inlineData: {
+          mimeType: parsedStudentImg.mimeType,
+          data: parsedStudentImg.data,
+        },
+      });
+    }
+
+    parts.push({ text: contextSummaryLines.join('\n\n') });
+
+    const response = await sharedKeyPool.executeWithFailover((apiKey) =>
+      createGeminiClientForKey(apiKey).models.generateContent({
+        model: GEMINI_FLASH_MODEL,
+        contents: { parts },
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          responseSchema: TUTOR_RESPONSE_SCHEMA,
+          thinkingConfig: {
+            thinkingLevel:
+              reasoningMode === 'very_hard' ? ThinkingLevel.XHIGH : ThinkingLevel.LOW,
+          },
+        },
+      })
+    );
+
+    const rawText = response.text ?? '';
+    const structured = parseTutorJsonResponse(rawText);
+
+    res.json({
+      data: structured,
+      modelUsed: GEMINI_FLASH_MODEL,
+      reasoningMode,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unexpected server error.';
+    const lower = message.toLowerCase();
+
+    if (lower.includes('403') || lower.includes('permission_denied') || lower.includes('api_key_invalid')) {
+      res.status(403).json({
+        error:
+          'Your Gemini API key could not be authorized. Please verify your key in Settings > Secrets.',
+        code: 'API_KEY_INVALID',
+      });
+      return;
+    }
+
+    if (lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
+      res.status(429).json({
+        error:
+          'Rate limit or quota reached for Gemini Flash. Please wait a moment and try again.',
+        code: 'RESOURCE_EXHAUSTED',
+      });
+      return;
+    }
+
+    if (lower.includes('503') || lower.includes('unavailable') || lower.includes('high demand')) {
+      res.status(503).json({
+        error:
+          'The Gemini model is experiencing a brief spike in demand. Please click Retry in a moment.',
+        code: 'MODEL_UNAVAILABLE',
+      });
+      return;
+    }
+
+    res.status(500).json({
+      error: `Unable to reach the tutor right now: ${message}`,
+      code: 'UPSTREAM_ERROR',
+    });
+  }
+});
+
+app.post('/api/tutor/generate-problem', async (req, res) => {
+  try {
+    if (!sharedKeyPool.hasKeys()) {
+      res.status(401).json({
+        error:
+          'No Gemini API key is configured yet. Add GEMINI_API_KEY (or GEMINI_API_KEYS) in Settings > Secrets.',
+        code: 'MISSING_API_KEY',
+      });
+      return;
+    }
+
+    const body = req.body as GenerateProblemBody;
+    const subject: Subject =
+      body.subject === 'physics' || body.subject === 'chemistry' || body.subject === 'it'
+        ? body.subject
+        : 'calculus';
+    const difficulty: DifficultyLevel =
+      body.difficulty === 'introductory' || body.difficulty === 'challenge'
+        ? body.difficulty
+        : 'standard';
+
+    const subjectPromptLabel = subject === 'it' ? 'Information Technology & Computer Science' : subject;
+    const promptLines = [
+      `Create one original ${subjectPromptLabel} homework problem at the ${difficulty} level.`,
+      body.topic?.trim() ? `Focus on topic: ${body.topic.trim()}.` : '',
+      body.basedOnProblem?.trim()
+        ? `Make it conceptually similar in method (with fresh numbers and scenario) to: ${body.basedOnProblem.trim()}`
+        : '',
+      'Ensure every mathematical expression in problemText is wrapped cleanly in $...$ LaTeX delimiters, and previewFormula contains clean LaTeX without outer $ signs.',
+      'Do NOT include the final answer or solution in the problem statement.',
+      buildLanguageDirective(normalizeResponseLanguage(body.responseLanguage)).replace(
+        'topicTitle, corePrinciple, step titles and concepts, tutorMessage, guidingQuestion',
+        'title, level, problemText'
+      ),
+    ].filter(Boolean);
+
+    const response = await sharedKeyPool.executeWithFailover((apiKey) =>
+      createGeminiClientForKey(apiKey).models.generateContent({
+        model: GEMINI_FLASH_MODEL,
+        contents: promptLines.join('\n'),
+        config: {
+          systemInstruction:
+            'You are an experienced university and AP STEM & Computer Science curriculum author. Generate well-posed, unambiguous, solvable problems with clean SI units (or standard computing/networking units) and LaTeX formatting.',
+          responseMimeType: 'application/json',
+          responseSchema: GENERATED_PROBLEM_SCHEMA,
+          thinkingConfig: {
+            thinkingLevel:
+              difficulty === 'challenge' ? ThinkingLevel.XHIGH : ThinkingLevel.LOW,
+          },
+        },
+      })
+    );
+
+    const generated = parseGeneratedProblemResponse(response.text ?? '');
+    res.json({ data: generated });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unexpected server error.';
+    res.status(500).json({
+      error: `Unable to generate practice problem right now: ${message}`,
+      code: 'GENERATOR_ERROR',
+    });
+  }
+});
+
+app.post('/api/compiler/run', async (req, res) => {
+  try {
+    const validated = validateCompilePayload(req.body ?? {});
+    const result = await compileAndExecuteCode(validated);
+    res.json({ data: result });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Compiler request failed.';
+    res.status(400).json({
+      error: message,
+      code: 'COMPILER_INVALID_REQUEST',
+    });
+  }
+});
+
+// Turn body-parser failures (e.g. payload too large) into JSON instead of HTML.
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (!err) return next();
+  const status = (err as { status?: number }).status ?? 500;
+  if (res.headersSent) return next(err);
+  res.status(status).json({
+    error: status === 413 ? 'payload_too_large' : 'invalid_request',
+    code: status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_REQUEST',
+  });
+});
+
+async function startServer() {
+  const port = Number(process.env.PORT || 3000);
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`Principia Socratic Tutor listening on http://localhost:${port}`);
+  });
+}
+
+startServer();

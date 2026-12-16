@@ -1,0 +1,6 @@
+{
+  "name": "Principia — Socratic STEM Tutor",
+  "description": "A Socratic STEM and IT homework tutor for calculus, physics, chemistry, and computer science that guides students step by step without giving away immediate final answers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

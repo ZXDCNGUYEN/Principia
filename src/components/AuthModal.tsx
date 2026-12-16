@@ -9,6 +9,7 @@ import {
   KeyRound,
   Loader2,
   Lock,
+  ShieldCheck,
   Sparkles,
   Smile,
   User,
@@ -202,6 +203,65 @@ const StrengthMeter: React.FC<{ password: string }> = ({ password }) => {
 /* ------------------------------------------------------------------ */
 /* Illustrated side panel                                              */
 /* ------------------------------------------------------------------ */
+
+const IllustrationPanel: React.FC = () => {
+  const { t } = useI18n();
+  const tips = [t('auth.tip1'), t('auth.tip2'), t('auth.tip3'), t('auth.tip4')];
+  const [tipIndex, setTipIndex] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTipIndex((i) => (i + 1) % 4), 4500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="auth-grid relative hidden min-h-[620px] flex-col items-center overflow-hidden bg-blue-50 px-8 pb-8 pt-10 md:flex">
+      {/* decorative shapes */}
+      <svg className="absolute right-10 top-10 h-12 w-14 rotate-6 text-blue-500" viewBox="0 0 56 48" fill="none" aria-hidden="true">
+        <path d="M4 16V4h14M52 32v12H38" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M38 4h14v12M18 44H4V32" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
+      </svg>
+      <span className="absolute left-8 top-[46%] select-none font-display text-4xl font-bold text-blue-500/25" aria-hidden="true">∫</span>
+      <span className="absolute right-10 top-[42%] select-none font-display text-3xl font-bold text-orange-500/35" aria-hidden="true">π</span>
+      <span className="absolute bottom-24 left-12 select-none font-display text-3xl font-bold text-emerald-600/30" aria-hidden="true">Σ</span>
+      <svg className="absolute bottom-24 right-8 h-8 w-16 text-orange-500" viewBox="0 0 64 32" fill="none" aria-hidden="true">
+        <path d="M18 4 6 16l12 12M46 4l12 12-12 12" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+
+      {/* speech bubble */}
+      <div className="relative z-10 w-full max-w-[360px] rounded-[22px] border-[2.5px] border-blue-500 bg-white px-6 pb-4 pt-5 shadow-[0_6px_0_rgba(47,128,237,0.12)]">
+        <p key={tipIndex} className="tip-fade min-h-[56px] text-[19px] font-extrabold leading-snug text-slate-900">
+          {tips[tipIndex]}
+        </p>
+        <div className="mt-3 flex items-center gap-1.5" role="tablist" aria-label="Tips">
+          {tips.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === tipIndex}
+              aria-label={`${i + 1}`}
+              onClick={() => setTipIndex(i)}
+              className={`h-2 rounded-full transition-all ${i === tipIndex ? 'w-6 bg-blue-600' : 'w-2 bg-blue-100 hover:bg-blue-300'}`}
+            />
+          ))}
+        </div>
+        <span
+          className="absolute -bottom-[11px] left-[84px] h-5 w-5 rotate-45 border-b-[2.5px] border-r-[2.5px] border-blue-500 bg-white"
+          aria-hidden="true"
+        />
+      </div>
+
+      <Mascot className="relative z-10 mt-6 w-[260px] max-w-full" />
+
+      <div className="relative z-10 mt-auto flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-slate-600 ring-1 ring-blue-200">
+        <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+        <span>{t('auth.securityNote')}</span>
+      </div>
+    </div>
+  );
+};
+
 
 const GoogleGlyph: React.FC = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
@@ -555,9 +615,11 @@ export const AuthModal: React.FC = () => {
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${uid}-title`}
-        className="auth-pop relative w-full max-w-[460px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/30"
+        className="auth-pop relative grid max-h-[94vh] w-full max-w-[980px] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-2xl shadow-black/30 md:grid-cols-[1fr_1.05fr]"
       >
-        <div className="max-h-[92vh] overflow-y-auto px-6 pb-7 pt-7 sm:px-8">
+        <IllustrationPanel />
+
+        <div className="max-h-[94vh] overflow-y-auto px-6 pb-8 pt-8 sm:px-10 sm:pt-10">
           {!recovery && (
             <button
               type="button"

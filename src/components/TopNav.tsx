@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BarChart3, Check, ChevronDown, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Settings, Sun, UserCircle2, Zap } from 'lucide-react';
+import { BarChart3, Check, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Settings, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
@@ -7,19 +7,19 @@ import type { SyncState } from '../progress/useStudyData';
 import { Avatar } from './Avatar';
 import { PrincipiaLogo } from './PrincipiaLogo';
 import { PALETTES, useTheme } from '../theme/ThemeContext';
+import { GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type GroupId, type NavGroup, type PageKey } from '../navigation';
 
-export type ActiveView = 'studio' | 'library' | 'graph' | 'compiler' | 'history' | 'progress' | 'settings';
+export type ActiveView = 'home' | 'studio' | 'library' | 'graph' | 'compiler' | 'history' | 'progress' | 'settings';
 
 interface TopNavProps {
-  activeView: ActiveView;
-  onNavigate: (view: ActiveView) => void;
+  activePage: PageKey;
+  onOpenPage: (page: PageKey) => void;
   onNewProblem: () => void;
   streak: number;
   points: number;
   syncState: SyncState;
 }
 
-const NAV_ITEMS: ActiveView[] = ['studio', 'library', 'graph', 'compiler', 'history', 'progress'];
 
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -188,7 +188,7 @@ const ThemeMenu: React.FC = () => {
   );
 };
 
-const UserMenu: React.FC<{ onNavigate: (v: ActiveView) => void; syncState: SyncState; points: number }> = ({
+const UserMenu: React.FC<{ onNavigate: (v: PageKey) => void; syncState: SyncState; points: number }> = ({
   onNavigate,
   syncState,
   points,
@@ -293,18 +293,137 @@ const UserMenu: React.FC<{ onNavigate: (v: ActiveView) => void; syncState: SyncS
   );
 };
 
-export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewProblem, streak, points, syncState }) => {
+const GroupMenu: React.FC<{
+  group: NavGroup;
+  active: boolean;
+  activePage: PageKey;
+  onOpenPage: (page: PageKey) => void;
+}> = ({ group, active, activePage, onOpenPage }) => {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss(open, () => setOpen(false));
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+          active ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
+        }`}
+      >
+        {t(GROUP_LABEL_KEY[group.id])}
+        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="menu" className="menu-pop absolute left-1/2 z-50 mt-2 w-80 -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+          {group.pages.map(({ key, icon: Icon }) => {
+            const current = activePage === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="menuitem"
+                aria-current={current ? 'page' : undefined}
+                onClick={() => {
+                  onOpenPage(key);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${current ? 'bg-blue-50' : 'hover:bg-slate-50'}`}
+              >
+                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${current ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-slate-950">{t(PAGE_LABEL_KEY[key])}</span>
+                  <span className="block text-xs leading-snug text-slate-500">{t(`navDesc.${key}`)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Bar under the header: the pages of the current area, plus quick links to the other areas. */
+const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (page: PageKey) => void }> = ({
+  group,
+  activePage,
+  onOpenPage,
+}) => {
+  const { t } = useI18n();
+  const GroupIcon = group.icon;
+  const others = NAV_GROUPS.filter((g) => g.inMenu && g.id !== group.id);
+  return (
+    <div className="border-t border-slate-100 bg-slate-50/80">
+      <div className="mx-auto flex max-w-[1360px] items-center gap-3 overflow-x-auto px-4 sm:px-6">
+        <span className="hidden shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:inline-flex">
+          <GroupIcon className="h-4 w-4 text-blue-700" aria-hidden="true" />
+          {t(GROUP_LABEL_KEY[group.id])}
+        </span>
+        <span className="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true" />
+        <nav aria-label={t(GROUP_LABEL_KEY[group.id])} className="flex shrink-0 items-center gap-1">
+          {group.pages.map(({ key, icon: Icon }) => {
+            const current = activePage === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onOpenPage(key)}
+                aria-current={current ? 'page' : undefined}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[13px] font-medium transition-colors ${
+                  current ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${current ? 'text-blue-700' : 'text-slate-400'}`} aria-hidden="true" />
+                {t(PAGE_LABEL_KEY[key])}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="ml-auto hidden shrink-0 items-center gap-1.5 md:flex">
+          <span className="text-xs text-slate-500">{t('nav.otherAreas')}:</span>
+          {others.map((g) => {
+            const Icon = g.icon;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => onOpenPage(g.pages[0].key)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-blue-800"
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {t(GROUP_LABEL_KEY[g.id])}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewProblem, streak, points, syncState }) => {
   const { t } = useI18n();
   const auth = useAuth();
+  const currentGroup = groupOf(activePage);
+  const menuGroups = NAV_GROUPS.filter((g) => g.inMenu);
+  const openGroup = (id: GroupId) => {
+    const g = NAV_GROUPS.find((x) => x.id === id)!;
+    if (currentGroup?.id !== id) onOpenPage(g.pages[0].key);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:gap-6">
         <a
-          href="#studio"
+          href="#"
           onClick={(e) => {
             e.preventDefault();
-            onNavigate('studio');
+            onOpenPage('home');
           }}
           className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded font-display text-xl font-semibold tracking-tight text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
@@ -313,29 +432,26 @@ export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewPro
         </a>
 
         <nav aria-label={t('nav.primaryNav')} className="hidden items-center gap-6 lg:flex">
-          {NAV_ITEMS.map((id) => {
-            const isActive = activeView === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onNavigate(id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                  isActive ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
-                }`}
-              >
-                {t(`nav.${id}`)}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => onOpenPage('home')}
+            aria-current={activePage === 'home' ? 'page' : undefined}
+            className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              activePage === 'home' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
+            }`}
+          >
+            {t('nav.home')}
+          </button>
+          {menuGroups.map((g) => (
+            <GroupMenu key={g.id} group={g} active={currentGroup?.id === g.id} activePage={activePage} onOpenPage={onOpenPage} />
+          ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
           {streak > 0 && (
             <button
               type="button"
-              onClick={() => onNavigate('progress')}
+              onClick={() => onOpenPage('progress')}
               title={t('nav.streak', { n: streak })}
               aria-label={t('nav.streak', { n: streak })}
               className="hidden h-9 items-center gap-1 rounded-lg bg-orange-50 px-2.5 text-sm font-semibold text-orange-700 ring-1 ring-orange-200 hover:bg-orange-100 sm:inline-flex"
@@ -355,7 +471,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewPro
           />
 
           {auth.status === 'authed' ? (
-            <UserMenu onNavigate={onNavigate} syncState={syncState} points={points} />
+            <UserMenu onNavigate={onOpenPage} syncState={syncState} points={points} />
           ) : auth.status === 'guest' ? (
             <button
               type="button"
@@ -380,25 +496,40 @@ export const TopNav: React.FC<TopNavProps> = ({ activeView, onNavigate, onNewPro
         </div>
       </div>
 
-      {/* Mobile / tablet navigation strip */}
-      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-6 border-t border-slate-100 px-1 lg:hidden">
-        {NAV_ITEMS.map((id) => {
-          const isActive = activeView === id;
+      {/* Mobile / tablet: home + areas */}
+      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-4 border-t border-slate-100 px-1 lg:hidden">
+        <button
+          type="button"
+          onClick={() => onOpenPage('home')}
+          aria-current={activePage === 'home' ? 'page' : undefined}
+          className={`inline-flex items-center justify-center gap-1 truncate border-b-2 px-0.5 py-2.5 text-[12px] font-medium sm:text-xs ${
+            activePage === 'home' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600'
+          }`}
+        >
+          <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {t('nav.home')}
+        </button>
+        {menuGroups.map((g) => {
+          const Icon = g.icon;
+          const active = currentGroup?.id === g.id;
           return (
             <button
-              key={id}
+              key={g.id}
               type="button"
-              onClick={() => onNavigate(id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`truncate border-b-2 px-0.5 py-2.5 text-center text-[11px] font-medium transition-colors sm:text-xs ${
-                isActive ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
+              onClick={() => openGroup(g.id)}
+              aria-current={active ? 'true' : undefined}
+              className={`inline-flex items-center justify-center gap-1 truncate border-b-2 px-0.5 py-2.5 text-[12px] font-medium sm:text-xs ${
+                active ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600'
               }`}
             >
-              {t(`nav.${id}`)}
+              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {t(GROUP_LABEL_KEY[g.id])}
             </button>
           );
         })}
       </nav>
+
+      {currentGroup && <AreaBar group={currentGroup} activePage={activePage} onOpenPage={onOpenPage} />}
     </header>
   );
 };

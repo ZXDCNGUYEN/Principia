@@ -8,6 +8,7 @@ import { useAuth } from './auth/AuthContext';
 import { friendlyName } from './auth/api';
 import { AuthModal } from './components/AuthModal';
 import { CompilerView, type CompilerSeedRequest } from './components/CompilerView';
+import { HomeView } from './components/HomeView';
 import { LibraryView, type LibraryTab } from './components/LibraryView';
 import { MathGraphView } from './components/MathGraphView';
 import { ProblemIntake } from './components/ProblemIntake';
@@ -16,7 +17,9 @@ import { SessionHistoryView } from './components/SessionHistoryView';
 import { SettingsView, type SettingsSection } from './components/SettingsView';
 import { SocraticWorkbench } from './components/SocraticWorkbench';
 import { useToast } from './components/Toasts';
+import { SiteFooter } from './components/SiteFooter';
 import { TopNav, type ActiveView } from './components/TopNav';
+import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
 import { useStudyData } from './progress/useStudyData';
@@ -42,14 +45,15 @@ const GUEST_ACTIVE_KEY = 'principia_socratic_active_id_v1';
 const GUEST_GOAL_KEY = 'principia_daily_goal_v1';
 const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : `principia_u_${owner}_active_v1`);
 
-const VIEWS: ActiveView[] = ['studio', 'library', 'graph', 'compiler', 'history', 'progress', 'settings'];
+const VIEWS: ActiveView[] = ['home', 'studio', 'library', 'graph', 'compiler', 'history', 'progress', 'settings'];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
-function readHash(): { view: ActiveView; section: SettingsSection } {
+function readHash(): { view: ActiveView; section: SettingsSection; libraryTab: LibraryTab } {
   const [view, section] = window.location.hash.replace(/^#\/?/, '').split('/');
   return {
-    view: VIEWS.includes(view as ActiveView) ? (view as ActiveView) : 'studio',
+    view: VIEWS.includes(view as ActiveView) ? (view as ActiveView) : 'home',
     section: SETTINGS_SECTIONS.includes(section as SettingsSection) ? (section as SettingsSection) : 'basic',
+    libraryTab: section === 'formulas' ? 'formulas' : 'samples',
   };
 }
 
@@ -73,7 +77,7 @@ export default function App() {
   const [hintStyle, setHintStyle] = useState<HintStyle>('socratic');
   const [reasoningMode, setReasoningMode] = useState<ReasoningMode>('standard');
   const [graphSeedExpression, setGraphSeedExpression] = useState<string>('x^3 - 3x');
-  const [libraryTab, setLibraryTab] = useState<LibraryTab>('samples');
+  const [libraryTab, setLibraryTab] = useState<LibraryTab>(initialRoute.libraryTab);
   const [compilerSeed, setCompilerSeed] = useState<CompilerSeedRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ProblemSession | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,18 +110,40 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
+  const activePage: PageKey = activeView === 'library' ? libraryTab : activeView;
+
+  const openPage = useCallback(
+    (page: PageKey) => {
+      if (page === 'samples' || page === 'formulas') {
+        setLibraryTab(page);
+        navigate('library');
+      } else {
+        navigate(page);
+      }
+    },
+    [navigate]
+  );
+
   useEffect(() => {
-    const hash = activeView === 'settings' ? `#settings/${settingsSection}` : activeView === 'studio' ? '' : `#${activeView}`;
+    const hash =
+      activeView === 'settings'
+        ? `#settings/${settingsSection}`
+        : activeView === 'library'
+          ? `#library/${libraryTab}`
+          : activeView === 'home'
+            ? ''
+            : `#${activeView}`;
     if (window.location.hash !== hash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
     }
-  }, [activeView, settingsSection]);
+  }, [activeView, settingsSection, libraryTab]);
 
   useEffect(() => {
     const onHash = () => {
       const route = readHash();
       setActiveView(route.view);
       setSettingsSection(route.section);
+      if (route.view === 'library') setLibraryTab(route.libraryTab);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -145,9 +171,9 @@ export default function App() {
     if (!auth.lastEvent) return;
     if (auth.lastEvent.type === 'logout') {
       toast.push(t('auth.loggedOut'), 'info');
-      if (activeView === 'settings') navigate('studio');
+      if (activeView === 'settings' || activeView === 'progress') navigate('home');
     }
-    if (auth.lastEvent.type === 'deleted') navigate('studio');
+    if (auth.lastEvent.type === 'deleted') navigate('home');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.lastEvent]);
 
@@ -499,8 +525,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <TopNav
-        activeView={activeView}
-        onNavigate={navigate}
+        activePage={activePage}
+        onOpenPage={openPage}
         onNewProblem={handleNewProblem}
         streak={summary.streak}
         points={summary.points}
@@ -508,6 +534,18 @@ export default function App() {
       />
 
       <main className="flex-1">
+        {activeView === 'home' && (
+          <HomeView
+            onOpenPage={openPage}
+            onSelectSample={handleSelectSample}
+            onResumeSession={resumeSession}
+            recentSessions={history}
+            streak={summary.streak}
+            todaySteps={summary.todaySteps}
+            dailyGoal={dailyGoal}
+          />
+        )}
+
         {activeView === 'studio' && !activeSession && (
           <ProblemIntake
             focusSignal={intakeFocusSignal}
@@ -664,6 +702,8 @@ export default function App() {
           />
         )}
       </main>
+
+      <SiteFooter onOpenPage={openPage} />
 
       <AuthModal />
     </div>

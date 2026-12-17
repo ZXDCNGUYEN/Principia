@@ -10,6 +10,7 @@ import {
 } from './src/utils/compilerSandbox.ts';
 import { AccountStore } from './server/accountStore.ts';
 import { registerAccountRoutes } from './server/accountRoutes.ts';
+import { AdminHub } from './server/adminHub.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -30,6 +31,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// Render and similar hosts sit behind one reverse proxy; trust it so req.ip is the visitor's address.
+app.set('trust proxy', 1);
 const defaultJsonParser = express.json({ limit: '12mb' });
 // The synced study-data endpoint registers its own, larger JSON parser.
 app.use((req, res, next) => (req.path === '/api/account/data' ? next() : defaultJsonParser(req, res, next)));
@@ -37,7 +40,19 @@ app.use((req, res, next) => (req.path === '/api/account/data' ? next() : default
 const accountStore = new AccountStore(
   path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'))
 );
-registerAccountRoutes(app, accountStore, { googleClientId: process.env.GOOGLE_CLIENT_ID });
+const adminHub = new AdminHub(
+  path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')),
+  accountStore,
+  process.env.ADMIN_EMAILS ?? ''
+);
+void adminHub.provisionOwners(process.env.ADMIN_ACCOUNTS);
+app.use(adminHub.middleware());
+adminHub.register(app);
+registerAccountRoutes(app, accountStore, {
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
+  decorateUser: (u) => adminHub.userFlags(u),
+  isUserBlocked: (id) => adminHub.isUserBlocked(id),
+});
 
 function createGeminiClientForKey(apiKey: string) {
   return new GoogleGenAI({

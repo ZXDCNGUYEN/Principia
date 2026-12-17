@@ -26,6 +26,7 @@ const GeometryView = lazy(() => import('./components/GeometryView').then((m) => 
 const NumericSolverView = lazy(() => import('./components/NumericSolverView'));
 const LatexSolverView = lazy(() => import('./components/LatexSolverView'));
 const LectureView = lazy(() => import('./components/LectureView'));
+const AdminView = lazy(() => import('./components/AdminView'));
 
 const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics' };
 const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics' };
@@ -58,7 +59,7 @@ const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : 
 
 const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
-  'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings',
+  'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -96,6 +97,8 @@ export default function App() {
   const [subRoute, setSubRoute] = useState<string | undefined>(
     SUB_ROUTE_VIEWS.includes(initialRoute.view) ? initialRoute.sub : undefined
   );
+  const [siteStatus, setSiteStatus] = useState<{ maintenance: boolean; notice: string; noticeLevel: 'info' | 'warn' } | null>(null);
+  const [noticeDismissed, setNoticeDismissed] = useState('');
   const [compilerSeed, setCompilerSeed] = useState<CompilerSeedRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ProblemSession | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -122,6 +125,35 @@ export default function App() {
   const summary = useMemo(() => summarizeProgress(study.progress), [study.progress]);
 
   /* ----------------------------- routing ----------------------------- */
+
+  // Page views for the admin dashboard.
+  const trackedPage = activeView === 'library' ? `library/${libraryTab}` : subRoute ? `${activeView}/${subRoute}` : activeView;
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(auth.token ? { Authorization: `Bearer ${auth.token}` } : {}) },
+        body: JSON.stringify({ page: trackedPage }),
+      }).catch(() => undefined);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [trackedPage, auth.token]);
+
+  // Site-wide notice and maintenance flag set by admins.
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetch('/api/site/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => alive && d && setSiteStatus(d))
+        .catch(() => undefined);
+    void load();
+    const id = window.setInterval(load, 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
 
   const navigate = useCallback((view: ActiveView, sub?: string) => {
     setActiveView(view);
@@ -566,6 +598,16 @@ export default function App() {
         syncState={study.syncState}
       />
 
+      {siteStatus && (siteStatus.maintenance || (siteStatus.notice && noticeDismissed !== siteStatus.notice)) && (
+        <div role="status" className={`border-b px-4 py-2 text-center text-sm ${siteStatus.maintenance || siteStatus.noticeLevel === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-blue-200 bg-blue-50 text-blue-900'}`}>
+          {siteStatus.maintenance && <strong className="mr-2">{t('auth.err_maintenance')}</strong>}
+          {siteStatus.notice}
+          {siteStatus.notice && !siteStatus.maintenance && (
+            <button type="button" onClick={() => setNoticeDismissed(siteStatus.notice)} className="ml-3 font-semibold opacity-70 hover:opacity-100" aria-label="×">×</button>
+          )}
+        </div>
+      )}
+
       <main className="flex-1">
         {activeView === 'home' && (
           <HomeView
@@ -709,6 +751,7 @@ export default function App() {
           {activeView === 'geometry' && <GeometryView />}
           {activeView === 'numeric' && <NumericSolverView />}
           {activeView === 'latex' && <LatexSolverView onAskTutor={(prompt) => askTutorWith('calculus', prompt)} />}
+          {activeView === 'admin' && <AdminView />}
           {lectureSubject && (
             <LectureView
               subject={lectureSubject}

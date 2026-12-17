@@ -39,6 +39,9 @@ export interface PublicUser {
   profile: UserProfile;
   preferences: UserPreferences;
   createdAt: string;
+  /** Set by the server for site administrators. */
+  isAdmin?: boolean;
+  isOwner?: boolean;
 }
 
 export interface ProfilePatch {
@@ -112,6 +115,8 @@ const KNOWN_AUTH_ERRORS = new Set([
   'invalid_birthday',
   'invalid_avatar',
   'network',
+  'blocked',
+  'maintenance',
 ]);
 
 /** Human-readable, translated message for any auth/account error. */

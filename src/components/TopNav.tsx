@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BarChart3, Check, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Settings, Sun, UserCircle2, Zap } from 'lucide-react';
+import { BarChart3, Check, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
@@ -7,11 +7,11 @@ import type { SyncState } from '../progress/useStudyData';
 import { Avatar } from './Avatar';
 import { PrincipiaLogo } from './PrincipiaLogo';
 import { PALETTES, useTheme } from '../theme/ThemeContext';
-import { GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type GroupId, type NavGroup, type PageKey } from '../navigation';
+import { ADMIN_PAGES, GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type GroupId, type NavGroup, type PageKey } from '../navigation';
 
 export type ActiveView =
   | 'home' | 'studio' | 'practice' | 'library' | 'graph' | 'compiler' | 'geometry' | 'numeric' | 'latex'
-  | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings';
+  | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin';
 
 interface TopNavProps {
   activePage: PageKey;
@@ -266,6 +266,20 @@ const UserMenu: React.FC<{ onNavigate: (v: PageKey) => void; syncState: SyncStat
               <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" />
               {t('nav.settings')}
             </button>
+            {user?.isAdmin && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onNavigate('admin');
+                  setOpen(false);
+                }}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-semibold text-blue-700 hover:bg-blue-50"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                {t('nav.admin')}
+              </button>
+            )}
           </div>
           <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
             {syncState === 'error' ? (
@@ -357,8 +371,10 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
   onOpenPage,
 }) => {
   const { t } = useI18n();
+  const { user } = useAuth();
   const GroupIcon = group.icon;
   const others = NAV_GROUPS.filter((g) => g.inMenu && g.id !== group.id);
+  const pages = group.pages.filter((p) => !ADMIN_PAGES.has(p.key) || user?.isAdmin);
   return (
     <div className="border-t border-slate-100 bg-slate-50/80">
       <div className="mx-auto flex max-w-[1360px] items-center gap-3 overflow-x-auto px-4 sm:px-6">
@@ -368,7 +384,7 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
         </span>
         <span className="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true" />
         <nav aria-label={t(GROUP_LABEL_KEY[group.id])} className="flex shrink-0 items-center gap-1">
-          {group.pages.map(({ key, icon: Icon }) => {
+          {pages.map(({ key, icon: Icon }) => {
             const current = activePage === key;
             return (
               <button

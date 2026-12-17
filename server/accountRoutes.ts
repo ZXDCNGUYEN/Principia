@@ -76,6 +76,10 @@ function isSafeUrl(value: string): boolean {
 
 export interface AccountRouteOptions {
   googleClientId?: string | null;
+  /** Extra fields (e.g. admin flags) merged into every user object sent to clients. */
+  decorateUser?: (user: StoredUser) => Record<string, unknown>;
+  /** Accounts blocked by an admin cannot sign in or use their sessions. */
+  isUserBlocked?: (userId: string) => boolean;
 }
 
 export function registerAccountRoutes(app: Express, store: AccountStore, options: AccountRouteOptions = {}) {
@@ -83,11 +87,17 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
   const recoverLimiter = new AttemptLimiter(5, 60_000);
   const registerLimiter = new AttemptLimiter(8, 10 * 60_000, 60 * 60_000);
   const googleClientId = options.googleClientId?.trim() || null;
+  const pub = (user: StoredUser) => ({ ...toPublicUser(user), ...(options.decorateUser?.(user) ?? {}) });
+  const blocked = (user: StoredUser | null | undefined) => !!user && !!options.isUserBlocked?.(user.id);
 
   const requireAuth = (req: Request, res: Response, next: NextFunction) => {
     const resolved = store.resolveToken(bearerToken(req));
     if (!resolved) {
       fail(res, 401, 'unauthorized');
+      return;
+    }
+    if (blocked(resolved.user)) {
+      fail(res, 403, 'blocked');
       return;
     }
     (res.locals as AuthedLocals).user = resolved.user;
@@ -152,7 +162,7 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
       language,
     });
     const session = issueSession(req, user, true);
-    res.status(201).json({ token: session.token, expiresAt: session.expiresAt, user: toPublicUser(user), recoveryCode });
+    res.status(201).json({ token: session.token, expiresAt: session.expiresAt, user: pub(user), recoveryCode });
   });
 
   /* -------------------------------- login ------------------------------- */
@@ -178,8 +188,9 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
       return fail(res, 401, 'invalid_credentials');
     }
     loginLimiter.succeed(key);
+    if (blocked(user)) return fail(res, 403, 'blocked');
     const session = issueSession(req, user, remember);
-    res.json({ token: session.token, expiresAt: session.expiresAt, user: toPublicUser(user) });
+    res.json({ token: session.token, expiresAt: session.expiresAt, user: pub(user) });
   });
 
   /* ------------------------------- google ------------------------------- */
@@ -226,8 +237,9 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
         });
         isNew = true;
       }
+      if (blocked(user)) return fail(res, 403, 'blocked');
       const session = issueSession(req, user!, true);
-      res.json({ token: session.token, expiresAt: session.expiresAt, user: toPublicUser(user!), isNew });
+      res.json({ token: session.token, expiresAt: session.expiresAt, user: pub(user!), isNew });
     } catch (err) {
       console.error('[accounts] Google verification failed:', err);
       fail(res, 502, 'google_failed');
@@ -254,6 +266,7 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
       return fail(res, 401, 'invalid_recovery');
     }
     recoverLimiter.succeed(key);
+    if (blocked(user)) return fail(res, 403, 'blocked');
 
     const recoveryCode = generateRecoveryCode();
     const [passwordHash, recoveryHash] = await Promise.all([
@@ -267,7 +280,7 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
     })!;
     store.revokeAllForUser(user.id); // log out everywhere after a reset
     const session = issueSession(req, updated, true);
-    res.json({ token: session.token, expiresAt: session.expiresAt, user: toPublicUser(updated), recoveryCode });
+    res.json({ token: session.token, expiresAt: session.expiresAt, user: pub(updated), recoveryCode });
   });
 
   /* ------------------------------ session ------------------------------- */
@@ -280,7 +293,7 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
 
   app.get('/api/auth/me', requireAuth, (_req, res) => {
     const { user } = res.locals as AuthedLocals;
-    res.json({ user: toPublicUser(user), activeSessions: store.countSessions(user.id) });
+    res.json({ user: pub(user), activeSessions: store.countSessions(user.id) });
   });
 
   /* ------------------------------ profile ------------------------------- */
@@ -379,7 +392,7 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
       if (nextUsername !== undefined) u.username = nextUsername;
       if (nextEmail !== undefined) u.email = nextEmail;
     })!;
-    res.json({ user: toPublicUser(updated) });
+    res.json({ user: pub(updated) });
   });
 
   /* ------------------------------ password ------------------------------ */
@@ -413,7 +426,7 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
       if (recoveryHash) u.recoveryHash = recoveryHash;
     })!;
     if (hadPassword) store.revokeAllForUser(user.id, tokenHash); // sign out other devices
-    res.json({ user: toPublicUser(updated), recoveryCode });
+    res.json({ user: pub(updated), recoveryCode });
   });
 
   app.post('/api/account/recovery-code', requireAuth, async (req, res) => {

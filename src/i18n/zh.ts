@@ -135,6 +135,7 @@ export const zh: Dictionary = {
     undefined: '未定义',
   },
   nav: {
+    admin: '管理',
     groupLectures: '课程讲义',
     practice: '编程练习',
     lecturesCs: '信息学',
@@ -178,6 +179,7 @@ export const zh: Dictionary = {
     syncError: '同步失败，正在重试',
   },
   navDesc: {
+    admin: '监控并管理网站的所有活动',
     practice: '带自动评测的编程题',
     'lectures-cs': 'STL、前缀和、回溯、DP、图、凸包…',
     'lectures-math': '定理、引理与公式',
@@ -523,6 +525,8 @@ export const zh: Dictionary = {
     archivalDesc: '温暖羊皮纸与赭石金',
   },
   auth: {
+    err_blocked: '该账号或设备已被管理员封禁。',
+    err_maintenance: '网站正在维护，请稍后再试。',
     quickTitle: '快速登录',
     quickSubtitle: '在同一处登录或创建账户。你的进度、连续学习天数和历史会同步到所有设备。',
     tabSignIn: '登录',

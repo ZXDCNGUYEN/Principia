@@ -1,4 +1,4 @@
-import { Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
+import { Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
@@ -7,7 +7,7 @@ export type PageKey =
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics'
   | 'samples' | 'formulas'
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
-  | 'progress' | 'settings';
+  | 'progress' | 'settings' | 'admin';
 export type GroupId = 'learn' | 'lectures' | 'library' | 'tools' | 'account';
 type Icon = ComponentType<{ className?: string }>;
 
@@ -68,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     pages: [
       { key: 'progress', icon: BarChart3 },
       { key: 'settings', icon: Settings },
+      { key: 'admin', icon: ShieldCheck },
     ],
   },
 ];
@@ -96,7 +97,11 @@ export const PAGE_LABEL_KEY = {
   compiler: 'nav.compiler',
   progress: 'nav.progress',
   settings: 'nav.settings',
+  admin: 'nav.admin',
 } as const;
+
+/** Pages only administrators can open. */
+export const ADMIN_PAGES: ReadonlySet<PageKey> = new Set<PageKey>(['admin']);
 
 export function groupOf(page: PageKey): NavGroup | undefined {
   return NAV_GROUPS.find((g) => g.pages.some((p) => p.key === page));

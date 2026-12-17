@@ -135,6 +135,7 @@ export const vi: Dictionary = {
     undefined: 'không xác định',
   },
   nav: {
+    admin: 'Quản trị',
     groupLectures: 'Bài giảng',
     practice: 'Luyện code',
     lecturesCs: 'Tin học',
@@ -178,6 +179,7 @@ export const vi: Dictionary = {
     syncError: 'Đồng bộ lỗi — đang thử lại',
   },
   navDesc: {
+    admin: 'Theo dõi và quản lý toàn bộ hoạt động của web',
     practice: 'Bài tập lập trình có chấm tự động',
     'lectures-cs': 'STL, prefix, quay lui, DP, đồ thị, bao lồi…',
     'lectures-math': 'Định lý, bổ đề và công thức',
@@ -525,6 +527,8 @@ export const vi: Dictionary = {
     archivalDesc: 'Giấy da ấm & vàng đất óng',
   },
   auth: {
+    err_blocked: 'Tài khoản hoặc thiết bị này đã bị quản trị viên chặn.',
+    err_maintenance: 'Web đang bảo trì, vui lòng thử lại sau ít phút.',
     quickTitle: 'Đăng nhập nhanh',
     quickSubtitle: 'Đăng nhập hoặc tạo tài khoản ngay tại một chỗ. Tiến trình, chuỗi ngày học và lịch sử theo bạn trên mọi thiết bị.',
     tabSignIn: 'Đăng nhập',

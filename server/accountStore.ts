@@ -286,13 +286,13 @@ export class AttemptLimiter {
 const SESSION_TTL_REMEMBER_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_TTL_SHORT_MS = 24 * 60 * 60 * 1000;
 
-function writeJsonAtomic(file: string, data: unknown): void {
+export function writeJsonAtomic(file: string, data: unknown): void {
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(data), 'utf8');
   fs.renameSync(tmp, file);
 }
 
-function readJson<T>(file: string, fallback: T): T {
+export function readJson<T>(file: string, fallback: T): T {
   try {
     if (!fs.existsSync(file)) return fallback;
     return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
@@ -341,6 +341,17 @@ export class AccountStore {
 
   get userCount(): number {
     return this.users.length;
+  }
+
+  listUsers(): StoredUser[] {
+    return [...this.users];
+  }
+
+  /** Latest "last seen" time across the user's login sessions, or null. */
+  lastSeenOf(userId: string): string | null {
+    let best: string | null = null;
+    for (const s of this.sessions) if (s.userId === userId && (!best || s.lastSeenAt > best)) best = s.lastSeenAt;
+    return best;
   }
 
   findById(id: string): StoredUser | undefined {

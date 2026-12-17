@@ -138,6 +138,7 @@ export const en = {
     undefined: 'undefined',
   },
   nav: {
+    admin: 'Admin',
     groupLectures: 'Lectures',
     practice: 'Code practice',
     lecturesCs: 'Computer science',
@@ -181,6 +182,7 @@ export const en = {
     syncError: 'Sync failed — retrying',
   },
   navDesc: {
+    admin: 'Monitor and manage all site activity',
     practice: 'Coding problems with an auto judge',
     'lectures-cs': 'STL, prefix sums, backtracking, DP, graphs, hulls…',
     'lectures-math': 'Theorems, lemmas and formulas',
@@ -534,6 +536,8 @@ export const en = {
     archivalDesc: 'Warm parchment & burnished ochre',
   },
   auth: {
+    err_blocked: 'This account or device has been blocked by an administrator.',
+    err_maintenance: 'The site is under maintenance. Please try again in a few minutes.',
     quickTitle: 'Quick Sign In',
     quickSubtitle: 'Sign in or create an account in one place. Your progress, streaks and history follow you to every device.',
     tabSignIn: 'Sign In',

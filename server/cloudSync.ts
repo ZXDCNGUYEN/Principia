@@ -31,7 +31,14 @@ export async function initCloudSync(dataDir: string): Promise<void> {
   }
   rootDir = path.resolve(dataDir);
   const noSsl = /sslmode=disable/.test(url) || /@(localhost|127\.0\.0\.1)/.test(url);
-  const p = new pg.Pool({ connectionString: url, ssl: noSsl ? undefined : { rejectUnauthorized: false }, max: 3 });
+  // Neon/Supabase strings carry sslmode and channel_binding; TLS is configured below instead.
+  let cleanUrl = url;
+  try {
+    const u = new URL(url);
+    for (const k of ['sslmode', 'channel_binding', 'sslrootcert', 'uselibpqcompat']) u.searchParams.delete(k);
+    cleanUrl = u.toString();
+  } catch { /* keep as is */ }
+  const p = new pg.Pool({ connectionString: cleanUrl, ssl: noSsl ? undefined : { rejectUnauthorized: false }, max: 3 });
   try {
     await p.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (path TEXT PRIMARY KEY, body TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
     const { rows } = await p.query<{ path: string; body: string }>(`SELECT path, body FROM ${TABLE}`);

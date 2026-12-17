@@ -4266,5 +4266,740 @@
    "a": 1,
    "e": "Vừa sức để tiến bộ."
   }
+ ],
+ "ai-intro-roadmap": [
+  {
+   "q": "Học máy khác lập trình truyền thống ở điểm nào?",
+   "o": [
+    "Không cần dữ liệu",
+    "Máy tự học quy luật từ dữ liệu",
+    "Chỉ chạy trên GPU",
+    "Không dùng toán"
+   ],
+   "a": 1,
+   "e": "Học máy học quy luật từ dữ liệu thay vì luật viết tay."
+  },
+  {
+   "q": "Phân cụm khách hàng khi không có nhãn là kiểu học nào?",
+   "o": [
+    "Có giám sát",
+    "Không giám sát",
+    "Tăng cường",
+    "Chuyển giao"
+   ],
+   "a": 1,
+   "e": "Không có nhãn → không giám sát."
+  },
+  {
+   "q": "Đề VOAI/IOAI thường chấm bài thực hành bằng gì?",
+   "o": [
+    "Độ dài code",
+    "Độ đo trên tập kiểm tra ẩn",
+    "Số dòng chú thích",
+    "Thời gian nộp"
+   ],
+   "a": 1,
+   "e": "Mô hình được chấm bằng độ đo (accuracy, F1…) trên dữ liệu ẩn."
+  }
+ ],
+ "ai-python-numpy": [
+  {
+   "q": "`a.mean(axis=0)` với a có shape (2,3) cho shape?",
+   "o": [
+    "(2,)",
+    "(3,)",
+    "(2,3)",
+    "số vô hướng"
+   ],
+   "a": 1,
+   "e": "axis=0 gộp theo hàng, còn lại 3 cột."
+  },
+  {
+   "q": "Hai mảng (1000,5) và (5,) cộng được vì?",
+   "o": [
+    "Broadcasting",
+    "Ép kiểu",
+    "Lỗi",
+    "Chỉ khi dtype giống"
+   ],
+   "a": 0,
+   "e": "Chiều cuối bằng nhau, mảng (5,) được kéo dãn."
+  },
+  {
+   "q": "Toán tử nhân ma trận trong NumPy là?",
+   "o": [
+    "*",
+    "@",
+    "**",
+    "&"
+   ],
+   "a": 1,
+   "e": "`*` là nhân từng phần tử, `@` là nhân ma trận."
+  }
+ ],
+ "ai-pandas-viz": [
+  {
+   "q": "Hàm đếm ô thiếu mỗi cột?",
+   "o": [
+    "df.count()",
+    "df.isna().sum()",
+    "df.size",
+    "df.nunique()"
+   ],
+   "a": 1,
+   "e": "isna() trả True ở ô thiếu, sum() đếm theo cột."
+  },
+  {
+   "q": "Tính median để điền thiếu nên dùng dữ liệu nào?",
+   "o": [
+    "Tập test",
+    "Tập train",
+    "Gộp train+test",
+    "Tuỳ ý"
+   ],
+   "a": 1,
+   "e": "Dùng test là rò rỉ dữ liệu."
+  },
+  {
+   "q": "groupby(...).mean() dùng để?",
+   "o": [
+    "Sắp xếp",
+    "Tổng hợp theo nhóm",
+    "Xoá cột",
+    "Đọc file"
+   ],
+   "a": 1,
+   "e": "Gom nhóm rồi tính trung bình từng nhóm."
+  }
+ ],
+ "ai-math-linear-algebra": [
+  {
+   "q": "Gradient của hàm mất mát chỉ hướng?",
+   "o": [
+    "Giảm nhanh nhất",
+    "Tăng nhanh nhất",
+    "Không đổi",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Vì vậy gradient descent đi ngược gradient."
+  },
+  {
+   "q": "X có shape (n,d), W có shape (d,k). XW có shape?",
+   "o": [
+    "(d,k)",
+    "(n,k)",
+    "(n,d)",
+    "(k,n)"
+   ],
+   "a": 1,
+   "e": "(n×d)(d×k) = n×k."
+  },
+  {
+   "q": "Softmax của [0, 0] là?",
+   "o": [
+    "[0, 0]",
+    "[0.5, 0.5]",
+    "[1, 0]",
+    "[1, 1]"
+   ],
+   "a": 1,
+   "e": "Hai số bằng nhau → xác suất bằng nhau."
+  }
+ ],
+ "ai-ml-workflow": [
+  {
+   "q": "Train 99%, validation 60% là dấu hiệu?",
+   "o": [
+    "Underfitting",
+    "Overfitting",
+    "Mô hình tốt",
+    "Lỗi dữ liệu"
+   ],
+   "a": 1,
+   "e": "Khoảng cách lớn giữa train và validation là overfitting."
+  },
+  {
+   "q": "Recall = ?",
+   "o": [
+    "TP/(TP+FP)",
+    "TP/(TP+FN)",
+    "TN/(TN+FP)",
+    "(TP+TN)/N"
+   ],
+   "a": 1,
+   "e": "Recall: trong các mẫu dương thật, bắt được bao nhiêu."
+  },
+  {
+   "q": "Tập test nên được dùng?",
+   "o": [
+    "Mỗi lần thử siêu tham số",
+    "Một lần cuối cùng",
+    "Để huấn luyện",
+    "Không bao giờ"
+   ],
+   "a": 1,
+   "e": "Dùng nhiều lần là \"học thuộc\" tập test."
+  }
+ ],
+ "ai-linear-logistic": [
+  {
+   "q": "Hàm sigmoid đưa giá trị về khoảng?",
+   "o": [
+    "(−1, 1)",
+    "(0, 1)",
+    "[0, ∞)",
+    "ℝ"
+   ],
+   "a": 1,
+   "e": "σ(z) ∈ (0,1), hiểu như xác suất."
+  },
+  {
+   "q": "Regularization nào làm nhiều trọng số bằng 0?",
+   "o": [
+    "L2",
+    "L1",
+    "Dropout",
+    "Không có"
+   ],
+   "a": 1,
+   "e": "L1 tạo nghiệm thưa."
+  },
+  {
+   "q": "Trong sklearn, C lớn nghĩa là?",
+   "o": [
+    "Phạt mạnh hơn",
+    "Phạt yếu hơn",
+    "Nhiều lớp hơn",
+    "Học nhanh hơn"
+   ],
+   "a": 1,
+   "e": "C = 1/λ."
+  }
+ ],
+ "ai-knn-trees-svm": [
+  {
+   "q": "K-NN cần bước nào trước khi dùng?",
+   "o": [
+    "Chuẩn hoá đặc trưng",
+    "Huấn luyện lâu",
+    "Dropout",
+    "Không cần gì"
+   ],
+   "a": 0,
+   "e": "Khoảng cách phụ thuộc thang đo."
+  },
+  {
+   "q": "Gini của nút chỉ có một lớp?",
+   "o": [
+    "1",
+    "0.5",
+    "0",
+    "−1"
+   ],
+   "a": 2,
+   "e": "Nút thuần khiết có Gini = 0."
+  },
+  {
+   "q": "Kernel trong SVM dùng để?",
+   "o": [
+    "Tăng tốc",
+    "Tách dữ liệu phi tuyến",
+    "Giảm dữ liệu",
+    "Chuẩn hoá"
+   ],
+   "a": 1,
+   "e": "Kernel ngầm ánh xạ lên không gian cao hơn."
+  }
+ ],
+ "ai-ensembles": [
+  {
+   "q": "Random forest chủ yếu giảm?",
+   "o": [
+    "Độ lệch (bias)",
+    "Phương sai",
+    "Thời gian",
+    "Số đặc trưng"
+   ],
+   "a": 1,
+   "e": "Trung bình nhiều cây độc lập làm giảm phương sai."
+  },
+  {
+   "q": "Boosting huấn luyện các cây?",
+   "o": [
+    "Song song, độc lập",
+    "Tuần tự, sửa lỗi cây trước",
+    "Một cây duy nhất",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Mỗi cây học phần dư."
+  },
+  {
+   "q": "Dữ liệu dạng bảng thường nên thử trước?",
+   "o": [
+    "CNN",
+    "Gradient Boosting",
+    "GAN",
+    "Transformer"
+   ],
+   "a": 1,
+   "e": "GBDT thắng phần lớn cuộc thi dữ liệu bảng."
+  }
+ ],
+ "ai-unsupervised": [
+  {
+   "q": "K-means cần biết trước?",
+   "o": [
+    "Số cụm k",
+    "Nhãn dữ liệu",
+    "Số tầng",
+    "Không cần gì"
+   ],
+   "a": 0,
+   "e": "k là siêu tham số."
+  },
+  {
+   "q": "PCA chọn hướng có?",
+   "o": [
+    "Phương sai nhỏ nhất",
+    "Phương sai lớn nhất",
+    "Nhiều điểm nhất",
+    "Giá trị trung bình"
+   ],
+   "a": 1,
+   "e": "Giữ nhiều thông tin nhất."
+  },
+  {
+   "q": "DBSCAN gán nhãn −1 cho?",
+   "o": [
+    "Cụm lớn nhất",
+    "Điểm nhiễu",
+    "Tâm cụm",
+    "Điểm đầu tiên"
+   ],
+   "a": 1,
+   "e": "Điểm không thuộc vùng mật độ nào."
+  }
+ ],
+ "ai-feature-engineering": [
+  {
+   "q": "Biến \"màu: đỏ/xanh/vàng\" nên mã hoá?",
+   "o": [
+    "Giữ nguyên chữ",
+    "One-hot",
+    "Chia cho 3",
+    "Bỏ đi"
+   ],
+   "a": 1,
+   "e": "One-hot không tạo thứ tự giả."
+  },
+  {
+   "q": "Cột thu nhập lệch phải mạnh nên?",
+   "o": [
+    "log1p",
+    "Bình phương",
+    "Xoá",
+    "One-hot"
+   ],
+   "a": 0,
+   "e": "log làm phân phối cân hơn."
+  },
+  {
+   "q": "Pipeline giúp tránh?",
+   "o": [
+    "Overfitting tuyệt đối",
+    "Rò rỉ dữ liệu khi cross-validation",
+    "Dùng GPU",
+    "Lỗi cú pháp"
+   ],
+   "a": 1,
+   "e": "Mọi bước fit chỉ trên fold train."
+  }
+ ],
+ "ai-neural-networks": [
+  {
+   "q": "Bỏ hết hàm kích hoạt thì MLP nhiều lớp tương đương?",
+   "o": [
+    "Một mô hình tuyến tính",
+    "Cây quyết định",
+    "K-NN",
+    "Mạnh hơn"
+   ],
+   "a": 0,
+   "e": "Hợp của các phép tuyến tính vẫn tuyến tính."
+  },
+  {
+   "q": "ReLU(−3) = ?",
+   "o": [
+    "−3",
+    "0",
+    "3",
+    "1"
+   ],
+   "a": 1,
+   "e": "max(0, −3) = 0."
+  },
+  {
+   "q": "Phân loại nhiều lớp thường dùng mất mát?",
+   "o": [
+    "MSE",
+    "Cross-entropy",
+    "MAE",
+    "Hinge"
+   ],
+   "a": 1,
+   "e": "Cross-entropy kết hợp với softmax."
+  }
+ ],
+ "ai-pytorch-training": [
+  {
+   "q": "Quên opt.zero_grad() thì?",
+   "o": [
+    "Không sao",
+    "Gradient bị cộng dồn qua các bước",
+    "Model reset",
+    "Chạy nhanh hơn"
+   ],
+   "a": 1,
+   "e": "PyTorch cộng dồn .grad theo mặc định."
+  },
+  {
+   "q": "model.eval() ảnh hưởng tới lớp nào?",
+   "o": [
+    "Linear",
+    "Dropout và BatchNorm",
+    "ReLU",
+    "Không lớp nào"
+   ],
+   "a": 1,
+   "e": "Hai lớp này hành xử khác khi huấn luyện và khi đánh giá."
+  },
+  {
+   "q": "x = 2, y = x³ + 2x. x.grad sau backward()?",
+   "o": [
+    "12",
+    "14",
+    "10",
+    "8"
+   ],
+   "a": 1,
+   "e": "3·4 + 2 = 14."
+  }
+ ],
+ "ai-optimization-regularization": [
+  {
+   "q": "Mất mát dao động mạnh, có lúc nổ thành NaN. Nên?",
+   "o": [
+    "Tăng learning rate",
+    "Giảm learning rate",
+    "Bỏ validation",
+    "Tăng epoch"
+   ],
+   "a": 1,
+   "e": "Bước quá lớn."
+  },
+  {
+   "q": "Early stopping dừng khi?",
+   "o": [
+    "Train loss = 0",
+    "Validation không cải thiện vài epoch",
+    "Hết GPU",
+    "Sau 1 epoch"
+   ],
+   "a": 1,
+   "e": "Tránh học thuộc dữ liệu train."
+  },
+  {
+   "q": "AdamW khác Adam ở?",
+   "o": [
+    "Không có momentum",
+    "Weight decay tách riêng",
+    "Chỉ chạy CPU",
+    "Không cần learning rate"
+   ],
+   "a": 1,
+   "e": "Decoupled weight decay."
+  }
+ ],
+ "ai-attention-transformer": [
+  {
+   "q": "Vì sao chia cho $\\sqrt{d_k}$?",
+   "o": [
+    "Tăng tốc",
+    "Tránh softmax bão hoà",
+    "Giảm bộ nhớ",
+    "Bắt buộc về cú pháp"
+   ],
+   "a": 1,
+   "e": "Tích vô hướng lớn làm softmax gần one-hot, gradient nhỏ."
+  },
+  {
+   "q": "GPT là kiến trúc?",
+   "o": [
+    "Encoder",
+    "Decoder với causal mask",
+    "CNN",
+    "RNN"
+   ],
+   "a": 1,
+   "e": "Sinh từng token, chỉ nhìn quá khứ."
+  },
+  {
+   "q": "Độ phức tạp self-attention theo độ dài n?",
+   "o": [
+    "O(n)",
+    "O(n log n)",
+    "O(n²)",
+    "O(1)"
+   ],
+   "a": 2,
+   "e": "Mọi cặp token."
+  }
+ ],
+ "ai-autoencoder-generative": [
+  {
+   "q": "Autoencoder phát hiện bất thường dựa vào?",
+   "o": [
+    "Lỗi dựng lại lớn",
+    "Nhãn",
+    "Kích thước ảnh",
+    "Màu sắc"
+   ],
+   "a": 0,
+   "e": "Mẫu lạ khó được dựng lại."
+  },
+  {
+   "q": "Trong GAN, discriminator làm gì?",
+   "o": [
+    "Sinh ảnh",
+    "Phân biệt thật/giả",
+    "Nén ảnh",
+    "Gán nhãn"
+   ],
+   "a": 1,
+   "e": ""
+  },
+  {
+   "q": "Mô hình khuếch tán học cách?",
+   "o": [
+    "Đoán nhiễu để khử dần",
+    "Phân cụm",
+    "Nén JPEG",
+    "Dịch văn bản"
+   ],
+   "a": 0,
+   "e": ""
+  }
+ ],
+ "ai-cnn": [
+  {
+   "q": "Ảnh 32×32, kernel 3, padding 1, stride 1. Đầu ra?",
+   "o": [
+    "30×30",
+    "32×32",
+    "16×16",
+    "34×34"
+   ],
+   "a": 1,
+   "e": "(32+2−3)/1+1 = 32."
+  },
+  {
+   "q": "ResNet giải quyết vấn đề gì?",
+   "o": [
+    "Ảnh màu",
+    "Huấn luyện mạng rất sâu nhờ kết nối tắt",
+    "Giảm dữ liệu",
+    "Văn bản dài"
+   ],
+   "a": 1,
+   "e": "Gradient đi thẳng qua kết nối tắt."
+  },
+  {
+   "q": "Lật ngang ảnh khi huấn luyện là?",
+   "o": [
+    "Regularization bằng augmentation",
+    "Lỗi",
+    "Chuẩn hoá",
+    "Pooling"
+   ],
+   "a": 0,
+   "e": ""
+  }
+ ],
+ "ai-transfer-detection-seg": [
+  {
+   "q": "IoU của hai hộp trùng khít?",
+   "o": [
+    "0",
+    "0.5",
+    "1",
+    "2"
+   ],
+   "a": 2,
+   "e": "Giao = hợp."
+  },
+  {
+   "q": "Khi fine-tune nên dùng learning rate?",
+   "o": [
+    "Rất lớn",
+    "Nhỏ",
+    "Bằng 0",
+    "Âm"
+   ],
+   "a": 1,
+   "e": "Tránh phá trọng số đã học."
+  },
+  {
+   "q": "U-Net dùng cho?",
+   "o": [
+    "Phân loại ảnh",
+    "Phân đoạn từng pixel",
+    "Dịch máy",
+    "Nhận dạng giọng nói"
+   ],
+   "a": 1,
+   "e": ""
+  }
+ ],
+ "ai-nlp-basics": [
+  {
+   "q": "IDF làm giảm trọng số của?",
+   "o": [
+    "Từ hiếm",
+    "Từ xuất hiện ở hầu hết văn bản",
+    "Số",
+    "Dấu câu"
+   ],
+   "a": 1,
+   "e": "log(N/df) nhỏ khi df lớn."
+  },
+  {
+   "q": "Vì sao tiếng Việt cần tách từ riêng?",
+   "o": [
+    "Không có dấu",
+    "Từ ghép gồm nhiều âm tiết cách nhau bởi dấu cách",
+    "Viết từ phải qua trái",
+    "Không cần"
+   ],
+   "a": 1,
+   "e": ""
+  },
+  {
+   "q": "Baseline nhanh cho phân loại văn bản?",
+   "o": [
+    "GPT-4",
+    "TF-IDF + Logistic Regression",
+    "GAN",
+    "U-Net"
+   ],
+   "a": 1,
+   "e": ""
+  }
+ ],
+ "ai-pretrained-llm": [
+  {
+   "q": "Perplexity thấp hơn nghĩa là?",
+   "o": [
+    "Mô hình tệ hơn",
+    "Mô hình dự đoán tốt hơn",
+    "Nhanh hơn",
+    "Ít tham số hơn"
+   ],
+   "a": 1,
+   "e": ""
+  },
+  {
+   "q": "Mô hình BERT cho tiếng Việt?",
+   "o": [
+    "PhoBERT",
+    "ResNet",
+    "YOLO",
+    "Whisper"
+   ],
+   "a": 0,
+   "e": ""
+  },
+  {
+   "q": "RAG giúp gì?",
+   "o": [
+    "Tăng tốc GPU",
+    "Trả lời dựa trên tài liệu tìm được, giảm bịa",
+    "Nén mô hình",
+    "Vẽ ảnh"
+   ],
+   "a": 1,
+   "e": ""
+  }
+ ],
+ "ai-olympiad-practice": [
+  {
+   "q": "Việc đầu tiên nên làm khi nhận đề?",
+   "o": [
+    "Huấn luyện mô hình lớn nhất",
+    "Đọc độ đo và định dạng nộp, làm baseline",
+    "Ensemble",
+    "Tăng cường dữ liệu"
+   ],
+   "a": 1,
+   "e": ""
+  },
+  {
+   "q": "Số tham số của Linear(100, 10)?",
+   "o": [
+    "1000",
+    "1010",
+    "110",
+    "100"
+   ],
+   "a": 1,
+   "e": "100·10 + 10 bias."
+  },
+  {
+   "q": "Điểm cục bộ cao nhưng điểm bảng thấp, nghi ngờ đầu tiên?",
+   "o": [
+    "Rò rỉ dữ liệu hoặc chia validation sai",
+    "GPU chậm",
+    "Thiếu epoch",
+    "Màu biểu đồ"
+   ],
+   "a": 0,
+   "e": ""
+  }
+ ],
+ "ai-ethics-safety": [
+  {
+   "q": "Mô hình chính xác 95% trung bình nhưng 70% với một nhóm người. Đây là?",
+   "o": [
+    "Overfitting",
+    "Thiên kiến",
+    "Underfitting",
+    "Bình thường"
+   ],
+   "a": 1,
+   "e": ""
+  },
+  {
+   "q": "Grad-CAM dùng để?",
+   "o": [
+    "Tăng tốc",
+    "Giải thích vùng ảnh mô hình chú ý",
+    "Nén ảnh",
+    "Sinh ảnh"
+   ],
+   "a": 1,
+   "e": ""
+  },
+  {
+   "q": "Cách dùng AI tốt khi học?",
+   "o": [
+    "Chép nguyên lời giải",
+    "Hỏi để hiểu và tự làm lại",
+    "Không bao giờ dùng",
+    "Dùng để làm bài kiểm tra hộ"
+   ],
+   "a": 1,
+   "e": ""
+  }
  ]
 }

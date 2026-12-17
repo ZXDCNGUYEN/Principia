@@ -1,3 +1,5 @@
+import { NotificationBell } from './NotificationBell';
+import { levelFromPoints } from '../utils/progress';
 import React, { useEffect, useRef, useState } from 'react';
 import { LibraryBig, BarChart3, Check, IdCard, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
@@ -13,7 +15,8 @@ export type ActiveView =
   | 'home' | 'studio' | 'practice' | 'library' | 'graph' | 'compiler' | 'geometry' | 'numeric' | 'latex'
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
-  | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide';
+  | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide'
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations';
 
 interface TopNavProps {
   activePage: PageKey;
@@ -405,11 +408,11 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
   return (
     <div className="border-t border-slate-100 bg-slate-50/80">
       <div className="mx-auto flex max-w-[1360px] items-center gap-3 overflow-x-auto px-4 sm:px-6">
-        <span className="hidden shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:inline-flex">
+        <span className={`hidden shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 ${pages.length > 11 ? '2xl:inline-flex' : 'sm:inline-flex'}`}>
           <GroupIcon className="h-4 w-4 text-blue-700" aria-hidden="true" />
           {t(GROUP_LABEL_KEY[group.id])}
         </span>
-        <span className="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true" />
+        <span className={`hidden h-4 w-px bg-slate-200 ${pages.length > 11 ? '2xl:block' : 'sm:block'}`} aria-hidden="true" />
         <nav aria-label={t(GROUP_LABEL_KEY[group.id])} className="flex shrink-0 items-center gap-1">
           {pages.map(({ key, icon: Icon, advanced }, i) => {
             const current = activePage === key;
@@ -434,7 +437,7 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
                   current ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
                 }`}
               >
-                <Icon className={`h-4 w-4 ${current ? 'text-blue-700' : 'text-slate-400'}`} aria-hidden="true" />
+                <Icon className={`h-4 w-4 ${current ? 'text-blue-700' : 'text-slate-400'} ${pages.length > 11 ? 'hidden 2xl:inline' : ''}`} aria-hidden="true" />
                 {t(PAGE_LABEL_KEY[key])}
               </button>
               </React.Fragment>
@@ -517,6 +520,19 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
               <span className="font-mono tabular-nums">{streak}</span>
             </button>
           )}
+          {points > 0 && (
+            <button
+              type="button"
+              onClick={() => onOpenPage('progress')}
+              title={`Level ${levelFromPoints(points).level} · ${points} XP`}
+              className="hidden h-9 items-center gap-1.5 rounded-lg bg-violet-50 px-2.5 text-xs font-semibold text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100 lg:inline-flex"
+            >
+              <span>Lv {levelFromPoints(points).level}</span>
+              <span className="h-1.5 w-10 overflow-hidden rounded-full bg-violet-200">
+                <span className="block h-full bg-violet-600" style={{ width: `${Math.round(((points - levelFromPoints(points).floor) / Math.max(1, levelFromPoints(points).next - levelFromPoints(points).floor)) * 100)}%` }} />
+              </span>
+            </button>
+          )}
 
           {onOpenSearch && (
             <button
@@ -529,6 +545,8 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
+
+          {auth.status === 'authed' && <NotificationBell />}
 
           <ThemeMenu />
 

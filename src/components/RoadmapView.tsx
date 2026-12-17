@@ -1,6 +1,6 @@
 /** Learning roadmaps: ordered lectures, problems, school units and outside resources with progress. */
 import React, { useEffect, useMemo, useState } from 'react';
-import { Atom, BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, Code2, Cpu, ExternalLink, FlaskConical, Map as MapIcon, Pi, School } from 'lucide-react';
+import { Atom, Bot, BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, Code2, Cpu, ExternalLink, FlaskConical, Map as MapIcon, Pi, School } from 'lucide-react';
 import { CODE_PROBLEMS } from '../data/codeProblems';
 import { CURRICULUM, type CurSubject } from '../data/curriculum';
 import { findLecture } from '../data/lectures';
@@ -12,7 +12,7 @@ import { practiceApi } from '../practice/api';
 
 export { ROADMAPS };
 
-const ICON: Record<LectureSubject, React.ComponentType<{ className?: string }>> = { cs: Cpu, math: Pi, physics: Atom, chemistry: FlaskConical };
+const ICON: Record<LectureSubject, React.ComponentType<{ className?: string }>> = { cs: Cpu, math: Pi, physics: Atom, chemistry: FlaskConical, ai: Bot };
 const SOLVED_KEY = 'principia_practice_solved_v1';
 const CUR_DONE_KEY = 'principia_cur_done_v1';
 const STAGE_DONE_KEY = 'principia_roadmap_done_v1';

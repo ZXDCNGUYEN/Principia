@@ -9,7 +9,7 @@ export type NewsTag = 'feature' | 'update' | 'tip';
 export type NewsAction =
   | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
   | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account'
-  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide';
+  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide' | 'flashcards' | 'contests' | 'forum' | 'classes' | 'simulations' | 'lectures-ai';
 
 export interface NewsPost {
   id: string;
@@ -21,6 +21,22 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'modern-v33',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'contests',
+    title: {
+      en: 'Contests with rating, 1v1 duels, Q&A, classes, flashcards and AI lectures',
+      vi: 'Kỳ thi có rating, đấu 1–1, Hỏi đáp, Lớp học, Flashcard và bài giảng AI',
+      zh: '等级分比赛、1v1 对战、问答、班级、闪卡与 AI 讲义',
+    },
+    summary: {
+      en: 'Principia Weekly every Sunday 20:00, a Q&A forum, classes for teachers, spaced-repetition flashcards, interactive simulations, an AI tutor inside every lecture, 21 AI lectures for VOAI/IOAI, notifications, and you can now install Principia as an app.',
+      vi: 'Principia Weekly tối Chủ nhật 20:00, diễn đàn Hỏi đáp, Lớp học cho giáo viên, Flashcard ôn ngắt quãng, Mô phỏng tương tác, gia sư AI ngay trong mỗi bài giảng, 21 bài giảng AI cho VOAI/IOAI, chuông thông báo, và cài được Principia như ứng dụng.',
+      zh: '每周日 20:00 的 Principia Weekly、问答区、教师班级、间隔重复闪卡、交互模拟、讲义内 AI 导师、21 篇 AI 讲义、通知，并可安装为应用。',
+    },
+  },
   {
     id: 'cs-all-techniques',
     date: '2026-12-17',

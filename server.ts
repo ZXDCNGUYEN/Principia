@@ -14,6 +14,7 @@ import { AdminHub } from './server/adminHub.ts';
 import { PracticeHub } from './server/practiceHub.ts';
 import { ExerciseHub } from './server/exerciseHub.ts';
 import { ChatHub } from './server/chatHub.ts';
+import { CommunityHub } from './server/communityHub.ts';
 import { initCloudSync, cloudSyncStatus } from './server/cloudSync.ts';
 import fs from 'node:fs';
 import { registerAiAsk } from './server/aiAsk.ts';
@@ -69,6 +70,11 @@ const chatHub = new ChatHub(
   { isAdmin: (u) => adminHub.isAdmin(u), isBlocked: (id) => adminHub.isUserBlocked(id) }
 );
 chatHub.register(app);
+const communityHub = new CommunityHub(DATA_ROOT, accountStore, practiceHub, {
+  isAdmin: (u) => adminHub.isAdmin(u),
+  isBlocked: (id) => adminHub.isUserBlocked(id),
+});
+communityHub.register(app);
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {
   process.once(sig, () => {
     try {

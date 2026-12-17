@@ -1,4 +1,4 @@
-export type LectureSubject = 'cs' | 'math' | 'physics' | 'chemistry';
+export type LectureSubject = 'cs' | 'math' | 'physics' | 'chemistry' | 'ai';
 
 export interface Lecture {
   id: string;
@@ -46,5 +46,13 @@ export const LECTURE_GROUPS: Record<LectureSubject, Array<{ id: string; vi: stri
     { id: 'general', vi: 'Hóa đại cương', en: 'General chemistry', zh: '普通化学' },
     { id: 'physical', vi: 'Hóa lý', en: 'Physical chemistry', zh: '物理化学' },
     { id: 'organic', vi: 'Hóa hữu cơ', en: 'Organic chemistry', zh: '有机化学' },
+  ],
+  ai: [
+    { id: 'foundations', vi: 'Nền tảng: Python & toán cho AI', en: 'Foundations: Python & math for AI', zh: '基础：Python 与 AI 数学' },
+    { id: 'ml', vi: 'Học máy cổ điển', en: 'Classical machine learning', zh: '经典机器学习' },
+    { id: 'dl', vi: 'Học sâu', en: 'Deep learning', zh: '深度学习' },
+    { id: 'cv', vi: 'Thị giác máy tính', en: 'Computer vision', zh: '计算机视觉' },
+    { id: 'nlp', vi: 'Xử lý ngôn ngữ & LLM', en: 'Language & LLMs', zh: '自然语言与大模型' },
+    { id: 'olympiad', vi: 'Thi VOAI / IOAI & đạo đức AI', en: 'VOAI / IOAI & AI ethics', zh: 'IOAI 竞赛与 AI 伦理' },
   ],
 };

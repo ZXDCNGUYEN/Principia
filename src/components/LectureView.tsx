@@ -10,12 +10,13 @@ import { CODE_PROBLEMS } from '../data/codeProblems';
 
 const S = {
   vi: {
-    heading: { cs: 'Bài giảng Tin học', math: 'Bài giảng Toán học', physics: 'Bài giảng Vật lý', chemistry: 'Chuyên đề Hóa học' },
+    heading: { cs: 'Bài giảng Tin học', math: 'Bài giảng Toán học', physics: 'Bài giảng Vật lý', chemistry: 'Chuyên đề Hóa học', ai: 'Trí tuệ nhân tạo' },
     intro: {
       cs: 'Các kỹ thuật cài đặt và chiến lược thuật toán hay gặp trong lập trình thi đấu, kèm code C++ mẫu.',
       math: 'Định lý, bổ đề và công thức quan trọng, có chứng minh ngắn và ví dụ.',
       physics: 'Từ vật lý cổ điển đến vật lý lý thuyết và lượng tử, đi qua các định luật nền tảng.',
       chemistry: 'Chuyên đề Hóa học cho học sinh chuyên: hóa đại cương, hóa lý và cơ chế hữu cơ.',
+      ai: 'Kiến thức AI cho học sinh: từ Python, toán cho AI, học máy, học sâu đến thị giác máy tính, xử lý ngôn ngữ và đề thi VOAI/IOAI. Tổng hợp từ nhiều nguồn, có ghi nguồn cuối mỗi bài.',
     },
     level: ['Cơ bản', 'Trung bình', 'Nâng cao'],
     contents: 'Mục lục', allLectures: 'Tất cả bài giảng', prev: 'Bài trước', next: 'Bài tiếp',
@@ -25,12 +26,13 @@ const S = {
     markDone: 'Đánh dấu đã học', doneLabel: 'Đã học xong', progress: 'Đã học {d}/{n} bài',
   },
   en: {
-    heading: { cs: 'Computer science lectures', math: 'Mathematics lectures', physics: 'Physics lectures', chemistry: 'Chemistry topics' },
+    heading: { cs: 'Computer science lectures', math: 'Mathematics lectures', physics: 'Physics lectures', chemistry: 'Chemistry topics', ai: 'Artificial intelligence' },
     intro: {
       cs: 'Implementation techniques and algorithm paradigms from competitive programming, with C++ code.',
       math: 'Key theorems, lemmas and formulas with short proofs and examples.',
       physics: 'From classical physics to theoretical and quantum physics, through the fundamental laws.',
       chemistry: 'Advanced chemistry: general, physical and organic mechanisms.',
+      ai: 'AI for students: Python, the math behind AI, machine learning, deep learning, vision, language and VOAI/IOAI problems, compiled from many sources.',
     },
     level: ['Beginner', 'Intermediate', 'Advanced'],
     contents: 'Contents', allLectures: 'All lectures', prev: 'Previous', next: 'Next',
@@ -40,12 +42,13 @@ const S = {
     markDone: 'Mark as studied', doneLabel: 'Studied', progress: '{d} of {n} lectures studied',
   },
   zh: {
-    heading: { cs: '信息学讲义', math: '数学讲义', physics: '物理讲义', chemistry: '化学专题' },
+    heading: { cs: '信息学讲义', math: '数学讲义', physics: '物理讲义', chemistry: '化学专题', ai: '人工智能' },
     intro: {
       cs: '竞赛编程中常见的实现技巧与算法范式，附 C++ 代码。',
       math: '重要的定理、引理和公式，附简短证明与例题。',
       physics: '从经典物理到理论物理与量子物理的基本定律。',
       chemistry: '面向竞赛的化学专题：普通化学、物理化学与有机反应机理。',
+      ai: '面向学生的人工智能：Python、AI 数学、机器学习、深度学习、视觉、语言与 IOAI 题目。',
     },
     level: ['基础', '中级', '进阶'],
     contents: '目录', allLectures: '全部讲义', prev: '上一篇', next: '下一篇',

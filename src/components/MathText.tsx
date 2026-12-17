@@ -118,6 +118,27 @@ const CodeBlockCard: React.FC<{
   );
 };
 
+const LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+
+/** Renders Markdown links [text](https://…) inside plain text; other text stays as is. */
+function withLinks(text: string): React.ReactNode {
+  if (!text.includes('](http')) return text;
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LINK_RE)) {
+    const i = m.index ?? 0;
+    if (i > last) out.push(text.slice(last, i));
+    out.push(
+      <a key={i} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline decoration-blue-300 underline-offset-2 hover:decoration-blue-700">
+        {m[1]}
+      </a>
+    );
+    last = i + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 export const MathText: React.FC<MathTextProps> = ({
   text,
   className = '',
@@ -188,7 +209,7 @@ export const MathText: React.FC<MathTextProps> = ({
                               </code>
                             );
                           }
-                          return <React.Fragment key={tIndex}>{token.content}</React.Fragment>;
+                          return <React.Fragment key={tIndex}>{withLinks(token.content)}</React.Fragment>;
                         })}
                       </p>
                     );

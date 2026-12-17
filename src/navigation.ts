@@ -1,4 +1,4 @@
-import { Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
+import { Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench , Bot, Brain, MessagesSquare, Orbit, Swords, Users } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
@@ -9,7 +9,8 @@ export type PageKey =
   | 'samples' | 'formulas'
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
-  | 'progress' | 'settings' | 'admin';
+  | 'progress' | 'settings' | 'admin'
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations';
 export type GroupId = 'learn' | 'lectures' | 'community' | 'library' | 'tools' | 'account';
 type Icon = ComponentType<{ className?: string }>;
 
@@ -34,10 +35,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'practice', icon: FileCode2 },
       { key: 'roadmap', icon: MapIcon },
       { key: 'history', icon: History },
+      { key: 'flashcards', icon: Brain },
       { key: 'lectures-cs', icon: Cpu, advanced: true },
       { key: 'lectures-math', icon: Pi, advanced: true },
       { key: 'lectures-physics', icon: Atom, advanced: true },
       { key: 'lectures-chem', icon: FlaskConical, advanced: true },
+      { key: 'lectures-ai', icon: Bot, advanced: true },
     ],
   },
   {
@@ -46,6 +49,9 @@ export const NAV_GROUPS: NavGroup[] = [
     inMenu: true,
     pages: [
       { key: 'leaderboard', icon: Trophy },
+      { key: 'contests', icon: Swords },
+      { key: 'forum', icon: MessagesSquare },
+      { key: 'classes', icon: Users },
       { key: 'submissions', icon: ListChecks },
     ],
   },
@@ -69,6 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'graph', icon: LineChart },
       { key: 'compiler', icon: Code2 },
       { key: 'testgen', icon: Binary },
+      { key: 'simulations', icon: Orbit },
     ],
   },
   {
@@ -119,6 +126,12 @@ export const PAGE_LABEL_KEY = {
   progress: 'nav.progress',
   settings: 'nav.settings',
   admin: 'nav.admin',
+  'simulations': 'nav.simulations',
+  'classes': 'nav.classes',
+  'contests': 'nav.contests',
+  'forum': 'nav.forum',
+  'lectures-ai': 'nav.lecturesAi',
+  'flashcards': 'nav.flashcards',
 } as const;
 
 /** Pages only administrators can open. */

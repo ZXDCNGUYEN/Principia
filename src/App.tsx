@@ -39,6 +39,11 @@ const ExercisesView = lazy(() => import('./components/ExercisesView').then((m) =
 const TestGenView = lazy(() => import('./components/TestGenView'));
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
 const InstallBanner = lazy(() => import('./components/InstallBanner'));
+const FlashcardsView = lazy(() => import('./components/FlashcardsView'));
+const SimulationsView = lazy(() => import('./components/SimulationsView'));
+const ForumView = lazy(() => import('./components/ForumView'));
+const ContestsView = lazy(() => import('./components/ContestsView'));
+const ClassesView = lazy(() => import('./components/ClassesView'));
 const GuideView = lazy(() => import('./components/GuideView'));
 const WelcomeCard = lazy(() => import('./components/GuideView').then((m) => ({ default: m.WelcomeCard })));
 
@@ -46,9 +51,9 @@ import type { ExercisePreset } from './components/ExercisesView';
 import type { CurSubject } from './data/curriculum';
 
 const CUR_TUTOR_SUBJECT: Record<CurSubject, Subject> = { math: 'calculus', cs: 'it', science: 'physics', physics: 'physics', chemistry: 'chemistry' };
-const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics', chemistry: 'lectures-chem' };
-const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics', 'lectures-chem': 'chemistry' };
-const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'submissions', 'profile'];
+const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics', chemistry: 'lectures-chem', ai: 'lectures-ai' };
+const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics', 'lectures-chem': 'chemistry', 'lectures-ai': 'ai' };
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -79,6 +84,7 @@ const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
   'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen', 'guide',
+  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -587,7 +593,7 @@ export default function App() {
     navigate('studio');
     void startSessionWith({ subj, text: prompt });
   };
-  const LECTURE_TUTOR_SUBJECT: Record<LectureSubject, Subject> = { cs: 'it', math: 'calculus', physics: 'physics', chemistry: 'chemistry' };
+  const LECTURE_TUTOR_SUBJECT: Record<LectureSubject, Subject> = { cs: 'it', math: 'calculus', physics: 'physics', chemistry: 'chemistry', ai: 'it' };
   const lectureSubject = LECTURE_SUBJECT[activeView];
 
   const handleNewProblem = () => {
@@ -836,6 +842,11 @@ export default function App() {
           )}
           {activeView === 'exercises' && <ExercisesView preset={exercisePreset} />}
           {activeView === 'testgen' && <TestGenView />}
+          {activeView === 'flashcards' && <FlashcardsView />}
+          {activeView === 'simulations' && <SimulationsView />}
+          {activeView === 'forum' && <ForumView postId={subRoute} onOpen={(id) => navigate('forum', id)} onOpenProfile={(u) => navigate('profile', u)} />}
+          {activeView === 'contests' && <ContestsView contestId={subRoute} onOpen={(id) => navigate('contests', id)} onOpenProblem={(id) => navigate('practice', id)} onOpenProfile={(u) => navigate('profile', u)} />}
+          {activeView === 'classes' && <ClassesView classId={subRoute} onOpen={(id) => navigate('classes', id)} onGo={(v, sub) => navigate(v as ActiveView, sub)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'guide' && <GuideView onOpenPage={openPage} />}
           {lectureSubject && (
             <LectureView

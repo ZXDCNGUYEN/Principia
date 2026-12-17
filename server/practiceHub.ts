@@ -297,6 +297,26 @@ export class PracticeHub {
     };
   }
 
+  /** Read-only view used by classes, contests and the nav bar. */
+  summaryOf(userId: string) {
+    const st = this.statsOf(userId);
+    const p = this.data.users[userId];
+    return {
+      points: st.points, solved: st.solved, solvedIds: st.solvedIds, streak: st.streak, bestStreak: st.bestStreak,
+      lectureIds: Object.keys(p?.lectures ?? {}), exerciseIds: Object.keys(p?.exercises ?? {}),
+      quizIds: Object.keys(p?.quizzes ?? {}),
+    };
+  }
+
+  /** Submissions on the given problems between two times (oldest first). */
+  submissionsBetween(problemIds: string[], from: number, to: number): Array<Pick<Submission, 'userId' | 'problemId' | 'verdict' | 'at'>> {
+    const set = new Set(problemIds);
+    return this.data.submissions
+      .filter((s) => set.has(s.problemId) && Date.parse(s.at) >= from && Date.parse(s.at) < to)
+      .map(({ userId, problemId, verdict, at }) => ({ userId, problemId, verdict, at }))
+      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  }
+
   badgesOf(stats: ReturnType<PracticeHub['statsOf']>): Badge[] {
     const totalProblems = CODE_PROBLEMS.length;
     const totalLectures = Object.keys(this.quizzes).length;
@@ -597,6 +617,14 @@ export class PracticeHub {
       }
       if (added) this.save();
       res.json({ lectures: Object.keys(p.lectures), quizzes: p.quizzes });
+    });
+
+    // Flashcards built from quizzes the student has already taken (answers are revealed after a quiz anyway).
+    app.get('/api/flashcards/quiz', (req, res) => {
+      const ids = String(req.query.ids ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 300);
+      const cards: Array<{ lectureId: string; i: number; q: string; o: string[]; a: number; e: string }> = [];
+      for (const id of ids) (this.quizzes[id] ?? []).forEach((q, i) => cards.push({ lectureId: id, i, q: q.q, o: q.o, a: q.a, e: q.e }));
+      res.json({ cards });
     });
 
     app.post('/api/quiz/:lectureId', json, (req, res) => {

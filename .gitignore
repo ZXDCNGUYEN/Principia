@@ -9,3 +9,4 @@ coverage/
 
 # Local account database (users, sessions, synced progress)
 /data/
+package-lock.json

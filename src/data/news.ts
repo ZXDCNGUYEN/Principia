@@ -9,7 +9,7 @@ export type NewsTag = 'feature' | 'update' | 'tip';
 export type NewsAction =
   | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
   | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account'
-  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen';
+  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide';
 
 export interface NewsPost {
   id: string;
@@ -21,6 +21,22 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'cs-topics-guide',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'guide',
+    title: {
+      en: '37 new CS topics and a getting-started guide',
+      vi: '37 chuyên đề Tin học mới và hướng dẫn cho người mới',
+      zh: '37 篇信息学新专题与新手指南',
+    },
+    summary: {
+      en: 'Segment trees, Fenwick, DSU, HLD, centroid, shortest paths, LCA, SCC/2-SAT, flows, matching, hashing, KMP, suffix arrays, Aho–Corasick, bitmask/digit/tree DP, CHT, FFT, number theory and more, each with C++ code and a quiz. New here? Open Learn → Start here.',
+      vi: 'Segment tree, Fenwick, DSU, HLD, centroid, đường đi ngắn nhất, LCA, SCC/2-SAT, luồng, cặp ghép, hash, KMP, mảng hậu tố, Aho–Corasick, DP bitmask/chữ số/trên cây, CHT, FFT, lý thuyết số… mỗi bài có code C++ và quiz. Mới đến? Mở Học tập → Bắt đầu.',
+      zh: '线段树、树状数组、并查集、树剖、点分治、最短路、LCA、SCC/2-SAT、网络流、匹配、哈希、KMP、后缀数组、AC 自动机、状压/数位/树形 DP、斜率优化、FFT、数论等，每篇附 C++ 代码与小测。新用户请打开 学习 → 新手入门。',
+    },
+  },
   {
     id: 'curriculum-exercises',
     date: '2026-12-17',

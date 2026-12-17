@@ -13,7 +13,7 @@ export type ActiveView =
   | 'home' | 'studio' | 'practice' | 'library' | 'graph' | 'compiler' | 'geometry' | 'numeric' | 'latex'
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
-  | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen';
+  | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide';
 
 interface TopNavProps {
   activePage: PageKey;

@@ -38,6 +38,8 @@ const CurriculumView = lazy(() => import('./components/CurriculumView'));
 const ExercisesView = lazy(() => import('./components/ExercisesView').then((m) => ({ default: m.ExercisesView })));
 const TestGenView = lazy(() => import('./components/TestGenView'));
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
+const GuideView = lazy(() => import('./components/GuideView'));
+const WelcomeCard = lazy(() => import('./components/GuideView').then((m) => ({ default: m.WelcomeCard })));
 
 import type { ExercisePreset } from './components/ExercisesView';
 import type { CurSubject } from './data/curriculum';
@@ -75,7 +77,7 @@ const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : 
 const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
-  'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen',
+  'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen', 'guide',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -833,6 +835,7 @@ export default function App() {
           )}
           {activeView === 'exercises' && <ExercisesView preset={exercisePreset} />}
           {activeView === 'testgen' && <TestGenView />}
+          {activeView === 'guide' && <GuideView onOpenPage={openPage} />}
           {lectureSubject && (
             <LectureView
               subject={lectureSubject}
@@ -904,6 +907,7 @@ export default function App() {
 
       <Suspense fallback={null}>
         <ChatWidget />
+        {!localStorage.getItem('principia_welcome_seen_v1') && <WelcomeCard onOpenGuide={() => navigate('guide')} />}
       </Suspense>
       <AuthModal />
     </div>

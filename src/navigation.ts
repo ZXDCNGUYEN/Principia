@@ -1,11 +1,11 @@
-import { Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
+import { Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
 export type PageKey =
   | 'home' | 'studio' | 'practice' | 'history'
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'lectures-chem'
-  | 'curriculum' | 'exercises' | 'testgen'
+  | 'curriculum' | 'exercises' | 'testgen' | 'guide'
   | 'samples' | 'formulas'
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
@@ -27,6 +27,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: GraduationCap,
     inMenu: true,
     pages: [
+      { key: 'guide', icon: Rocket },
       { key: 'studio', icon: Compass },
       { key: 'curriculum', icon: School },
       { key: 'exercises', icon: ClipboardCheck },
@@ -106,6 +107,7 @@ export const PAGE_LABEL_KEY = {
   curriculum: 'nav.curriculum',
   exercises: 'nav.exercises',
   testgen: 'nav.testgen',
+  guide: 'nav.guide',
   geometry: 'nav.geometry',
   numeric: 'nav.numeric',
   latex: 'nav.latex',

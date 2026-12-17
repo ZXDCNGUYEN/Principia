@@ -23,6 +23,11 @@ export const LECTURE_GROUPS: Record<LectureSubject, Array<{ id: string; vi: stri
     { id: 'techniques', vi: 'Kỹ thuật cài đặt', en: 'Implementation techniques', zh: '实现技巧' },
     { id: 'paradigms', vi: 'Chiến lược thuật toán', en: 'Algorithm paradigms', zh: '算法范式' },
     { id: 'structures', vi: 'Cây & đồ thị', en: 'Trees & graphs', zh: '树与图' },
+    { id: 'ds', vi: 'Cấu trúc dữ liệu nâng cao', en: 'Advanced data structures', zh: '高级数据结构' },
+    { id: 'graphs', vi: 'Đồ thị nâng cao', en: 'Advanced graphs', zh: '高级图论' },
+    { id: 'strings', vi: 'Xử lý xâu', en: 'Strings', zh: '字符串' },
+    { id: 'dp-adv', vi: 'Quy hoạch động nâng cao', en: 'Advanced dynamic programming', zh: '高级动态规划' },
+    { id: 'math-cp', vi: 'Toán cho lập trình thi đấu', en: 'Math for competitive programming', zh: '竞赛数学' },
     { id: 'geometry', vi: 'Hình học tính toán', en: 'Computational geometry', zh: '计算几何' },
   ],
   math: [

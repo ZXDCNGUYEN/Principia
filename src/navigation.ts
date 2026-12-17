@@ -18,7 +18,7 @@ export interface NavGroup {
   icon: Icon;
   /** Shown in the main menu (the account area is reached from the account menu instead). */
   inMenu: boolean;
-  pages: Array<{ key: Exclude<PageKey, 'home'>; icon: Icon }>;
+  pages: Array<{ key: Exclude<PageKey, 'home'>; icon: Icon; advanced?: true }>;
 }
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -33,17 +33,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'practice', icon: FileCode2 },
       { key: 'roadmap', icon: MapIcon },
       { key: 'history', icon: History },
-    ],
-  },
-  {
-    id: 'lectures',
-    icon: LibraryBig,
-    inMenu: true,
-    pages: [
-      { key: 'lectures-cs', icon: Cpu },
-      { key: 'lectures-math', icon: Pi },
-      { key: 'lectures-physics', icon: Atom },
-      { key: 'lectures-chem', icon: FlaskConical },
+      { key: 'lectures-cs', icon: Cpu, advanced: true },
+      { key: 'lectures-math', icon: Pi, advanced: true },
+      { key: 'lectures-physics', icon: Atom, advanced: true },
+      { key: 'lectures-chem', icon: FlaskConical, advanced: true },
     ],
   },
   {

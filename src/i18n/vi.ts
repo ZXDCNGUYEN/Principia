@@ -230,7 +230,7 @@ export const vi: Dictionary = {
     areasTitle: 'Khám phá Principia',
     areasSubtitle: 'Mọi khu vực của web ở một chỗ. Chọn một khu vực để vào ngay.',
     lecturesDesc: 'Chuyên đề nâng cao cho học sinh chuyên: Tin học, Toán học, Vật lý và Hóa học.',
-    learnDesc: 'Giải bài cùng gia sư Socrates, luyện code có chấm tự động và xem lại các buổi học.',
+    learnDesc: 'Phòng học với gia sư Socrates, kiến thức phổ thông lớp 1–12, bài tập có chấm, luyện code, lộ trình và chuyên đề nâng cao cho học sinh chuyên.',
     libraryDesc: 'Luyện tập với bài chọn lọc hoặc tra nhanh công thức cần dùng.',
     toolsDesc: 'Vẽ hình, giải số, giải tích LaTeX, đồ thị hàm số và chạy code.',
     open: 'Mở',

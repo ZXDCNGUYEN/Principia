@@ -233,7 +233,7 @@ export const en = {
     areasTitle: 'Explore Principia',
     areasSubtitle: 'Every part of the site in one place. Pick an area to jump straight in.',
     lecturesDesc: 'Advanced topics for specialised students: computer science, mathematics, physics and chemistry.',
-    learnDesc: 'Solve problems with the Socratic tutor, practise coding with an auto judge and review past sessions.',
+    learnDesc: 'Study room with the Socratic tutor, school curriculum 1–12, graded exercises, coding practice, roadmaps and advanced topics.',
     libraryDesc: 'Practice with curated problems or look up the formula you need.',
     toolsDesc: 'Geometry board, numeric solver, LaTeX calculus, function graphs and a code runner.',
     open: 'Open',

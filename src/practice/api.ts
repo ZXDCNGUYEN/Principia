@@ -221,3 +221,29 @@ export const testgenApi = {
       { method: 'POST', body: { language, code, inputs } }
     ),
 };
+
+/* -------------------------------- chat -------------------------------- */
+
+export type ChatChannel = 'general' | 'math' | 'physics' | 'chemistry' | 'cs';
+export const CHAT_CHANNELS: ChatChannel[] = ['general', 'math', 'physics', 'chemistry', 'cs'];
+
+export interface ChatMessage {
+  id: string;
+  channel: ChatChannel;
+  userId: string;
+  username: string;
+  displayName: string;
+  isAdmin: boolean;
+  text: string;
+  at: string;
+  replyTo?: { id: string; displayName: string; text: string };
+}
+
+export const chatApi = {
+  channels: () => call<{ channels: Array<{ id: ChatChannel; last: { id: string; at: string } | null }> }>('/api/chat/channels'),
+  list: (channel: ChatChannel, after?: string) =>
+    call<{ messages: ChatMessage[]; online: number }>(`/api/chat/${channel}${after ? `?after=${encodeURIComponent(after)}` : ''}`),
+  send: (channel: ChatChannel, text: string, replyTo?: string) =>
+    call<{ message: ChatMessage }>(`/api/chat/${channel}`, { method: 'POST', body: { text, replyTo } }),
+  remove: (id: string) => call<{ ok: boolean }>(`/api/chat/message/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};

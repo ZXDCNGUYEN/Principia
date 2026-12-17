@@ -230,7 +230,7 @@ export const zh: Dictionary = {
     areasTitle: '探索 Principia',
     areasSubtitle: '网站的所有区域都在这里。选择一个区域直接进入。',
     lecturesDesc: '面向专业班学生的进阶专题：信息学、数学、物理与化学。',
-    learnDesc: '与苏格拉底式导师一起解题，进行自动评测的编程练习，回顾学习记录。',
+    learnDesc: '苏格拉底式导师自习室、1–12 年级基础课程、批改习题、编程练习、学习路线与进阶专题。',
     libraryDesc: '用精选题目练习，或快速查找需要的公式。',
     toolsDesc: '几何画板、数值求解、LaTeX 微积分、函数图像和代码运行。',
     open: '打开',

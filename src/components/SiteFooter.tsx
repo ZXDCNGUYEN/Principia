@@ -7,7 +7,7 @@ export const SiteFooter: React.FC<{ onOpenPage: (page: PageKey) => void; onFeedb
   const { t } = useI18n();
   return (
     <footer className="mt-12 border-t border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
+      <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
           <button
             type="button"

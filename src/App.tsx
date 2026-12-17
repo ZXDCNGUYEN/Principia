@@ -37,6 +37,7 @@ const FeedbackDialog = lazy(() => import('./components/FeedbackDialog'));
 const CurriculumView = lazy(() => import('./components/CurriculumView'));
 const ExercisesView = lazy(() => import('./components/ExercisesView').then((m) => ({ default: m.ExercisesView })));
 const TestGenView = lazy(() => import('./components/TestGenView'));
+const ChatWidget = lazy(() => import('./components/ChatWidget'));
 
 import type { ExercisePreset } from './components/ExercisesView';
 import type { CurSubject } from './data/curriculum';
@@ -901,6 +902,9 @@ export default function App() {
         {feedbackOpen && <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} page={trackedPage} />}
       </Suspense>
 
+      <Suspense fallback={null}>
+        <ChatWidget />
+      </Suspense>
       <AuthModal />
     </div>
   );

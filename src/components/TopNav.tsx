@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BarChart3, Check, IdCard, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
+import { LibraryBig, BarChart3, Check, IdCard, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
@@ -348,31 +348,43 @@ const GroupMenu: React.FC<{
         <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
-        <div role="menu" className="menu-pop absolute left-1/2 z-50 mt-2 w-80 -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
-          {group.pages.map(({ key, icon: Icon }) => {
-            const current = activePage === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="menuitem"
-                aria-current={current ? 'page' : undefined}
-                onClick={() => {
-                  onOpenPage(key);
-                  setOpen(false);
-                }}
-                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${current ? 'bg-blue-50' : 'hover:bg-slate-50'}`}
-              >
-                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${current ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-slate-950">{t(PAGE_LABEL_KEY[key])}</span>
-                  <span className="block text-xs leading-snug text-slate-500">{t(`navDesc.${key}`)}</span>
-                </span>
-              </button>
-            );
-          })}
+        <div
+          role="menu"
+          className={`menu-pop absolute left-1/2 z-50 mt-2 -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10 ${
+            group.pages.some((p) => p.advanced) ? 'grid w-[min(680px,94vw)] gap-1 sm:grid-cols-2' : 'w-80'
+          }`}
+        >
+          {[group.pages.filter((p) => !p.advanced), group.pages.filter((p) => p.advanced)].filter((col) => col.length).map((col, ci) => (
+            <div key={ci} className={ci ? 'rounded-xl bg-slate-50/80 p-1' : ''}>
+              {ci > 0 && (
+                <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('nav.groupLectures')}</p>
+              )}
+              {col.map(({ key, icon: Icon }) => {
+                const current = activePage === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="menuitem"
+                    aria-current={current ? 'page' : undefined}
+                    onClick={() => {
+                      onOpenPage(key);
+                      setOpen(false);
+                    }}
+                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${current ? 'bg-blue-50' : 'hover:bg-white'}`}
+                  >
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${current ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-slate-950">{t(PAGE_LABEL_KEY[key])}</span>
+                      <span className="block text-xs leading-snug text-slate-500">{t(`navDesc.${key}`)}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -399,25 +411,37 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
         </span>
         <span className="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true" />
         <nav aria-label={t(GROUP_LABEL_KEY[group.id])} className="flex shrink-0 items-center gap-1">
-          {pages.map(({ key, icon: Icon }) => {
+          {pages.map(({ key, icon: Icon, advanced }, i) => {
             const current = activePage === key;
+            const startsAdvanced = advanced && !pages[i - 1]?.advanced;
             return (
+              <React.Fragment key={key}>
+              {startsAdvanced && (
+                <span
+                  title={t('nav.groupLectures')}
+                  className="ml-1 inline-flex items-center gap-1 whitespace-nowrap border-l border-slate-200 pl-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+                >
+                  <LibraryBig className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+                  <span className="hidden 2xl:inline">{t('nav.groupLectures')}</span>
+                  <span className="sr-only 2xl:hidden">{t('nav.groupLectures')}</span>
+                </span>
+              )}
               <button
-                key={key}
                 type="button"
                 onClick={() => onOpenPage(key)}
                 aria-current={current ? 'page' : undefined}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[13px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-[13px] ${pages.length > 8 ? 'px-2' : 'px-2.5'} font-medium transition-colors ${
                   current ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
                 }`}
               >
                 <Icon className={`h-4 w-4 ${current ? 'text-blue-700' : 'text-slate-400'}`} aria-hidden="true" />
                 {t(PAGE_LABEL_KEY[key])}
               </button>
+              </React.Fragment>
             );
           })}
         </nav>
-        <div className="ml-auto hidden shrink-0 items-center gap-1.5 md:flex">
+        <div className={`ml-auto hidden shrink-0 items-center gap-1.5 ${pages.length > 8 ? '2xl:flex' : 'md:flex'}`}>
           <span className="text-xs text-slate-500">{t('nav.otherAreas')}:</span>
           {others.map((g) => {
             const Icon = g.icon;
@@ -542,7 +566,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
       </div>
 
       {/* Mobile / tablet: home + areas */}
-      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-6 border-t border-slate-100 px-1 lg:hidden">
+      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-5 border-t border-slate-100 px-1 lg:hidden">
         <button
           type="button"
           onClick={() => onOpenPage('home')}

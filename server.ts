@@ -13,6 +13,7 @@ import { registerAccountRoutes } from './server/accountRoutes.ts';
 import { AdminHub } from './server/adminHub.ts';
 import { PracticeHub } from './server/practiceHub.ts';
 import { ExerciseHub } from './server/exerciseHub.ts';
+import { ChatHub } from './server/chatHub.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -56,10 +57,17 @@ const practiceHub = new PracticeHub(
   { isAdmin: (u) => adminHub.isAdmin(u), isBlocked: (id) => adminHub.isUserBlocked(id) }
 );
 practiceHub.register(app);
+const chatHub = new ChatHub(
+  path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')),
+  accountStore,
+  { isAdmin: (u) => adminHub.isAdmin(u), isBlocked: (id) => adminHub.isUserBlocked(id) }
+);
+chatHub.register(app);
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {
   process.once(sig, () => {
     try {
       practiceHub.flush();
+      chatHub.flush();
     } finally {
       process.exit(0);
     }

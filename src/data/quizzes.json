@@ -1,0 +1,1120 @@
+{
+ "complexity": [
+  {
+   "q": "Vòng lặp lồng nhau `for i < n` và `for j < n` có độ phức tạp là?",
+   "o": [
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(n^2)$",
+    "$O(2^n)$"
+   ],
+   "a": 2,
+   "e": "Hai vòng lặp mỗi vòng $n$ lần cho $n \\cdot n = n^2$ phép tính."
+  },
+  {
+   "q": "Với $n = 10^6$ và giới hạn 1 giây, độ phức tạp nào an toàn nhất?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n \\log n)$",
+    "$O(n^3)$",
+    "$O(2^n)$"
+   ],
+   "a": 1,
+   "e": "$10^6 \\cdot 20 \\approx 2 \\cdot 10^7$ phép tính, chạy kịp trong 1 giây; $O(n^2)$ là $10^{12}$."
+  },
+  {
+   "q": "Tìm kiếm nhị phân trên mảng đã sắp xếp có độ phức tạp?",
+   "o": [
+    "$O(1)$",
+    "$O(\\log n)$",
+    "$O(n)$",
+    "$O(n \\log n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi bước loại một nửa khoảng tìm kiếm."
+  }
+ ],
+ "stl": [
+  {
+   "q": "Cấu trúc nào trong C++ giữ các phần tử đã sắp xếp và không trùng nhau?",
+   "o": [
+    "`vector`",
+    "`set`",
+    "`queue`",
+    "`unordered_map`"
+   ],
+   "a": 1,
+   "e": "`set` là cây cân bằng, tự sắp xếp và loại phần tử trùng."
+  },
+  {
+   "q": "`priority_queue<int>` mặc định lấy ra phần tử nào trước?",
+   "o": [
+    "Nhỏ nhất",
+    "Lớn nhất",
+    "Thêm vào sớm nhất",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Mặc định là max-heap; dùng `greater<int>` để có min-heap."
+  },
+  {
+   "q": "Độ phức tạp của `lower_bound` trên `vector` đã sắp xếp?",
+   "o": [
+    "$O(1)$",
+    "$O(\\log n)$",
+    "$O(n)$",
+    "$O(n \\log n)$"
+   ],
+   "a": 1,
+   "e": "`lower_bound` là tìm kiếm nhị phân."
+  }
+ ],
+ "sorting": [
+  {
+   "q": "Thuật toán sắp xếp nào có độ phức tạp $O(n \\log n)$ trong mọi trường hợp?",
+   "o": [
+    "Sắp xếp nổi bọt",
+    "Quick sort",
+    "Merge sort",
+    "Sắp xếp chèn"
+   ],
+   "a": 2,
+   "e": "Merge sort luôn chia đôi và trộn, nên luôn $O(n \\log n)$; quick sort xấu nhất $O(n^2)$."
+  },
+  {
+   "q": "Sắp xếp ổn định (stable) nghĩa là gì?",
+   "o": [
+    "Không dùng bộ nhớ phụ",
+    "Giữ thứ tự ban đầu của các phần tử bằng nhau",
+    "Luôn chạy $O(n)$",
+    "Không đệ quy"
+   ],
+   "a": 1,
+   "e": "Các phần tử có khóa bằng nhau giữ nguyên thứ tự tương đối."
+  },
+  {
+   "q": "Đếm phân phối (counting sort) phù hợp khi nào?",
+   "o": [
+    "Giá trị là số thực",
+    "Giá trị nguyên trong khoảng nhỏ",
+    "Mảng đã gần sắp xếp",
+    "Khi cần sắp xếp xâu dài"
+   ],
+   "a": 1,
+   "e": "Counting sort chạy $O(n + k)$ với $k$ là miền giá trị."
+  }
+ ],
+ "prefix-sum": [
+  {
+   "q": "Với $p_i = a_1 + \\dots + a_i$, tổng $a_l + \\dots + a_r$ bằng?",
+   "o": [
+    "$p_r - p_l$",
+    "$p_r - p_{l-1}$",
+    "$p_{r+1} - p_l$",
+    "$p_r + p_{l-1}$"
+   ],
+   "a": 1,
+   "e": "$p_r$ chứa $a_1..a_r$, trừ đi phần $a_1..a_{l-1}$ là $p_{l-1}$."
+  },
+  {
+   "q": "Sau khi xây mảng cộng dồn, mỗi truy vấn tổng đoạn mất bao lâu?",
+   "o": [
+    "$O(1)$",
+    "$O(\\log n)$",
+    "$O(n)$",
+    "$O(\\sqrt n)$"
+   ],
+   "a": 0,
+   "e": "Chỉ một phép trừ."
+  },
+  {
+   "q": "Mảng hiệu (difference array) dùng để làm gì nhanh?",
+   "o": [
+    "Tìm max đoạn",
+    "Cộng một giá trị vào cả đoạn",
+    "Sắp xếp",
+    "Tìm kiếm nhị phân"
+   ],
+   "a": 1,
+   "e": "Cộng $v$ vào $d_l$ và trừ $v$ ở $d_{r+1}$, sau đó cộng dồn lại."
+  }
+ ],
+ "two-pointers": [
+  {
+   "q": "Kỹ thuật hai con trỏ thường yêu cầu điều kiện gì?",
+   "o": [
+    "Mảng có độ dài chẵn",
+    "Tính đơn điệu (mảng sắp xếp hoặc cửa sổ co giãn được)",
+    "Các phần tử phân biệt",
+    "Mảng là hoán vị"
+   ],
+   "a": 1,
+   "e": "Khi một con trỏ chỉ đi một chiều, tổng số bước là $O(n)$."
+  },
+  {
+   "q": "Độ phức tạp của hai con trỏ trên mảng đã sắp xếp?",
+   "o": [
+    "$O(n)$",
+    "$O(n^2)$",
+    "$O(\\log n)$",
+    "$O(n \\log^2 n)$"
+   ],
+   "a": 0,
+   "e": "Mỗi con trỏ đi tối đa $n$ bước."
+  },
+  {
+   "q": "Tìm cặp $a_i + a_j = x$ trên mảng tăng: nếu tổng hiện tại nhỏ hơn $x$ thì?",
+   "o": [
+    "Giảm con trỏ phải",
+    "Tăng con trỏ trái",
+    "Dừng lại",
+    "Đổi chỗ hai phần tử"
+   ],
+   "a": 1,
+   "e": "Tăng con trỏ trái làm tổng lớn lên."
+  }
+ ],
+ "binary-search": [
+  {
+   "q": "Tìm kiếm nhị phân trên kết quả cần hàm kiểm tra có tính chất gì?",
+   "o": [
+    "Liên tục",
+    "Đơn điệu (sai…sai đúng…đúng)",
+    "Tuyến tính",
+    "Khả vi"
+   ],
+   "a": 1,
+   "e": "Có tính đơn điệu thì mới loại được một nửa."
+  },
+  {
+   "q": "`upper_bound(x)` trả về vị trí đầu tiên có giá trị?",
+   "o": [
+    "$\\ge x$",
+    "$> x$",
+    "$= x$",
+    "$< x$"
+   ],
+   "a": 1,
+   "e": "`lower_bound` là $\\ge x$, `upper_bound` là $> x$."
+  },
+  {
+   "q": "Số phần tử $\\le x$ trong mảng tăng bằng?",
+   "o": [
+    "`lower_bound(x)` − begin",
+    "`upper_bound(x)` − begin",
+    "`upper_bound(x)` − `lower_bound(x)`",
+    "$n$ − `lower_bound(x)`"
+   ],
+   "a": 1,
+   "e": "Mọi phần tử trước `upper_bound(x)` đều $\\le x$."
+  }
+ ],
+ "sieve": [
+  {
+   "q": "Sàng Eratosthenes đến $n$ có độ phức tạp?",
+   "o": [
+    "$O(n)$",
+    "$O(n \\log \\log n)$",
+    "$O(n^2)$",
+    "$O(n \\sqrt n)$"
+   ],
+   "a": 1,
+   "e": "Tổng $n/p$ trên các số nguyên tố $p$ là $n \\log \\log n$."
+  },
+  {
+   "q": "Khi sàng với số nguyên tố $p$, bắt đầu gạch từ đâu là đủ?",
+   "o": [
+    "$2p$",
+    "$p + 1$",
+    "$p^2$",
+    "$p^3$"
+   ],
+   "a": 2,
+   "e": "Các bội nhỏ hơn $p^2$ đã bị gạch bởi số nguyên tố nhỏ hơn."
+  },
+  {
+   "q": "Để kiểm tra $n$ nguyên tố bằng cách thử chia, chỉ cần thử tới?",
+   "o": [
+    "$n/2$",
+    "$\\sqrt n$",
+    "$\\log n$",
+    "$n - 1$"
+   ],
+   "a": 1,
+   "e": "Nếu $n = ab$ với $a \\le b$ thì $a \\le \\sqrt n$."
+  }
+ ],
+ "backtracking": [
+  {
+   "q": "Quay lui sinh mọi hoán vị của $n$ phần tử có bao nhiêu lá?",
+   "o": [
+    "$2^n$",
+    "$n!$",
+    "$n^2$",
+    "$n^n$"
+   ],
+   "a": 1,
+   "e": "Có $n!$ hoán vị."
+  },
+  {
+   "q": "“Nhánh cận” (pruning) trong quay lui là gì?",
+   "o": [
+    "Ghi nhớ kết quả",
+    "Bỏ qua sớm nhánh chắc chắn không cho lời giải tốt",
+    "Sắp xếp đầu vào",
+    "Chia đôi bài toán"
+   ],
+   "a": 1,
+   "e": "Cắt nhánh giúp giảm mạnh số trạng thái cần duyệt."
+  },
+  {
+   "q": "Sau khi đệ quy xong một lựa chọn, bước “quay lui” làm gì?",
+   "o": [
+    "Kết thúc chương trình",
+    "Hoàn tác lựa chọn để thử phương án khác",
+    "In kết quả",
+    "Tăng độ sâu"
+   ],
+   "a": 1,
+   "e": "Trả trạng thái về như trước để thử lựa chọn tiếp theo."
+  }
+ ],
+ "greedy": [
+  {
+   "q": "Chọn nhiều hoạt động không giao nhau nhất: sắp xếp theo tiêu chí nào?",
+   "o": [
+    "Thời điểm bắt đầu tăng",
+    "Thời điểm kết thúc tăng",
+    "Độ dài giảm",
+    "Độ dài tăng"
+   ],
+   "a": 1,
+   "e": "Kết thúc sớm nhất để lại nhiều thời gian nhất cho phần sau."
+  },
+  {
+   "q": "Cách thường dùng để chứng minh thuật toán tham lam đúng?",
+   "o": [
+    "Thử vài ví dụ",
+    "Lập luận đổi chỗ (exchange argument)",
+    "Đo thời gian chạy",
+    "Quy nạp trên số chữ số"
+   ],
+   "a": 1,
+   "e": "Chỉ ra có thể đổi lời giải tối ưu thành lời giải tham lam mà không tệ hơn."
+  },
+  {
+   "q": "Đổi tiền tham lam (chọn đồng lớn nhất trước) luôn đúng với mọi bộ mệnh giá?",
+   "o": [
+    "Đúng",
+    "Sai"
+   ],
+   "a": 1,
+   "e": "Ví dụ mệnh giá $\\{1, 3, 4\\}$, $S = 6$: tham lam cho $4+1+1$ (3 đồng) nhưng tối ưu là $3+3$."
+  }
+ ],
+ "dp": [
+  {
+   "q": "Hai điều kiện để dùng quy hoạch động?",
+   "o": [
+    "Bài toán con chồng lấn và cấu trúc con tối ưu",
+    "Mảng đã sắp xếp và đơn điệu",
+    "Đồ thị không chu trình và có trọng số",
+    "Dữ liệu nhỏ và nguyên"
+   ],
+   "a": 0,
+   "e": "Lời giải tối ưu tạo từ lời giải tối ưu con, và các bài toán con lặp lại."
+  },
+  {
+   "q": "Quy hoạch động cái túi 0/1 với $n$ đồ vật, sức chứa $W$ có độ phức tạp?",
+   "o": [
+    "$O(n + W)$",
+    "$O(nW)$",
+    "$O(2^n)$",
+    "$O(n \\log W)$"
+   ],
+   "a": 1,
+   "e": "Bảng $n \\times W$ trạng thái, mỗi trạng thái $O(1)$."
+  },
+  {
+   "q": "LIS bằng tìm kiếm nhị phân chạy trong?",
+   "o": [
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(n^2)$",
+    "$O(n^3)$"
+   ],
+   "a": 1,
+   "e": "Mỗi phần tử một lần `lower_bound` trên mảng đuôi."
+  }
+ ],
+ "trees": [
+  {
+   "q": "Cây $n$ đỉnh có bao nhiêu cạnh?",
+   "o": [
+    "$n$",
+    "$n - 1$",
+    "$n + 1$",
+    "$2n$"
+   ],
+   "a": 1,
+   "e": "Cây liên thông và không có chu trình nên có đúng $n - 1$ cạnh."
+  },
+  {
+   "q": "Tìm đường kính cây bằng cách nào?",
+   "o": [
+    "DFS một lần từ gốc",
+    "BFS từ đỉnh bất kỳ tới đỉnh xa nhất $u$, rồi BFS từ $u$",
+    "Sắp xếp các cạnh",
+    "Dijkstra từ mọi đỉnh"
+   ],
+   "a": 1,
+   "e": "Đỉnh xa nhất từ một đỉnh bất kỳ luôn là một đầu mút của đường kính."
+  },
+  {
+   "q": "Duyệt trung thứ tự (in-order) cây nhị phân tìm kiếm cho ra?",
+   "o": [
+    "Dãy giảm",
+    "Dãy tăng",
+    "Thứ tự theo tầng",
+    "Thứ tự ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Trái < gốc < phải nên in-order cho dãy tăng."
+  }
+ ],
+ "graph": [
+  {
+   "q": "BFS tìm đường đi ngắn nhất đúng khi nào?",
+   "o": [
+    "Mọi cạnh có trọng số bằng nhau",
+    "Có cạnh âm",
+    "Đồ thị có chu trình âm",
+    "Luôn luôn"
+   ],
+   "a": 0,
+   "e": "BFS duyệt theo số cạnh, nên chỉ đúng khi mọi cạnh có cùng trọng số."
+  },
+  {
+   "q": "Dijkstra không dùng được khi?",
+   "o": [
+    "Đồ thị vô hướng",
+    "Có cạnh trọng số âm",
+    "Đồ thị thưa",
+    "Có nhiều thành phần liên thông"
+   ],
+   "a": 1,
+   "e": "Dijkstra giả định khoảng cách đã chốt không thể giảm nữa."
+  },
+  {
+   "q": "Dijkstra dùng hàng đợi ưu tiên có độ phức tạp?",
+   "o": [
+    "$O(V + E)$",
+    "$O((V + E) \\log V)$",
+    "$O(VE)$",
+    "$O(V^3)$"
+   ],
+   "a": 1,
+   "e": "Mỗi cạnh có thể đẩy một phần tử vào heap."
+  }
+ ],
+ "convex-hull": [
+  {
+   "q": "Tích có hướng $\\vec{AB} \\times \\vec{AC} > 0$ nghĩa là?",
+   "o": [
+    "$C$ nằm bên phải $AB$",
+    "$C$ nằm bên trái $AB$ (quay ngược chiều kim đồng hồ)",
+    "$A, B, C$ thẳng hàng",
+    "$AB = AC$"
+   ],
+   "a": 1,
+   "e": "Dấu dương ứng với quay trái."
+  },
+  {
+   "q": "Thuật toán Andrew (monotone chain) có độ phức tạp?",
+   "o": [
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(n^2)$",
+    "$O(nh)$"
+   ],
+   "a": 1,
+   "e": "Bước sắp xếp mất $O(n \\log n)$, xây bao $O(n)$."
+  },
+  {
+   "q": "Công thức shoelace tính gì?",
+   "o": [
+    "Chu vi đa giác",
+    "Diện tích đa giác",
+    "Số điểm nguyên trên cạnh",
+    "Bán kính đường tròn ngoại tiếp"
+   ],
+   "a": 1,
+   "e": "$2S = |\\sum (x_i y_{i+1} - x_{i+1} y_i)|$."
+  }
+ ],
+ "inequalities": [
+  {
+   "q": "Bất đẳng thức AM–GM cho $a, b \\ge 0$ là?",
+   "o": [
+    "$a + b \\ge 2\\sqrt{ab}$",
+    "$a + b \\le 2\\sqrt{ab}$",
+    "$a^2 + b^2 \\le 2ab$",
+    "$ab \\ge a + b$"
+   ],
+   "a": 0,
+   "e": "Tương đương $(\\sqrt a - \\sqrt b)^2 \\ge 0$."
+  },
+  {
+   "q": "Dấu bằng trong AM–GM xảy ra khi?",
+   "o": [
+    "$a = 0$",
+    "$a = b$",
+    "$a = 2b$",
+    "Không bao giờ"
+   ],
+   "a": 1,
+   "e": "Khi $\\sqrt a = \\sqrt b$."
+  },
+  {
+   "q": "Bất đẳng thức Cauchy–Schwarz: $(a_1 b_1 + a_2 b_2)^2$ so với $(a_1^2 + a_2^2)(b_1^2 + b_2^2)$?",
+   "o": [
+    "Lớn hơn hoặc bằng",
+    "Nhỏ hơn hoặc bằng",
+    "Luôn bằng",
+    "Không so sánh được"
+   ],
+   "a": 1,
+   "e": "$(\\sum a_i b_i)^2 \\le \\sum a_i^2 \\sum b_i^2$."
+  }
+ ],
+ "vieta-polynomials": [
+  {
+   "q": "Phương trình $x^2 - 5x + 6 = 0$ có tổng hai nghiệm bằng?",
+   "o": [
+    "$-5$",
+    "$5$",
+    "$6$",
+    "$-6$"
+   ],
+   "a": 1,
+   "e": "Vi-ét: $x_1 + x_2 = -b/a = 5$."
+  },
+  {
+   "q": "Với $ax^2 + bx + c = 0$, tích hai nghiệm bằng?",
+   "o": [
+    "$-b/a$",
+    "$c/a$",
+    "$b/a$",
+    "$-c/a$"
+   ],
+   "a": 1,
+   "e": "$x_1 x_2 = c/a$."
+  },
+  {
+   "q": "Đa thức bậc $n$ hệ số thực có tối đa bao nhiêu nghiệm thực?",
+   "o": [
+    "$n - 1$",
+    "$n$",
+    "$n + 1$",
+    "$2n$"
+   ],
+   "a": 1,
+   "e": "Định lý cơ bản của đại số: có đúng $n$ nghiệm phức tính cả bội."
+  }
+ ],
+ "number-theory": [
+  {
+   "q": "$\\gcd(a, b)$ bằng?",
+   "o": [
+    "$\\gcd(b, a \\bmod b)$",
+    "$\\gcd(a, a \\bmod b)$",
+    "$a \\bmod b$",
+    "$ab / (a + b)$"
+   ],
+   "a": 0,
+   "e": "Thuật toán Euclid."
+  },
+  {
+   "q": "Định lý Fermat nhỏ: với $p$ nguyên tố và $p \\nmid a$ thì $a^{p-1} \\equiv$ ?",
+   "o": [
+    "$0 \\pmod p$",
+    "$1 \\pmod p$",
+    "$a \\pmod p$",
+    "$-1 \\pmod p$"
+   ],
+   "a": 1,
+   "e": "$a^{p-1} \\equiv 1 \\pmod p$."
+  },
+  {
+   "q": "$\\gcd(a, b) \\cdot \\operatorname{lcm}(a, b)$ bằng?",
+   "o": [
+    "$a + b$",
+    "$ab$",
+    "$a^2 b^2$",
+    "$\\max(a, b)$"
+   ],
+   "a": 1,
+   "e": "Với $a, b$ nguyên dương, tích ƯCLN và BCNN bằng $ab$."
+  }
+ ],
+ "combinatorics": [
+  {
+   "q": "Số cách chọn $k$ phần tử từ $n$ (không tính thứ tự)?",
+   "o": [
+    "$n^k$",
+    "$\\binom{n}{k} = \\frac{n!}{k!(n-k)!}$",
+    "$\\frac{n!}{(n-k)!}$",
+    "$k^n$"
+   ],
+   "a": 1,
+   "e": "Tổ hợp chập $k$ của $n$."
+  },
+  {
+   "q": "Hằng đẳng thức Pascal: $\\binom{n}{k}$ bằng?",
+   "o": [
+    "$\\binom{n-1}{k} + \\binom{n-1}{k-1}$",
+    "$\\binom{n}{k-1} + 1$",
+    "$\\binom{n-1}{k}\\binom{n-1}{k-1}$",
+    "$2\\binom{n-1}{k}$"
+   ],
+   "a": 0,
+   "e": "Chọn hoặc không chọn phần tử cuối."
+  },
+  {
+   "q": "Nguyên lý Dirichlet: nhốt $n + 1$ con thỏ vào $n$ chuồng thì?",
+   "o": [
+    "Mọi chuồng đều có thỏ",
+    "Có chuồng chứa ít nhất 2 con",
+    "Có chuồng trống",
+    "Mỗi chuồng đúng 1 con"
+   ],
+   "a": 1,
+   "e": "Không thể mỗi chuồng tối đa 1 con."
+  }
+ ],
+ "triangle-theorems": [
+  {
+   "q": "Định lý Pythagore áp dụng cho tam giác nào?",
+   "o": [
+    "Tam giác đều",
+    "Tam giác vuông",
+    "Tam giác cân",
+    "Mọi tam giác"
+   ],
+   "a": 1,
+   "e": "$a^2 + b^2 = c^2$ với $c$ là cạnh huyền."
+  },
+  {
+   "q": "Định lý cosin: $c^2$ bằng?",
+   "o": [
+    "$a^2 + b^2 + 2ab\\cos C$",
+    "$a^2 + b^2 - 2ab\\cos C$",
+    "$a^2 - b^2$",
+    "$2ab\\sin C$"
+   ],
+   "a": 1,
+   "e": "Tổng quát hóa Pythagore cho mọi tam giác."
+  },
+  {
+   "q": "Định lý sin: $\\frac{a}{\\sin A}$ bằng?",
+   "o": [
+    "$R$",
+    "$2R$",
+    "$S$",
+    "$\\frac{R}{2}$"
+   ],
+   "a": 1,
+   "e": "$R$ là bán kính đường tròn ngoại tiếp."
+  }
+ ],
+ "circle-theorems": [
+  {
+   "q": "Góc nội tiếp chắn nửa đường tròn bằng?",
+   "o": [
+    "$45^\\circ$",
+    "$90^\\circ$",
+    "$180^\\circ$",
+    "$60^\\circ$"
+   ],
+   "a": 1,
+   "e": "Bằng nửa góc ở tâm $180^\\circ$."
+  },
+  {
+   "q": "Tứ giác nội tiếp đường tròn khi và chỉ khi?",
+   "o": [
+    "Hai góc kề bù",
+    "Tổng hai góc đối bằng $180^\\circ$",
+    "Bốn cạnh bằng nhau",
+    "Hai đường chéo vuông góc"
+   ],
+   "a": 1,
+   "e": "Điều kiện tứ giác nội tiếp."
+  },
+  {
+   "q": "Phương tích của điểm $M$ với đường tròn $(O, R)$ bằng?",
+   "o": [
+    "$OM - R$",
+    "$OM^2 - R^2$",
+    "$OM \\cdot R$",
+    "$R^2 - OM$"
+   ],
+   "a": 1,
+   "e": "$\\mathcal{P}_M = MA \\cdot MB = OM^2 - R^2$."
+  }
+ ],
+ "vectors-analytic": [
+  {
+   "q": "Hai vectơ vuông góc khi và chỉ khi?",
+   "o": [
+    "Tích vô hướng bằng 0",
+    "Tích có hướng bằng 0",
+    "Cùng độ dài",
+    "Cùng phương"
+   ],
+   "a": 0,
+   "e": "$\\vec u \\cdot \\vec v = |u||v|\\cos 90^\\circ = 0$."
+  },
+  {
+   "q": "Khoảng cách từ $(x_0, y_0)$ tới đường $ax + by + c = 0$?",
+   "o": [
+    "$\\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$",
+    "$|ax_0 + by_0 + c|$",
+    "$\\frac{ax_0 + by_0}{a + b}$",
+    "$\\sqrt{x_0^2 + y_0^2}$"
+   ],
+   "a": 0,
+   "e": "Công thức khoảng cách điểm tới đường thẳng."
+  },
+  {
+   "q": "Phương trình đường tròn tâm $(a, b)$ bán kính $R$?",
+   "o": [
+    "$(x - a)^2 + (y - b)^2 = R^2$",
+    "$(x + a)^2 + (y + b)^2 = R$",
+    "$x^2 + y^2 = R$",
+    "$(x - a) + (y - b) = R$"
+   ],
+   "a": 0,
+   "e": "Tập điểm cách tâm một khoảng $R$."
+  }
+ ],
+ "limits-derivatives": [
+  {
+   "q": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$ bằng?",
+   "o": [
+    "$0$",
+    "$1$",
+    "$\\infty$",
+    "Không tồn tại"
+   ],
+   "a": 1,
+   "e": "Giới hạn lượng giác cơ bản."
+  },
+  {
+   "q": "Đạo hàm của $x^n$ là?",
+   "o": [
+    "$nx^{n-1}$",
+    "$x^{n-1}$",
+    "$nx^n$",
+    "$\\frac{x^{n+1}}{n+1}$"
+   ],
+   "a": 0,
+   "e": "Quy tắc lũy thừa."
+  },
+  {
+   "q": "Đạo hàm của $f(g(x))$ là?",
+   "o": [
+    "$f'(x) g'(x)$",
+    "$f'(g(x)) \\cdot g'(x)$",
+    "$f(g'(x))$",
+    "$f'(g(x)) + g'(x)$"
+   ],
+   "a": 1,
+   "e": "Quy tắc dây chuyền."
+  }
+ ],
+ "mean-value": [
+  {
+   "q": "Định lý Lagrange: tồn tại $c \\in (a, b)$ sao cho $f'(c)$ bằng?",
+   "o": [
+    "$f(b) - f(a)$",
+    "$\\frac{f(b) - f(a)}{b - a}$",
+    "$0$",
+    "$f(a) f(b)$"
+   ],
+   "a": 1,
+   "e": "Có điểm mà tiếp tuyến song song với dây cung."
+  },
+  {
+   "q": "Định lý Rolle cần thêm giả thiết nào so với Lagrange?",
+   "o": [
+    "$f(a) = f(b)$",
+    "$f$ tăng",
+    "$f'' > 0$",
+    "$f(a) = 0$"
+   ],
+   "a": 0,
+   "e": "Khi $f(a) = f(b)$ thì tồn tại $c$ với $f'(c) = 0$."
+  },
+  {
+   "q": "Nếu $f'(x) > 0$ trên khoảng $(a, b)$ thì $f$?",
+   "o": [
+    "Giảm",
+    "Đồng biến (tăng)",
+    "Hằng số",
+    "Có cực đại"
+   ],
+   "a": 1,
+   "e": "Hệ quả của định lý giá trị trung bình."
+  }
+ ],
+ "integrals": [
+  {
+   "q": "$\\int x^n \\, dx$ với $n \\ne -1$ bằng?",
+   "o": [
+    "$nx^{n-1} + C$",
+    "$\\frac{x^{n+1}}{n+1} + C$",
+    "$x^{n+1} + C$",
+    "$\\ln x + C$"
+   ],
+   "a": 1,
+   "e": "Nguyên hàm của lũy thừa."
+  },
+  {
+   "q": "Định lý cơ bản của giải tích: $\\int_a^b f(x)\\,dx$ bằng?",
+   "o": [
+    "$F(b) - F(a)$ với $F' = f$",
+    "$f(b) - f(a)$",
+    "$F(a) - F(b)$",
+    "$f'(b) - f'(a)$"
+   ],
+   "a": 0,
+   "e": "Công thức Newton–Leibniz."
+  },
+  {
+   "q": "$\\int \\frac{1}{x} \\, dx$ bằng?",
+   "o": [
+    "$\\ln|x| + C$",
+    "$-\\frac{1}{x^2} + C$",
+    "$x + C$",
+    "$e^x + C$"
+   ],
+   "a": 0,
+   "e": "Đạo hàm của $\\ln|x|$ là $1/x$."
+  }
+ ],
+ "newton-mechanics": [
+  {
+   "q": "Định luật II Newton là?",
+   "o": [
+    "$F = mv$",
+    "$F = ma$",
+    "$F = m/a$",
+    "$F = mgh$"
+   ],
+   "a": 1,
+   "e": "Hợp lực bằng khối lượng nhân gia tốc."
+  },
+  {
+   "q": "Vật rơi tự do (bỏ qua sức cản) sau $t$ giây có vận tốc?",
+   "o": [
+    "$gt$",
+    "$\\frac{1}{2}gt^2$",
+    "$g/t$",
+    "$gt^2$"
+   ],
+   "a": 0,
+   "e": "$v = v_0 + gt$ với $v_0 = 0$."
+  },
+  {
+   "q": "Định luật III Newton nói gì?",
+   "o": [
+    "Vật đứng yên mãi",
+    "Lực và phản lực bằng độ lớn, ngược chiều",
+    "$F = ma$",
+    "Năng lượng bảo toàn"
+   ],
+   "a": 1,
+   "e": "Hai vật tác dụng lên nhau những lực trực đối."
+  }
+ ],
+ "energy-momentum": [
+  {
+   "q": "Động năng của vật khối lượng $m$, vận tốc $v$?",
+   "o": [
+    "$mv$",
+    "$\\frac{1}{2}mv^2$",
+    "$mgh$",
+    "$mv^2$"
+   ],
+   "a": 1,
+   "e": "$K = \\frac{1}{2}mv^2$."
+  },
+  {
+   "q": "Va chạm mềm (dính vào nhau) bảo toàn đại lượng nào?",
+   "o": [
+    "Động năng",
+    "Động lượng",
+    "Cả hai",
+    "Không đại lượng nào"
+   ],
+   "a": 1,
+   "e": "Động lượng hệ kín luôn bảo toàn; động năng bị mất."
+  },
+  {
+   "q": "Thế năng trọng trường ở độ cao $h$?",
+   "o": [
+    "$mgh$",
+    "$\\frac{1}{2}mh^2$",
+    "$mg/h$",
+    "$gh$"
+   ],
+   "a": 0,
+   "e": "Gốc thế năng tại mặt đất."
+  }
+ ],
+ "oscillations-waves": [
+  {
+   "q": "Chu kỳ con lắc lò xo $m$, độ cứng $k$?",
+   "o": [
+    "$2\\pi\\sqrt{k/m}$",
+    "$2\\pi\\sqrt{m/k}$",
+    "$\\sqrt{m/k}$",
+    "$2\\pi mk$"
+   ],
+   "a": 1,
+   "e": "$T = 2\\pi\\sqrt{m/k}$."
+  },
+  {
+   "q": "Liên hệ giữa vận tốc sóng $v$, bước sóng $\\lambda$ và tần số $f$?",
+   "o": [
+    "$v = \\lambda f$",
+    "$v = \\lambda / f$",
+    "$v = f / \\lambda$",
+    "$v = \\lambda + f$"
+   ],
+   "a": 0,
+   "e": "Sóng đi được một bước sóng trong một chu kỳ."
+  },
+  {
+   "q": "Chu kỳ con lắc đơn (góc nhỏ) phụ thuộc vào?",
+   "o": [
+    "Khối lượng vật",
+    "Chiều dài dây và $g$",
+    "Biên độ lớn",
+    "Màu của vật"
+   ],
+   "a": 1,
+   "e": "$T = 2\\pi\\sqrt{l/g}$."
+  }
+ ],
+ "electromagnetism": [
+  {
+   "q": "Định luật Coulomb: lực giữa hai điện tích tỉ lệ với?",
+   "o": [
+    "$r$",
+    "$1/r$",
+    "$1/r^2$",
+    "$r^2$"
+   ],
+   "a": 2,
+   "e": "$F = k\\frac{|q_1 q_2|}{r^2}$."
+  },
+  {
+   "q": "Định luật Ohm cho đoạn mạch?",
+   "o": [
+    "$U = IR$",
+    "$U = I/R$",
+    "$P = IR$",
+    "$I = UR$"
+   ],
+   "a": 0,
+   "e": "Hiệu điện thế bằng cường độ nhân điện trở."
+  },
+  {
+   "q": "Định luật Faraday: suất điện động cảm ứng bằng?",
+   "o": [
+    "$-\\frac{d\\Phi}{dt}$",
+    "$\\Phi \\cdot t$",
+    "$BIl$",
+    "$qvB$"
+   ],
+   "a": 0,
+   "e": "Dấu trừ là định luật Lenz."
+  }
+ ],
+ "thermodynamics": [
+  {
+   "q": "Nguyên lý I nhiệt động lực học?",
+   "o": [
+    "$\\Delta U = Q - A$ (A là công hệ sinh ra)",
+    "$\\Delta S \\ge 0$",
+    "$PV = nRT$",
+    "$Q = mc\\Delta t$ luôn đúng"
+   ],
+   "a": 0,
+   "e": "Bảo toàn năng lượng cho hệ nhiệt."
+  },
+  {
+   "q": "Hiệu suất cực đại của động cơ Carnot?",
+   "o": [
+    "$1 - \\frac{T_C}{T_H}$",
+    "$\\frac{T_C}{T_H}$",
+    "$1 - \\frac{T_H}{T_C}$",
+    "$100\\%$"
+   ],
+   "a": 0,
+   "e": "Nhiệt độ tính theo Kelvin."
+  },
+  {
+   "q": "Phương trình trạng thái khí lý tưởng?",
+   "o": [
+    "$PV = nRT$",
+    "$P = \\rho g h$",
+    "$PV = const$ luôn đúng",
+    "$P/T = n$"
+   ],
+   "a": 0,
+   "e": "Clapeyron–Mendeleev."
+  }
+ ],
+ "lagrangian": [
+  {
+   "q": "Hàm Lagrange $L$ bằng?",
+   "o": [
+    "$T + V$",
+    "$T - V$",
+    "$V - T$",
+    "$TV$"
+   ],
+   "a": 1,
+   "e": "Động năng trừ thế năng."
+  },
+  {
+   "q": "Phương trình Euler–Lagrange?",
+   "o": [
+    "$\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot q} - \\frac{\\partial L}{\\partial q} = 0$",
+    "$\\frac{\\partial L}{\\partial t} = 0$",
+    "$L = 0$",
+    "$\\dot q = \\frac{\\partial L}{\\partial q}$"
+   ],
+   "a": 0,
+   "e": "Rút ra từ nguyên lý tác dụng dừng."
+  },
+  {
+   "q": "Định lý Noether: tính đối xứng theo thời gian dẫn tới bảo toàn?",
+   "o": [
+    "Động lượng",
+    "Năng lượng",
+    "Mômen động lượng",
+    "Điện tích"
+   ],
+   "a": 1,
+   "e": "Tịnh tiến thời gian ↔ năng lượng; tịnh tiến không gian ↔ động lượng."
+  }
+ ],
+ "relativity": [
+  {
+   "q": "Hệ số Lorentz $\\gamma$ bằng?",
+   "o": [
+    "$\\frac{1}{\\sqrt{1 - v^2/c^2}}$",
+    "$\\sqrt{1 - v^2/c^2}$",
+    "$v/c$",
+    "$1 + v/c$"
+   ],
+   "a": 0,
+   "e": "$\\gamma \\ge 1$ và tăng khi $v \\to c$."
+  },
+  {
+   "q": "Đồng hồ chuyển động so với người quan sát thì?",
+   "o": [
+    "Chạy nhanh hơn",
+    "Chạy chậm hơn (giãn thời gian)",
+    "Chạy như cũ",
+    "Dừng lại"
+   ],
+   "a": 1,
+   "e": "$\\Delta t = \\gamma \\Delta t_0$."
+  },
+  {
+   "q": "Năng lượng nghỉ của vật khối lượng $m$?",
+   "o": [
+    "$mc$",
+    "$mc^2$",
+    "$\\frac{1}{2}mc^2$",
+    "$mv^2$"
+   ],
+   "a": 1,
+   "e": "$E_0 = mc^2$."
+  }
+ ],
+ "quantum-foundations": [
+  {
+   "q": "Năng lượng một photon tần số $f$?",
+   "o": [
+    "$hf$",
+    "$h/f$",
+    "$mc^2$",
+    "$\\frac{1}{2}hf^2$"
+   ],
+   "a": 0,
+   "e": "Hệ thức Planck–Einstein."
+  },
+  {
+   "q": "Bước sóng de Broglie của hạt có động lượng $p$?",
+   "o": [
+    "$\\lambda = h/p$",
+    "$\\lambda = hp$",
+    "$\\lambda = p/h$",
+    "$\\lambda = h p^2$"
+   ],
+   "a": 0,
+   "e": "Mọi hạt đều có tính chất sóng."
+  },
+  {
+   "q": "Nguyên lý bất định Heisenberg?",
+   "o": [
+    "$\\Delta x \\Delta p \\ge \\frac{\\hbar}{2}$",
+    "$\\Delta x \\Delta p = 0$",
+    "$\\Delta E = 0$",
+    "$x p = \\hbar$"
+   ],
+   "a": 0,
+   "e": "Không thể đo đồng thời chính xác tuyệt đối vị trí và động lượng."
+  }
+ ],
+ "schrodinger": [
+  {
+   "q": "$|\\psi(x)|^2$ có ý nghĩa gì?",
+   "o": [
+    "Năng lượng của hạt",
+    "Mật độ xác suất tìm thấy hạt tại $x$",
+    "Vận tốc",
+    "Động lượng"
+   ],
+   "a": 1,
+   "e": "Diễn giải Born."
+  },
+  {
+   "q": "Năng lượng hạt trong giếng thế vô hạn rộng $L$ tỉ lệ với?",
+   "o": [
+    "$n$",
+    "$n^2$",
+    "$\\sqrt n$",
+    "$1/n$"
+   ],
+   "a": 1,
+   "e": "$E_n = \\frac{n^2 \\pi^2 \\hbar^2}{2mL^2}$."
+  },
+  {
+   "q": "Hàm sóng phải thỏa điều kiện chuẩn hóa nào?",
+   "o": [
+    "$\\int |\\psi|^2 dx = 1$",
+    "$\\psi(0) = 1$",
+    "$\\psi = 0$ mọi nơi",
+    "$\\int \\psi\\, dx = 0$"
+   ],
+   "a": 0,
+   "e": "Tổng xác suất tìm thấy hạt ở đâu đó bằng 1."
+  }
+ ]
+}

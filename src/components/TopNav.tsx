@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BarChart3, Check, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
+import { BarChart3, Check, IdCard, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
@@ -11,7 +11,8 @@ import { ADMIN_PAGES, GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type
 
 export type ActiveView =
   | 'home' | 'studio' | 'practice' | 'library' | 'graph' | 'compiler' | 'geometry' | 'numeric' | 'latex'
-  | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin';
+  | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
+  | 'roadmap' | 'leaderboard' | 'submissions' | 'profile';
 
 interface TopNavProps {
   activePage: PageKey;
@@ -243,6 +244,18 @@ const UserMenu: React.FC<{ onNavigate: (v: PageKey) => void; syncState: SyncStat
             </div>
           </div>
           <div className="py-1">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onNavigate('profile');
+                setOpen(false);
+              }}
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-800 hover:bg-slate-50"
+            >
+              <IdCard className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              {t('nav.profile')}
+            </button>
             <button
               type="button"
               role="menuitem"
@@ -528,7 +541,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
       </div>
 
       {/* Mobile / tablet: home + areas */}
-      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-5 border-t border-slate-100 px-1 lg:hidden">
+      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-6 border-t border-slate-100 px-1 lg:hidden">
         <button
           type="button"
           onClick={() => onOpenPage('home')}

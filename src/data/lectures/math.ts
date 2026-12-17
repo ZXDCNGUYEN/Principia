@@ -79,7 +79,7 @@ Tổng quát cho bậc $n$: tổng các nghiệm bằng $-\\dfrac{a_{n-1}}{a_n}$
       vi: 'Phép đồng dư, bổ đề Bézout, định lý Fermat nhỏ, định lý Euler, định lý thặng dư Trung Hoa.',
       en: 'Congruences, Bézout’s lemma, Fermat’s little theorem, Euler’s theorem, CRT.',
     },
-    practice: ['count-primes'],
+    practice: ['count-primes', 'gcd-lcm', 'pow-mod'],
     body: `## Đồng dư
 $a \\equiv b \\pmod m$ nghĩa là $m \\mid a - b$. Đồng dư giữ được phép cộng, trừ, nhân và lũy thừa.
 

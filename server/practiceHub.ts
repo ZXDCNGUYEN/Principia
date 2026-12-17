@@ -1,0 +1,591 @@
+/**
+ * Practice hub: server-side judging, submissions, points, streaks, badges,
+ * the leaderboard, public profiles and lecture / quiz progress.
+ *
+ *   POST /api/practice/submit             { problemId, language, code } -> { submission, rows, compileLog, gained }
+ *   GET  /api/practice/submissions        ?problem=&user=&mine=1&verdict=&limit= -> { items }
+ *   GET  /api/practice/submissions/:id    -> { submission } (code only for its author and admins)
+ *   GET  /api/practice/stats              -> { problems: { [id]: { solvedBy, submissions, accepted } }, mySolved }
+ *   GET  /api/progress/me                 -> { lectures, quizzes }
+ *   POST /api/progress/lecture            { lectureId, done }
+ *   POST /api/progress/sync               { lectures: string[] }   (merges lectures studied on this device)
+ *   POST /api/quiz/:lectureId             { answers: number[] } -> { correct, total, results, best, gained }
+ *   GET  /api/leaderboard                 ?period=week|month|all -> { rows, me, period }
+ *   GET  /api/profile/:username           -> public profile with stats, badges, activity and recent submissions
+ *
+ * Everything lives in one JSON file in DATA_DIR (practice.json).
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express, { type Express, type Request, type Response } from 'express';
+import { readJson, writeJsonAtomic, type AccountStore, type StoredUser } from './accountStore.ts';
+import { CODE_PROBLEMS, type CodeDifficulty } from '../src/data/codeProblems.ts';
+import { compileAndExecuteCode, MAX_CODE_BYTES } from '../src/utils/compilerSandbox.ts';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const DATA_SRC = path.resolve(HERE, '..', 'src', 'data');
+
+export type Verdict = 'AC' | 'WA' | 'TLE' | 'RE' | 'CE';
+const LANGS = ['cpp', 'c', 'python', 'javascript'] as const;
+type JudgeLanguage = (typeof LANGS)[number];
+
+export const PROBLEM_POINTS: Record<CodeDifficulty, number> = { easy: 10, medium: 20, hard: 30 };
+export const LECTURE_POINTS = 2;
+export const QUIZ_POINTS_PER_CORRECT = 2;
+
+const MAX_SUBMISSIONS = 6000;
+const KEEP_CODE_FOR = 2000; // only the newest submissions keep their source
+const SUBMIT_GAP_MS = 4000;
+const MAX_QUEUE = 8;
+const VN_OFFSET_MS = 7 * 3600_000;
+
+export interface Submission {
+  id: string;
+  userId: string;
+  problemId: string;
+  language: JudgeLanguage;
+  verdict: Verdict;
+  passed: number;
+  total: number;
+  timeMs: number;
+  at: string;
+  code?: string;
+}
+
+interface QuizRecord {
+  best: number;
+  total: number;
+  at: string;
+  attempts: number;
+}
+
+interface UserProgress {
+  lectures: Record<string, string>;
+  quizzes: Record<string, QuizRecord>;
+  days: string[];
+}
+
+interface PracticeFile {
+  submissions: Submission[];
+  users: Record<string, UserProgress>;
+}
+
+interface QuizQuestion {
+  q: string;
+  o: string[];
+  a: number;
+  e: string;
+}
+
+export interface Badge {
+  id: string;
+  earned: boolean;
+  progress: number;
+  goal: number;
+}
+
+/** Day key in Vietnam time (UTC+7), e.g. "2026-12-17". */
+export function dayKey(ts: number | string): string {
+  const t = typeof ts === 'string' ? Date.parse(ts) : ts;
+  return new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function prevDay(key: string): string {
+  return new Date(Date.parse(`${key}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
+}
+
+/** Current streak (ending today or yesterday) and best streak from a set of active days. */
+export function streaks(days: Iterable<string>, today = dayKey(Date.now())): { current: number; best: number } {
+  const set = new Set(days);
+  let current = 0;
+  let cursor = set.has(today) ? today : prevDay(today);
+  while (set.has(cursor)) {
+    current++;
+    cursor = prevDay(cursor);
+  }
+  let best = 0;
+  for (const d of set) {
+    if (set.has(prevDay(d))) continue;
+    let len = 0;
+    let c = d;
+    while (set.has(c)) {
+      len++;
+      c = new Date(Date.parse(`${c}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10);
+    }
+    best = Math.max(best, len);
+  }
+  return { current, best: Math.max(best, current) };
+}
+
+function bearer(req: Request): string {
+  const h = req.headers.authorization ?? '';
+  return h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+}
+
+function verdictOf(r: { passed: boolean; timedOut: boolean; exitCode: number | null }): Verdict {
+  return r.passed ? 'AC' : r.timedOut ? 'TLE' : r.exitCode !== 0 ? 'RE' : 'WA';
+}
+
+export interface PracticeHubOptions {
+  isAdmin?: (user: StoredUser | null | undefined) => boolean;
+  isBlocked?: (userId: string) => boolean;
+}
+
+export class PracticeHub {
+  private file: string;
+  private store: AccountStore;
+  private options: PracticeHubOptions;
+  private data: PracticeFile;
+  private tests: Record<string, Array<{ stdin: string; expectedOutput: string }>>;
+  private quizzes: Record<string, QuizQuestion[]>;
+  private difficulty = new Map<string, CodeDifficulty>(CODE_PROBLEMS.map((p) => [p.id, p.difficulty]));
+  private lastSubmit = new Map<string, number>();
+  private queue: Promise<unknown> = Promise.resolve();
+  private queued = 0;
+  private saveTimer: NodeJS.Timeout | null = null;
+
+  constructor(dataDir: string, store: AccountStore, options: PracticeHubOptions = {}) {
+    this.file = path.join(dataDir, 'practice.json');
+    this.store = store;
+    this.options = options;
+    const loaded = readJson<Partial<PracticeFile>>(this.file, {});
+    this.data = { submissions: Array.isArray(loaded.submissions) ? loaded.submissions : [], users: loaded.users ?? {} };
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'codeProblemTests.json'), 'utf-8')) as Array<{
+      id: string;
+      tests: Array<{ stdin: string; expectedOutput: string }>;
+    }>;
+    this.tests = Object.fromEntries(raw.map((p) => [p.id, p.tests]));
+    this.quizzes = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8'));
+  }
+
+  /* ------------------------------ storage ------------------------------ */
+
+  private save() {
+    if (this.saveTimer) return;
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      this.flush();
+    }, 1500);
+  }
+
+  flush() {
+    const subs = this.data.submissions;
+    for (let i = 0; i < subs.length - KEEP_CODE_FOR; i++) delete subs[i].code;
+    writeJsonAtomic(this.file, this.data);
+  }
+
+  private prog(userId: string): UserProgress {
+    let p = this.data.users[userId];
+    if (!p) {
+      p = { lectures: {}, quizzes: {}, days: [] };
+      this.data.users[userId] = p;
+    }
+    return p;
+  }
+
+  private touchDay(userId: string, ts = Date.now()) {
+    const p = this.prog(userId);
+    const d = dayKey(ts);
+    if (!p.days.includes(d)) {
+      p.days.push(d);
+      if (p.days.length > 800) p.days.splice(0, p.days.length - 800);
+    }
+  }
+
+  private userOf(req: Request): StoredUser | null {
+    const local = (req.res?.locals as { adminUser?: StoredUser | null } | undefined)?.adminUser;
+    if (local !== undefined) return local;
+    return this.store.resolveToken(bearer(req))?.user ?? null;
+  }
+
+  /** Removes everything about a deleted account. */
+  forgetUser(userId: string) {
+    delete this.data.users[userId];
+    this.data.submissions = this.data.submissions.filter((s) => s.userId !== userId);
+    this.save();
+  }
+
+  /* ------------------------------- stats ------------------------------- */
+
+  /** First accepted time for each problem a user solved. */
+  private solvedOf(userId: string): Map<string, string> {
+    const m = new Map<string, string>();
+    for (const s of this.data.submissions) {
+      if (s.userId === userId && s.verdict === 'AC' && !m.has(s.problemId)) m.set(s.problemId, s.at);
+    }
+    return m;
+  }
+
+  /** Points earned since `since` (ms epoch; 0 = all time). */
+  private pointsOf(userId: string, since = 0, solved = this.solvedOf(userId)): number {
+    let pts = 0;
+    for (const [pid, at] of solved) {
+      if (Date.parse(at) >= since) pts += PROBLEM_POINTS[this.difficulty.get(pid) ?? 'easy'];
+    }
+    const p = this.data.users[userId];
+    if (p) {
+      for (const at of Object.values(p.lectures)) if (Date.parse(at) >= since) pts += LECTURE_POINTS;
+      for (const q of Object.values(p.quizzes)) if (Date.parse(q.at) >= since) pts += q.best * QUIZ_POINTS_PER_CORRECT;
+    }
+    return pts;
+  }
+
+  private statsOf(userId: string) {
+    const solved = this.solvedOf(userId);
+    const mine = this.data.submissions.filter((s) => s.userId === userId);
+    const accepted = mine.filter((s) => s.verdict === 'AC').length;
+    const p = this.data.users[userId] ?? { lectures: {}, quizzes: {}, days: [] };
+    const days = new Set(p.days);
+    for (const s of mine) days.add(dayKey(s.at));
+    const { current, best } = streaks(days);
+    const quizzes = Object.values(p.quizzes);
+    const langs = new Set(mine.filter((s) => s.verdict === 'AC').map((s) => s.language));
+    const hardSolved = [...solved.keys()].filter((id) => this.difficulty.get(id) === 'hard').length;
+    return {
+      points: this.pointsOf(userId, 0, solved),
+      solved: solved.size,
+      solvedIds: [...solved.keys()],
+      attempted: new Set(mine.map((s) => s.problemId)).size,
+      submissions: mine.length,
+      accepted,
+      acRate: mine.length ? Math.round((accepted / mine.length) * 100) : 0,
+      streak: current,
+      bestStreak: best,
+      lectures: Object.keys(p.lectures).length,
+      quizzes: quizzes.length,
+      quizPerfect: quizzes.filter((q) => q.best === q.total).length,
+      languages: langs.size,
+      hardSolved,
+      days,
+    };
+  }
+
+  badgesOf(stats: ReturnType<PracticeHub['statsOf']>): Badge[] {
+    const totalProblems = CODE_PROBLEMS.length;
+    const totalLectures = Object.keys(this.quizzes).length;
+    const defs: Array<[string, number, number]> = [
+      ['first-ac', stats.solved, 1],
+      ['solver-5', stats.solved, 5],
+      ['solver-10', stats.solved, 10],
+      ['solver-all', stats.solved, totalProblems],
+      ['hard-1', stats.hardSolved, 1],
+      ['polyglot', stats.languages, 3],
+      ['streak-3', stats.bestStreak, 3],
+      ['streak-7', stats.bestStreak, 7],
+      ['reader-5', stats.lectures, 5],
+      ['reader-all', stats.lectures, totalLectures],
+      ['quiz-5', stats.quizzes, 5],
+      ['quiz-perfect-10', stats.quizPerfect, 10],
+    ];
+    return defs.map(([id, progress, goal]) => ({ id, earned: progress >= goal, progress: Math.min(progress, goal), goal }));
+  }
+
+  private publicUser(u: StoredUser) {
+    return {
+      username: u.username,
+      displayName: u.profile.displayName || u.username,
+      avatarColor: u.profile.avatarColor,
+      avatarDataUrl: u.profile.avatarDataUrl || '',
+      school: u.profile.school || '',
+    };
+  }
+
+  private publicSubmission(s: Submission, withCode: boolean) {
+    const u = this.store.findById(s.userId);
+    const { code, userId: _uid, ...rest } = s;
+    return {
+      ...rest,
+      username: u?.username ?? '—',
+      displayName: u ? u.profile.displayName || u.username : '—',
+      ...(withCode && code !== undefined ? { code } : {}),
+    };
+  }
+
+  leaderboard(period: 'week' | 'month' | 'all') {
+    const since = period === 'week' ? Date.now() - 7 * 86400_000 : period === 'month' ? Date.now() - 30 * 86400_000 : 0;
+    const ids = new Set<string>([...Object.keys(this.data.users), ...this.data.submissions.map((s) => s.userId)]);
+    const rows: Array<ReturnType<PracticeHub['publicUser']> & { userId: string; points: number; solved: number; streak: number; acRate: number; badges: number }> = [];
+    for (const id of ids) {
+      const u = this.store.findById(id);
+      if (!u || this.options.isBlocked?.(id)) continue;
+      const stats = this.statsOf(id);
+      const points = period === 'all' ? stats.points : this.pointsOf(id, since);
+      if (points <= 0) continue;
+      rows.push({
+        userId: id,
+        ...this.publicUser(u),
+        points,
+        solved: stats.solved,
+        streak: stats.streak,
+        acRate: stats.acRate,
+        badges: this.badgesOf(stats).filter((b) => b.earned).length,
+      });
+    }
+    rows.sort((a, b) => b.points - a.points || b.solved - a.solved || a.username.localeCompare(b.username));
+    let rank = 0;
+    let prev = -1;
+    return rows.map((r, i) => {
+      if (r.points !== prev) {
+        rank = i + 1;
+        prev = r.points;
+      }
+      return { rank, ...r };
+    });
+  }
+
+  /* ------------------------------- judge ------------------------------- */
+
+  private enqueue<T>(job: () => Promise<T>): Promise<T> {
+    this.queued++;
+    const run = this.queue.then(job, job);
+    this.queue = run.catch(() => undefined).finally(() => {
+      this.queued--;
+    });
+    return run;
+  }
+
+  async judge(problemId: string, language: JudgeLanguage, code: string) {
+    const tests = this.tests[problemId] ?? [];
+    const result = await compileAndExecuteCode({
+      language,
+      code,
+      stopOnFirstFailure: true,
+      testCases: tests.map((t, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}`, stdin: t.stdin, expectedOutput: t.expectedOutput })),
+    });
+    if (result.phase === 'compile' && !result.ok) {
+      return { verdict: 'CE' as Verdict, passed: 0, total: tests.length, timeMs: 0, compileLog: (result.compileOutput || result.stderr).slice(0, 4000), rows: [] };
+    }
+    const rows = (result.testResults ?? []).map((r, i) => {
+      const verdict = verdictOf(r);
+      // Only the first (public sample) test reveals its data.
+      return i === 0
+        ? { verdict, durationMs: r.durationMs, isSample: true, expected: r.expectedOutput, got: r.actualOutput.slice(0, 2000), stderr: r.stderr.slice(0, 2000) }
+        : { verdict, durationMs: r.durationMs, isSample: false, expected: '', got: '', stderr: verdict === 'RE' ? r.stderr.slice(0, 600) : '' };
+    });
+    const firstBad = rows.find((r) => r.verdict !== 'AC');
+    return {
+      verdict: firstBad ? firstBad.verdict : ('AC' as Verdict),
+      passed: rows.filter((r) => r.verdict === 'AC').length,
+      total: tests.length,
+      timeMs: Math.round(Math.max(0, ...rows.map((r) => r.durationMs))),
+      compileLog: (result.compileOutput || '').slice(0, 4000),
+      rows,
+    };
+  }
+
+  /* ------------------------------- routes ------------------------------ */
+
+  register(app: Express) {
+    const json = express.json({ limit: '64kb' });
+
+    app.post('/api/practice/submit', json, async (req: Request, res: Response) => {
+      const user = this.userOf(req);
+      const body = (req.body ?? {}) as { problemId?: unknown; language?: unknown; code?: unknown };
+      const problemId = typeof body.problemId === 'string' ? body.problemId : '';
+      const language = body.language as JudgeLanguage;
+      const code = typeof body.code === 'string' ? body.code : '';
+      if (!this.difficulty.has(problemId) || !this.tests[problemId]) return void res.status(404).json({ error: 'unknown_problem' });
+      if (!LANGS.includes(language)) return void res.status(400).json({ error: 'bad_language' });
+      if (!code.trim() || Buffer.byteLength(code, 'utf-8') > MAX_CODE_BYTES) return void res.status(400).json({ error: 'bad_code' });
+      const who = user?.id ?? String(res.locals.adminVisitorId ?? req.ip ?? 'anon');
+      const last = this.lastSubmit.get(who) ?? 0;
+      if (Date.now() - last < SUBMIT_GAP_MS) return void res.status(429).json({ error: 'rate_limited', retryAfterMs: SUBMIT_GAP_MS - (Date.now() - last) });
+      if (this.queued >= MAX_QUEUE) return void res.status(503).json({ error: 'judge_busy' });
+      this.lastSubmit.set(who, Date.now());
+      try {
+        const outcome = await this.enqueue(() => this.judge(problemId, language, code));
+        let gained = 0;
+        let submission: ReturnType<PracticeHub['publicSubmission']> | null = null;
+        if (user) {
+          const firstSolve = outcome.verdict === 'AC' && !this.solvedOf(user.id).has(problemId);
+          const s: Submission = {
+            id: crypto.randomBytes(6).toString('base64url'),
+            userId: user.id,
+            problemId,
+            language,
+            verdict: outcome.verdict,
+            passed: outcome.passed,
+            total: outcome.total,
+            timeMs: outcome.timeMs,
+            at: new Date().toISOString(),
+            code,
+          };
+          this.data.submissions.push(s);
+          if (this.data.submissions.length > MAX_SUBMISSIONS) this.data.submissions.splice(0, this.data.submissions.length - MAX_SUBMISSIONS);
+          this.touchDay(user.id);
+          this.save();
+          if (firstSolve) gained = PROBLEM_POINTS[this.difficulty.get(problemId)!];
+          submission = this.publicSubmission(s, false);
+        }
+        res.json({ submission, gained, ...outcome });
+      } catch (err) {
+        res.status(500).json({ error: 'judge_failed', detail: err instanceof Error ? err.message.slice(0, 300) : '' });
+      }
+    });
+
+    app.get('/api/practice/submissions', (req, res) => {
+      const user = this.userOf(req);
+      const q = req.query;
+      const limit = Math.min(100, Math.max(1, Number(q.limit) || 50));
+      let userId = '';
+      if (q.mine === '1') {
+        if (!user) return void res.status(401).json({ error: 'unauthorized' });
+        userId = user.id;
+      } else if (typeof q.user === 'string' && q.user) {
+        userId = this.store.findByUsername(q.user)?.id ?? '__none__';
+      }
+      const problem = typeof q.problem === 'string' ? q.problem : '';
+      const verdict = typeof q.verdict === 'string' ? q.verdict : '';
+      const items: ReturnType<PracticeHub['publicSubmission']>[] = [];
+      for (let i = this.data.submissions.length - 1; i >= 0 && items.length < limit; i--) {
+        const s = this.data.submissions[i];
+        if (userId && s.userId !== userId) continue;
+        if (problem && s.problemId !== problem) continue;
+        if (verdict && s.verdict !== verdict) continue;
+        items.push(this.publicSubmission(s, false));
+      }
+      res.json({ items });
+    });
+
+    app.get('/api/practice/submissions/:id', (req, res) => {
+      const user = this.userOf(req);
+      const s = this.data.submissions.find((x) => x.id === req.params.id);
+      if (!s) return void res.status(404).json({ error: 'not_found' });
+      const canSeeCode = !!user && (user.id === s.userId || !!this.options.isAdmin?.(user));
+      res.json({ submission: this.publicSubmission(s, canSeeCode), canSeeCode, codeKept: s.code !== undefined });
+    });
+
+    app.get('/api/practice/stats', (req, res) => {
+      const user = this.userOf(req);
+      const problems: Record<string, { solvedBy: number; submissions: number; accepted: number }> = {};
+      const solvers = new Map<string, Set<string>>();
+      for (const p of CODE_PROBLEMS) problems[p.id] = { solvedBy: 0, submissions: 0, accepted: 0 };
+      for (const s of this.data.submissions) {
+        const st = problems[s.problemId];
+        if (!st) continue;
+        st.submissions++;
+        if (s.verdict === 'AC') {
+          st.accepted++;
+          if (!solvers.has(s.problemId)) solvers.set(s.problemId, new Set());
+          solvers.get(s.problemId)!.add(s.userId);
+        }
+      }
+      for (const [pid, set] of solvers) problems[pid].solvedBy = set.size;
+      res.json({ problems, points: PROBLEM_POINTS, mySolved: user ? [...this.solvedOf(user.id).keys()] : [] });
+    });
+
+    app.get('/api/progress/me', (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'unauthorized' });
+      const p = this.prog(user.id);
+      res.json({ lectures: Object.keys(p.lectures), quizzes: p.quizzes });
+    });
+
+    app.post('/api/progress/lecture', json, (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'unauthorized' });
+      const { lectureId, done } = (req.body ?? {}) as { lectureId?: unknown; done?: unknown };
+      if (typeof lectureId !== 'string' || !this.quizzes[lectureId]) return void res.status(404).json({ error: 'unknown_lecture' });
+      const p = this.prog(user.id);
+      let gained = 0;
+      if (done) {
+        if (!p.lectures[lectureId]) {
+          p.lectures[lectureId] = new Date().toISOString();
+          gained = LECTURE_POINTS;
+        }
+        this.touchDay(user.id);
+      } else {
+        delete p.lectures[lectureId];
+      }
+      this.save();
+      res.json({ ok: true, gained, lectures: Object.keys(p.lectures) });
+    });
+
+    app.post('/api/progress/sync', json, (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'unauthorized' });
+      const list = Array.isArray((req.body as { lectures?: unknown })?.lectures) ? ((req.body as { lectures: unknown[] }).lectures) : [];
+      const p = this.prog(user.id);
+      const at = new Date().toISOString();
+      let added = 0;
+      for (const id of list.slice(0, 200)) {
+        if (typeof id === 'string' && this.quizzes[id] && !p.lectures[id]) {
+          p.lectures[id] = at;
+          added++;
+        }
+      }
+      if (added) this.save();
+      res.json({ lectures: Object.keys(p.lectures), quizzes: p.quizzes });
+    });
+
+    app.post('/api/quiz/:lectureId', json, (req, res) => {
+      const questions = this.quizzes[req.params.lectureId];
+      if (!questions) return void res.status(404).json({ error: 'unknown_lecture' });
+      const answers = Array.isArray((req.body as { answers?: unknown })?.answers) ? ((req.body as { answers: unknown[] }).answers) : [];
+      const results = questions.map((q, i) => ({ ok: answers[i] === q.a, answer: q.a }));
+      const correct = results.filter((r) => r.ok).length;
+      const user = this.userOf(req);
+      let gained = 0;
+      let best = correct;
+      if (user) {
+        const p = this.prog(user.id);
+        const prev = p.quizzes[req.params.lectureId];
+        const at = new Date().toISOString();
+        if (!prev) {
+          p.quizzes[req.params.lectureId] = { best: correct, total: questions.length, at, attempts: 1 };
+          gained = correct * QUIZ_POINTS_PER_CORRECT;
+        } else {
+          prev.attempts++;
+          if (correct > prev.best) {
+            gained = (correct - prev.best) * QUIZ_POINTS_PER_CORRECT;
+            prev.best = correct;
+            prev.at = at;
+          }
+          best = prev.best;
+        }
+        // Passing the quiz also counts the lecture as studied.
+        if (correct * 3 >= questions.length * 2 && !p.lectures[req.params.lectureId]) {
+          p.lectures[req.params.lectureId] = at;
+          gained += LECTURE_POINTS;
+        }
+        this.touchDay(user.id);
+        this.save();
+      }
+      res.json({ correct, total: questions.length, results, best, gained });
+    });
+
+    app.get('/api/leaderboard', (req, res) => {
+      const period = req.query.period === 'week' || req.query.period === 'month' ? req.query.period : 'all';
+      const user = this.userOf(req);
+      const all = this.leaderboard(period);
+      const me = user ? all.find((r) => r.userId === user.id) ?? null : null;
+      const strip = <T extends { userId: string }>({ userId: _u, ...r }: T) => r;
+      res.json({ period, total: all.length, rows: all.slice(0, 100).map(strip), me: me ? strip(me) : null });
+    });
+
+    app.get('/api/profile/:username', (req, res) => {
+      const u = this.store.findByUsername(req.params.username);
+      if (!u || this.options.isBlocked?.(u.id)) return void res.status(404).json({ error: 'not_found' });
+      const stats = this.statsOf(u.id);
+      const ranks = this.leaderboard('all');
+      const rank = ranks.find((r) => r.userId === u.id)?.rank ?? null;
+      const activity: Record<string, number> = {};
+      for (const d of stats.days) activity[d] = (activity[d] ?? 0) + 1;
+      for (const s of this.data.submissions) if (s.userId === u.id) activity[dayKey(s.at)] = (activity[dayKey(s.at)] ?? 0) + 1;
+      const recent: ReturnType<PracticeHub['publicSubmission']>[] = [];
+      for (let i = this.data.submissions.length - 1; i >= 0 && recent.length < 15; i--) {
+        if (this.data.submissions[i].userId === u.id) recent.push(this.publicSubmission(this.data.submissions[i], false));
+      }
+      const { days: _d, ...rest } = stats;
+      res.json({
+        user: { ...this.publicUser(u), bio: u.profile.bio || '', location: u.profile.location || '', createdAt: u.createdAt },
+        stats: { ...rest, rank, ranked: ranks.length },
+        badges: this.badgesOf(stats),
+        activity,
+        recent,
+      });
+    });
+  }
+}

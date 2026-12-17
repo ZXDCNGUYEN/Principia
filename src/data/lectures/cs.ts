@@ -194,6 +194,7 @@ $$P_{x_2,y_2} - P_{x_1-1,y_2} - P_{x_2,y_1-1} + P_{x_1-1,y_1-1}$$
       vi: 'Duyệt hai chỉ số cùng chiều hoặc ngược chiều để giảm O(n²) xuống O(n).',
       en: 'Move two indices together or toward each other to turn O(n²) into O(n).',
     },
+    practice: ['pair-sum'],
     body: `## Hai con trỏ ngược chiều
 Trên mảng **đã sắp xếp**, tìm cặp có tổng bằng $k$: đặt $i$ ở đầu, $j$ ở cuối. Nếu $a_i + a_j < k$ thì tăng $i$, lớn hơn thì giảm $j$.
 
@@ -277,7 +278,7 @@ for (int it = 0; it < 100; it++) {
       vi: 'Sàng số nguyên tố, phân tích thừa số, GCD Euclid, lũy thừa nhanh theo modulo.',
       en: 'Prime sieve, factorisation, Euclid GCD and fast modular exponentiation.',
     },
-    practice: ['count-primes'],
+    practice: ['count-primes', 'gcd-lcm', 'pow-mod'],
     body: `## Sàng Eratosthenes
 Đánh dấu mọi bội của từng số nguyên tố, bắt đầu từ $p^2$. Độ phức tạp $O(n\\log\\log n)$.
 
@@ -319,7 +320,7 @@ Với $m$ nguyên tố, nghịch đảo modulo của $a$ là $a^{m-2} \\bmod m$ 
       vi: 'Sinh hoán vị, tổ hợp, tập con; bài toán n quân hậu; cắt nhánh.',
       en: 'Generating permutations, combinations and subsets; n-queens; pruning.',
     },
-    practice: ['permutations'],
+    practice: ['permutations', 'n-queens'],
     body: `## Khuôn mẫu
 Xây lời giải từng bước. Ở mỗi bước thử mọi lựa chọn hợp lệ, đi sâu xuống, rồi **hoàn tác** lựa chọn khi quay về.
 
@@ -388,7 +389,7 @@ for (auto [s, f] : a) if (s >= last) { cnt++; last = f; }
       vi: 'Trạng thái, công thức truy hồi, thứ tự tính; LIS, cái túi, LCS, DP bitmask.',
       en: 'States, recurrences and evaluation order; LIS, knapsack, LCS, bitmask DP.',
     },
-    practice: ['lis', 'knapsack'],
+    practice: ['lis', 'knapsack', 'max-subarray', 'coin-change', 'lcs'],
     body: `## Bốn bước thiết kế
 1. **Trạng thái**: $dp[\\dots]$ lưu đáp án của bài toán con nào?
 2. **Công thức chuyển**: tính $dp$ hiện tại từ các trạng thái nhỏ hơn.
@@ -434,6 +435,7 @@ Khi $n \\le 20$, trạng thái có thể là một tập con. Ví dụ người 
       vi: 'Biểu diễn cây, DFS tính kích thước cây con, Disjoint Set Union, Fenwick và Segment Tree.',
       en: 'Tree representation, subtree sizes by DFS, Disjoint Set Union, Fenwick and segment trees.',
     },
+    practice: ['tree-diameter'],
     body: `## Cây là gì
 > **Định nghĩa.** Cây là đồ thị vô hướng, liên thông, không có chu trình. Cây $n$ đỉnh có đúng $n - 1$ cạnh và giữa hai đỉnh bất kỳ có đúng một đường đi.
 
@@ -481,7 +483,7 @@ Mỗi nút quản lý một đoạn, nút gốc là $[1, n]$, hai con là hai n�
       vi: 'Danh sách kề, thành phần liên thông, đường đi ngắn nhất, sắp xếp tô pô, cây khung nhỏ nhất.',
       en: 'Adjacency lists, connected components, shortest paths, topological sort, minimum spanning trees.',
     },
-    practice: ['components', 'shortest-path'],
+    practice: ['components', 'shortest-path', 'grid-bfs'],
     body: `## Biểu diễn
 Danh sách kề \`vector<vector<int>> g\` tốn $O(n + m)$ bộ nhớ; ma trận kề tốn $O(n^2)$ chỉ hợp khi $n$ nhỏ.
 

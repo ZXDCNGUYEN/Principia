@@ -191,11 +191,41 @@ export function validateCompilePayload(body: {
   };
 }
 
+/**
+ * Wraps practice-judge JavaScript so it behaves like the in-browser runner:
+ * the code is a function body that receives `stdin` and `console`, and a
+ * returned value is printed when nothing was logged.
+ */
+function wrapJavaScript(code: string): string {
+  return `const __input = require('fs').readFileSync(0, 'utf8');
+const __out = [];
+const __fmt = (a) => { if (typeof a === 'string') return a; try { return JSON.stringify(a); } catch (e) { return String(a); } };
+const __console = {
+  log: (...a) => { __out.push(a.map(__fmt).join(' ')); },
+  info: (...a) => { __out.push(a.map(__fmt).join(' ')); },
+  warn: (...a) => { process.stderr.write(a.map(__fmt).join(' ') + '\\n'); },
+  error: (...a) => { process.stderr.write(a.map(__fmt).join(' ') + '\\n'); },
+};
+let __code = 0;
+try {
+  const __ret = new Function('stdin', 'console', ${JSON.stringify(code)})(__input, __console);
+  if (__ret !== undefined && __out.length === 0) __out.push(__fmt(__ret));
+} catch (err) {
+  process.stderr.write(String(err && err.stack ? err.stack : err) + '\\n');
+  __code = 1;
+}
+process.stdout.write(__out.join('\\n'));
+process.exitCode = __code;
+`;
+}
+
 export async function compileAndExecuteCode(input: {
-  language: ServerCompilerLanguage;
+  language: ServerCompilerLanguage | 'javascript';
   code: string;
   stdin?: string;
   testCases?: CompilerTestCase[];
+  /** Stop at the first failing test (online-judge style). */
+  stopOnFirstFailure?: boolean;
 }): Promise<CompilerRunResult> {
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'principia-compile-'));
   const childEnv = buildSanitizedChildEnv(workDir);
@@ -206,13 +236,19 @@ export async function compileAndExecuteCode(input: {
         ? 'main.cpp'
         : input.language === 'c'
         ? 'main.c'
+        : input.language === 'javascript'
+        ? 'main.cjs'
         : 'main.py';
     const sourcePath = resolveSafeWorkFile(workDir, fileName);
-    await fs.writeFile(sourcePath, input.code, 'utf-8');
+    await fs.writeFile(sourcePath, input.language === 'javascript' ? wrapJavaScript(input.code) : input.code, 'utf-8');
 
     // Windows installs Python as `python` (python3 is usually only a Store shortcut).
     let runCommand = process.platform === 'win32' ? 'python' : 'python3';
     let runArgs = ['-I', '-u', sourcePath];
+    if (input.language === 'javascript') {
+      runCommand = process.execPath;
+      runArgs = ['--max-old-space-size=256', sourcePath];
+    }
     let compileOutput = '';
 
     if (input.language === 'cpp' || input.language === 'c') {
@@ -263,7 +299,9 @@ export async function compileAndExecuteCode(input: {
           timeoutMs: RUN_TIMEOUT_MS,
         });
         totalDuration += res.durationMs;
-        testResults.push(evaluateTestCaseResult(tc, res));
+        const evaluated = evaluateTestCaseResult(tc, res);
+        testResults.push(evaluated);
+        if (input.stopOnFirstFailure && !evaluated.passed) break;
       }
 
       const allPassed = testResults.every((r) => r.passed);

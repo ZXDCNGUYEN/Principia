@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import { loadStoredToken } from '../../auth/api';
+import { practiceApi } from '../../practice/api';
 
 const KEY = 'principia_lectures_done_v1';
+const QUIZ_KEY = 'principia_lecture_quiz_v1';
 const EVENT = 'principia-lectures-done';
+
+export type QuizScores = Record<string, { best: number; total: number }>;
 
 function read(): Set<string> {
   try {
@@ -12,11 +17,64 @@ function read(): Set<string> {
   }
 }
 
-/** Lectures the learner marked as studied (stored on this device). */
+function write(set: Set<string>) {
+  localStorage.setItem(KEY, JSON.stringify([...set]));
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function readQuizScores(): QuizScores {
+  try {
+    const raw = JSON.parse(localStorage.getItem(QUIZ_KEY) ?? '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveQuizScore(lectureId: string, best: number, total: number) {
+  const all = readQuizScores();
+  const prev = all[lectureId];
+  if (!prev || best > prev.best) all[lectureId] = { best, total };
+  localStorage.setItem(QUIZ_KEY, JSON.stringify(all));
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** Marks a lecture as studied on this device (the server is updated separately). */
+export function markLectureDone(id: string) {
+  const next = read();
+  if (!next.has(id)) {
+    next.add(id);
+    write(next);
+  }
+}
+
+/**
+ * Merges lectures studied on this device with the signed-in account, both ways.
+ * Called when someone signs in.
+ */
+export async function syncLecturesWithServer() {
+  if (!loadStoredToken()) return;
+  const res = await practiceApi.sync([...read()]);
+  const merged = read();
+  for (const id of res.lectures) merged.add(id);
+  write(merged);
+  const scores = readQuizScores();
+  for (const [id, q] of Object.entries(res.quizzes)) {
+    if (!scores[id] || q.best > scores[id].best) scores[id] = { best: q.best, total: q.total };
+  }
+  localStorage.setItem(QUIZ_KEY, JSON.stringify(scores));
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** Lectures the learner marked as studied, plus their best quiz scores. */
 export function useLecturesDone() {
   const [done, setDone] = useState<Set<string>>(read);
+  const [quiz, setQuiz] = useState<QuizScores>(readQuizScores);
   useEffect(() => {
-    const sync = () => setDone(read());
+    const sync = () => {
+      setDone(read());
+      setQuiz(readQuizScores());
+    };
     window.addEventListener(EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
@@ -26,10 +84,11 @@ export function useLecturesDone() {
   }, []);
   const toggle = useCallback((id: string) => {
     const next = read();
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    localStorage.setItem(KEY, JSON.stringify([...next]));
-    window.dispatchEvent(new Event(EVENT));
+    const nowDone = !next.has(id);
+    if (nowDone) next.add(id);
+    else next.delete(id);
+    write(next);
+    if (loadStoredToken()) void practiceApi.lecture(id, nowDone).catch(() => undefined);
   }, []);
-  return { done, toggle };
+  return { done, quiz, toggle };
 }

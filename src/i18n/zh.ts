@@ -135,6 +135,11 @@ export const zh: Dictionary = {
     undefined: '未定义',
   },
   nav: {
+    groupCommunity: '社区',
+    roadmap: '学习路线',
+    leaderboard: '排行榜',
+    submissions: '提交记录',
+    profile: '我的主页',
     search: '搜索',
     feedback: '反馈与报错',
     admin: '管理',
@@ -181,6 +186,10 @@ export const zh: Dictionary = {
     syncError: '同步失败，正在重试',
   },
   navDesc: {
+    roadmap: '分阶段：课程、测验、编程题',
+    leaderboard: '按周、月和总榜排名',
+    submissions: '所有代码提交（在线评测风格）',
+    profile: '积分、排名、徽章和活动',
     admin: '监控并管理网站的所有活动',
     practice: '带自动评测的编程题',
     'lectures-cs': 'STL、前缀和、回溯、DP、图、凸包…',
@@ -199,6 +208,7 @@ export const zh: Dictionary = {
     settings: '个人资料、学习目标和数据',
   },
   home: {
+    communityDesc: '排行榜、所有人的提交和个人主页。',
     eyebrow: '苏格拉底式 STEM 学习平台',
     title: '用思考学 STEM，而不是抄答案。',
     subtitle: 'Principia 一步步带你学习数学、物理、化学和信息技术，并提供交互式函数绘图、编程实验室和不断扩充的练习题库。',

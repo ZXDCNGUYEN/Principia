@@ -20,6 +20,7 @@ import { useToast } from './components/Toasts';
 import { SiteFooter } from './components/SiteFooter';
 import { TopNav, type ActiveView } from './components/TopNav';
 import type { LectureSubject } from './data/lectures/types';
+import { syncLecturesWithServer } from './data/lectures/progress';
 
 const CodePracticeView = lazy(() => import('./components/CodePracticeView').then((m) => ({ default: m.CodePracticeView })));
 const GeometryView = lazy(() => import('./components/GeometryView').then((m) => ({ default: m.GeometryView })));
@@ -27,12 +28,16 @@ const NumericSolverView = lazy(() => import('./components/NumericSolverView'));
 const LatexSolverView = lazy(() => import('./components/LatexSolverView'));
 const LectureView = lazy(() => import('./components/LectureView'));
 const AdminView = lazy(() => import('./components/AdminView'));
+const RoadmapView = lazy(() => import('./components/RoadmapView'));
+const LeaderboardView = lazy(() => import('./components/CommunityViews').then((m) => ({ default: m.LeaderboardView })));
+const SubmissionsView = lazy(() => import('./components/CommunityViews').then((m) => ({ default: m.SubmissionsView })));
+const ProfileView = lazy(() => import('./components/CommunityViews').then((m) => ({ default: m.ProfileView })));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const FeedbackDialog = lazy(() => import('./components/FeedbackDialog'));
 
 const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics' };
 const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics' };
-const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics'];
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'submissions', 'profile'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -62,6 +67,7 @@ const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : 
 const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
+  'roadmap', 'leaderboard', 'submissions', 'profile',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -219,6 +225,11 @@ export default function App() {
   }, []);
 
   /* --------------------- account-driven preferences --------------------- */
+
+  // Merge lectures studied on this device with the account (both ways).
+  useEffect(() => {
+    if (auth.user) void syncLecturesWithServer().catch(() => undefined);
+  }, [auth.user?.id]);
 
   // Apply the account's saved interface language when someone signs in.
   useEffect(() => {
@@ -762,8 +773,27 @@ export default function App() {
           {activeView === 'practice' && (
             <CodePracticeView
               initialProblemId={subRoute}
-              onOpenLecture={(id) => navigate('lectures-cs', id)}
+              onOpenLecture={(id) => void import('./data/lectures').then((m) => navigate(LECTURE_VIEW[m.findLecture(id)?.subject ?? 'cs'], id))}
               onAskTutor={(prompt) => askTutorWith('it', prompt)}
+              onOpenSubmissions={(id) => navigate('submissions', id)}
+              onOpenLeaderboard={() => navigate('leaderboard')}
+            />
+          )}
+          {activeView === 'roadmap' && (
+            <RoadmapView onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)} onOpenPractice={(id) => navigate('practice', id)} />
+          )}
+          {activeView === 'leaderboard' && (
+            <LeaderboardView onOpenProfile={(u) => navigate('profile', u)} onOpenPractice={() => navigate('practice')} />
+          )}
+          {activeView === 'submissions' && (
+            <SubmissionsView initialProblem={subRoute} onOpenProfile={(u) => navigate('profile', u)} onOpenProblem={(id) => navigate('practice', id)} />
+          )}
+          {activeView === 'profile' && (
+            <ProfileView
+              username={subRoute}
+              onOpenProblem={(id) => navigate('practice', id)}
+              onOpenLeaderboard={() => navigate('leaderboard')}
+              onOpenProfile={(u) => navigate('profile', u)}
             />
           )}
           {activeView === 'geometry' && <GeometryView />}

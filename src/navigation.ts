@@ -1,4 +1,4 @@
-import { Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
+import { IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
@@ -7,8 +7,9 @@ export type PageKey =
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics'
   | 'samples' | 'formulas'
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
+  | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
   | 'progress' | 'settings' | 'admin';
-export type GroupId = 'learn' | 'lectures' | 'library' | 'tools' | 'account';
+export type GroupId = 'learn' | 'lectures' | 'community' | 'library' | 'tools' | 'account';
 type Icon = ComponentType<{ className?: string }>;
 
 export interface NavGroup {
@@ -27,6 +28,7 @@ export const NAV_GROUPS: NavGroup[] = [
     pages: [
       { key: 'studio', icon: Compass },
       { key: 'practice', icon: FileCode2 },
+      { key: 'roadmap', icon: MapIcon },
       { key: 'history', icon: History },
     ],
   },
@@ -38,6 +40,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'lectures-cs', icon: Cpu },
       { key: 'lectures-math', icon: Pi },
       { key: 'lectures-physics', icon: Atom },
+    ],
+  },
+  {
+    id: 'community',
+    icon: Trophy,
+    inMenu: true,
+    pages: [
+      { key: 'leaderboard', icon: Trophy },
+      { key: 'submissions', icon: ListChecks },
     ],
   },
   {
@@ -66,6 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: UserCircle2,
     inMenu: false,
     pages: [
+      { key: 'profile', icon: IdCard },
       { key: 'progress', icon: BarChart3 },
       { key: 'settings', icon: Settings },
       { key: 'admin', icon: ShieldCheck },
@@ -76,6 +88,7 @@ export const NAV_GROUPS: NavGroup[] = [
 export const GROUP_LABEL_KEY = {
   learn: 'nav.groupLearn',
   lectures: 'nav.groupLectures',
+  community: 'nav.groupCommunity',
   library: 'nav.groupLibrary',
   tools: 'nav.groupTools',
   account: 'nav.groupAccount',
@@ -84,6 +97,10 @@ export const GROUP_LABEL_KEY = {
 export const PAGE_LABEL_KEY = {
   studio: 'nav.studio',
   practice: 'nav.practice',
+  roadmap: 'nav.roadmap',
+  leaderboard: 'nav.leaderboard',
+  submissions: 'nav.submissions',
+  profile: 'nav.profile',
   'lectures-cs': 'nav.lecturesCs',
   'lectures-math': 'nav.lecturesMath',
   'lectures-physics': 'nav.lecturesPhysics',

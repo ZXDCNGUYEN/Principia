@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Circle, Copy, Lightbulb, Loader2, Send, Trash2, X, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, Circle, Copy, ListChecks, Lightbulb, Loader2, Send, Trash2, Trophy, Users, X, XCircle } from 'lucide-react';
 import { CODE_PROBLEMS, type CodeDifficulty, type CodeProblem } from '../data/codeProblems';
-import { CODE_TESTS } from '../data/codeTests';
+import samplesJson from '../data/codeProblemSamples.json';
+import { useAuth } from '../auth/AuthContext';
+import { useToast } from './Toasts';
+import { PracticeApiError, practiceApi, PROBLEM_POINTS } from '../practice/api';
 import { useI18n } from '../i18n/core';
-import { LANGUAGE_SPECS, type CompilerLanguage, type CompilerRunResult, type CompilerTestCase } from '../utils/compilerTypes';
-import { runJavaScriptInSandbox } from '../utils/jsWorkerRunner';
+import { LANGUAGE_SPECS, type CompilerLanguage } from '../utils/compilerTypes';
 import { MathText } from './MathText';
 
 const CODE_KEY = (id: string) => `principia_practice_code_${id}_v1`;
@@ -44,42 +46,50 @@ function readSolved(): Record<string, true> {
   }
 }
 
-async function judge(problem: CodeProblem, language: CompilerLanguage, code: string): Promise<JudgeOutcome> {
-  const tests: CompilerTestCase[] = (CODE_TESTS[problem.id] ?? []).map((tc, i) => ({
-    id: `t${i + 1}`,
-    name: `Test ${i + 1}`,
-    stdin: tc.stdin,
-    expectedOutput: tc.expectedOutput,
-  }));
-  let result: CompilerRunResult;
-  if (language === 'javascript') {
-    result = await runJavaScriptInSandbox({ code, testCases: tests });
-  } else {
-    const response = await fetch('/api/compiler/run', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language, code, stdin: '', testCases: tests }),
-    });
-    const json = (await response.json()) as { data?: CompilerRunResult; error?: string };
-    if (!response.ok || !json.data) throw new Error(json.error || `HTTP ${response.status}`);
-    result = json.data;
-  }
-  if (result.phase === 'compile' && !result.ok) {
-    return { verdict: 'CE', language, passed: 0, total: tests.length, compileLog: result.compileOutput || result.stderr, rows: [] };
-  }
-  const rows = (result.testResults ?? []).map((r, i) => {
-    const verdict: Verdict = r.passed ? 'AC' : r.timedOut ? 'TLE' : r.exitCode !== 0 ? 'RE' : 'WA';
-    return { verdict, durationMs: r.durationMs, isSample: i === 0, expected: r.expectedOutput, got: r.actualOutput, stderr: r.stderr };
-  });
-  const firstBad = rows.find((r) => r.verdict !== 'AC');
-  return {
-    verdict: firstBad ? firstBad.verdict : 'AC',
-    language,
-    passed: rows.filter((r) => r.verdict === 'AC').length,
-    total: tests.length,
-    compileLog: result.compileOutput,
-    rows,
-  };
+const SAMPLES = samplesJson as Record<string, { stdin: string; expectedOutput: string }>;
+
+const PX = {
+  vi: {
+    points: '+{n} điểm',
+    gained: 'Chính xác! +{n} điểm vào bảng xếp hạng',
+    loginToRank: 'Đăng nhập để lưu bài nộp và lên bảng xếp hạng.',
+    solvedBy: '{n} người giải',
+    acRate: 'Tỉ lệ AC {n}%',
+    submissions: 'Bài nộp',
+    leaderboard: 'Bảng xếp hạng',
+    hiddenTest: 'test ẩn',
+    rate_limited: 'Bạn nộp hơi nhanh, đợi vài giây rồi nộp lại nhé.',
+    judge_busy: 'Máy chấm đang bận, thử lại sau ít giây.',
+  },
+  en: {
+    points: '+{n} pts',
+    gained: 'Accepted! +{n} leaderboard points',
+    loginToRank: 'Sign in to save submissions and join the leaderboard.',
+    solvedBy: '{n} solved',
+    acRate: 'AC rate {n}%',
+    submissions: 'Submissions',
+    leaderboard: 'Leaderboard',
+    hiddenTest: 'hidden test',
+    rate_limited: 'You are submitting too fast. Wait a few seconds.',
+    judge_busy: 'The judge is busy. Try again in a few seconds.',
+  },
+  zh: {
+    points: '+{n} 分',
+    gained: '通过！排行榜 +{n} 分',
+    loginToRank: '登录后可保存提交并进入排行榜。',
+    solvedBy: '{n} 人解出',
+    acRate: '通过率 {n}%',
+    submissions: '提交记录',
+    leaderboard: '排行榜',
+    hiddenTest: '隐藏测试',
+    rate_limited: '提交太快了，请稍等几秒。',
+    judge_busy: '评测机繁忙，请稍后再试。',
+  },
+};
+
+async function judge(problem: CodeProblem, language: CompilerLanguage, code: string): Promise<JudgeOutcome & { gained: number }> {
+  const res = await practiceApi.submit(problem.id, language, code);
+  return { verdict: res.verdict, language, passed: res.passed, total: res.total, compileLog: res.compileLog, rows: res.rows, gained: res.gained };
 }
 
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
@@ -106,8 +116,14 @@ export const CodePracticeView: React.FC<{
   onOpenLecture: (lectureId: string) => void;
   onAskTutor: (prompt: string) => void;
   initialProblemId?: string | null;
-}> = ({ onOpenLecture, onAskTutor, initialProblemId }) => {
+  onOpenSubmissions?: (problemId?: string) => void;
+  onOpenLeaderboard?: () => void;
+}> = ({ onOpenLecture, onAskTutor, initialProblemId, onOpenSubmissions, onOpenLeaderboard }) => {
   const { t, lang } = useI18n();
+  const auth = useAuth();
+  const toast = useToast();
+  const P = PX[lang === 'vi' ? 'vi' : lang === 'zh' ? 'zh' : 'en'];
+  const [stats, setStats] = useState<Record<string, { solvedBy: number; submissions: number; accepted: number }>>({});
   const L = lang === 'vi' ? 'vi' : 'en';
   const [filter, setFilter] = useState<CodeDifficulty | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string>(initialProblemId || CODE_PROBLEMS[0].id);
@@ -120,7 +136,27 @@ export const CodePracticeView: React.FC<{
   const [error, setError] = useState<string | null>(null);
 
   const problem = CODE_PROBLEMS.find((p) => p.id === selectedId) ?? CODE_PROBLEMS[0];
-  const sample = CODE_TESTS[problem.id]?.[0];
+  const sample = SAMPLES[problem.id];
+
+  useEffect(() => {
+    let alive = true;
+    practiceApi
+      .stats()
+      .then((r) => {
+        if (!alive) return;
+        setStats(r.problems);
+        if (r.mySolved.length) {
+          const next = { ...readSolved() };
+          for (const id of r.mySolved) next[id] = true;
+          localStorage.setItem(SOLVED_KEY, JSON.stringify(next));
+          setSolved(next);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [auth.user?.id, outcome]);
   const list = useMemo(() => CODE_PROBLEMS.filter((p) => filter === 'all' || p.difficulty === filter), [filter]);
 
   useEffect(() => {
@@ -151,13 +187,20 @@ export const CodePracticeView: React.FC<{
     try {
       const res = await judge(problem, language, code);
       setOutcome(res);
+      if (res.gained > 0) toast.push(P.gained.replace('{n}', String(res.gained)), 'points');
       if (res.verdict === 'AC') {
         const next = { ...readSolved(), [problem.id]: true as const };
         localStorage.setItem(SOLVED_KEY, JSON.stringify(next));
         setSolved(next);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(
+        err instanceof PracticeApiError && (err.code === 'rate_limited' || err.code === 'judge_busy')
+          ? P[err.code]
+          : err instanceof Error
+            ? err.message
+            : String(err)
+      );
     } finally {
       setBusy(false);
     }
@@ -223,7 +266,10 @@ export const CodePracticeView: React.FC<{
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-900">{p.title[L]}</span>
-                      <span className="block truncate font-mono text-[11px] text-slate-500">{p.tags.join(' · ')}</span>
+                      <span className="block truncate font-mono text-[11px] text-slate-500">
+                        {P.points.replace('{n}', String(PROBLEM_POINTS[p.difficulty]))}
+                        {stats[p.id]?.solvedBy ? ` · ${P.solvedBy.replace('{n}', String(stats[p.id].solvedBy))}` : ''} · {p.tags.join(' · ')}
+                      </span>
                     </span>
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${DIFF_CLS[p.difficulty]}`}>
                       {t(`practice.${p.difficulty}`)}
@@ -246,9 +292,26 @@ export const CodePracticeView: React.FC<{
                   <span>
                     {t('practice.limits')}: <span className="font-mono">{problem.limits}</span>
                   </span>
+                  <span className="font-semibold text-blue-700">{P.points.replace('{n}', String(PROBLEM_POINTS[problem.difficulty]))}</span>
+                  {stats[problem.id] && stats[problem.id].submissions > 0 && (
+                    <span>
+                      {P.solvedBy.replace('{n}', String(stats[problem.id].solvedBy))} ·{' '}
+                      {P.acRate.replace('{n}', String(Math.round((stats[problem.id].accepted / stats[problem.id].submissions) * 100)))}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
+                {onOpenSubmissions && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenSubmissions(problem.id)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <ListChecks className="h-4 w-4" aria-hidden="true" />
+                    {P.submissions}
+                  </button>
+                )}
                 {problem.lecture && (
                   <button
                     type="button"
@@ -321,7 +384,13 @@ export const CodePracticeView: React.FC<{
                 className="block h-[380px] w-full resize-y bg-transparent p-4 font-mono text-[13px] leading-6 text-slate-100 placeholder:text-slate-500 focus:outline-none"
               />
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 px-4 py-3">
+              {!auth.user && (
+                <button type="button" onClick={() => auth.openAuth('login')} className="mr-auto inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-700">
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  {P.loginToRank}
+                </button>
+              )}
               {outcome && <span className="text-xs text-slate-500">{t('practice.lastLang', { lang: LANGUAGE_SPECS[outcome.language].label })}</span>}
               <button
                 type="button"
@@ -344,7 +413,15 @@ export const CodePracticeView: React.FC<{
                   {outcome.verdict === 'AC' ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <XCircle className="h-5 w-5" aria-hidden="true" />}
                   {t(`practice.${outcome.verdict}`)}
                 </div>
-                <span className="text-sm text-slate-600">{t('practice.passed', { p: outcome.passed, t: outcome.total })}</span>
+                <span className="flex items-center gap-3 text-sm text-slate-600">
+                  {t('practice.passed', { p: outcome.passed, t: outcome.total })}
+                  {outcome.verdict === 'AC' && onOpenLeaderboard && (
+                    <button type="button" onClick={onOpenLeaderboard} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+                      <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                      {P.leaderboard}
+                    </button>
+                  )}
+                </span>
               </div>
               {outcome.verdict === 'CE' && outcome.compileLog && (
                 <pre className="keep-dark mt-4 max-h-64 overflow-auto rounded-xl bg-slate-950 p-3 font-mono text-xs text-red-300">{outcome.compileLog}</pre>

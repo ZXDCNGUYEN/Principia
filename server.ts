@@ -11,6 +11,7 @@ import {
 import { AccountStore } from './server/accountStore.ts';
 import { registerAccountRoutes } from './server/accountRoutes.ts';
 import { AdminHub } from './server/adminHub.ts';
+import { PracticeHub } from './server/practiceHub.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -48,6 +49,21 @@ const adminHub = new AdminHub(
 void adminHub.provisionOwners(process.env.ADMIN_ACCOUNTS);
 app.use(adminHub.middleware());
 adminHub.register(app);
+const practiceHub = new PracticeHub(
+  path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')),
+  accountStore,
+  { isAdmin: (u) => adminHub.isAdmin(u), isBlocked: (id) => adminHub.isUserBlocked(id) }
+);
+practiceHub.register(app);
+for (const sig of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(sig, () => {
+    try {
+      practiceHub.flush();
+    } finally {
+      process.exit(0);
+    }
+  });
+}
 registerAccountRoutes(app, accountStore, {
   googleClientId: process.env.GOOGLE_CLIENT_ID,
   decorateUser: (u) => adminHub.userFlags(u),

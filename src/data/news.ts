@@ -8,7 +8,8 @@ import type { Lang } from '../i18n/core';
 export type NewsTag = 'feature' | 'update' | 'tip';
 export type NewsAction =
   | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
-  | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account';
+  | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account'
+  | 'leaderboard' | 'roadmap' | 'submissions';
 
 export interface NewsPost {
   id: string;
@@ -20,6 +21,22 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'leaderboard',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'leaderboard',
+    title: {
+      en: 'Leaderboard, profiles, quizzes and 9 new problems',
+      vi: 'Bảng xếp hạng, hồ sơ cá nhân, quiz và 9 bài code mới',
+      zh: '排行榜、个人主页、测验和 9 道新题',
+    },
+    summary: {
+      en: 'Code is now judged on the server and every submission is saved. Earn points from solved problems, lectures and end-of-lecture quizzes, collect badges, follow the learning roadmaps and climb the weekly leaderboard.',
+      vi: 'Bài code giờ được chấm trên máy chủ và lưu lại mọi bài nộp. Ghi điểm từ bài code, bài giảng và quiz cuối bài, nhận huy hiệu, đi theo lộ trình học và leo bảng xếp hạng tuần.',
+      zh: '代码现在在服务器上评测，并保存每次提交。通过解题、学习课程和课后测验得分，收集徽章，跟随学习路线，冲上每周排行榜。',
+    },
+  },
   {
     id: 'search-daily',
     date: '2026-12-17',

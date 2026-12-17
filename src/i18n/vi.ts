@@ -135,6 +135,11 @@ export const vi: Dictionary = {
     undefined: 'không xác định',
   },
   nav: {
+    groupCommunity: 'Cộng đồng',
+    roadmap: 'Lộ trình học',
+    leaderboard: 'Bảng xếp hạng',
+    submissions: 'Bài nộp',
+    profile: 'Hồ sơ của tôi',
     search: 'Tìm kiếm',
     feedback: 'Góp ý & báo lỗi',
     admin: 'Quản trị',
@@ -181,6 +186,10 @@ export const vi: Dictionary = {
     syncError: 'Đồng bộ lỗi — đang thử lại',
   },
   navDesc: {
+    roadmap: 'Đi từng chặng: bài giảng, quiz, bài code',
+    leaderboard: 'Xếp hạng theo điểm tuần, tháng và mọi lúc',
+    submissions: 'Mọi bài nộp code, kiểu online judge',
+    profile: 'Điểm, hạng, huy hiệu và lịch hoạt động',
     admin: 'Theo dõi và quản lý toàn bộ hoạt động của web',
     practice: 'Bài tập lập trình có chấm tự động',
     'lectures-cs': 'STL, prefix, quay lui, DP, đồ thị, bao lồi…',
@@ -199,6 +208,7 @@ export const vi: Dictionary = {
     settings: 'Hồ sơ, mục tiêu học và dữ liệu',
   },
   home: {
+    communityDesc: 'Bảng xếp hạng, bài nộp của mọi người và hồ sơ cá nhân.',
     eyebrow: 'Nền tảng học STEM theo phương pháp Socrates',
     title: 'Học STEM bằng tư duy, không phải chép đáp án.',
     subtitle: 'Principia dẫn bạn qua Toán học, Vật lý, Hóa học và Tin học từng bước một, kèm phòng vẽ đồ thị tương tác, phòng lập trình và thư viện bài luyện tập ngày càng lớn.',

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Check, CheckCircle2, ChevronRight, Circle, Code2, Lightbulb, MessageCircleQuestion } from 'lucide-react';
 import { useLecturesDone } from '../data/lectures/progress';
+import { LectureQuiz } from './LectureQuiz';
 import { useI18n } from '../i18n/core';
 import { MathText } from './MathText';
 import { LECTURE_GROUPS, findLecture, lecturesOf, type Lecture, type LectureSubject } from '../data/lectures';
@@ -151,7 +152,7 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
   const groupLabel = (g: (typeof groups)[number]) => (lang === 'vi' ? g.vi : lang === 'zh' ? g.zh : g.en);
   const title = (l: Lecture) => (lang === 'vi' ? l.title.vi : l.title.en);
   const idx = current ? all.findIndex((l) => l.id === current.id) : -1;
-  const { done, toggle } = useLecturesDone();
+  const { done, quiz, toggle } = useLecturesDone();
   const doneCount = all.filter((l) => done.has(l.id)).length;
   const progressBar = (
     <div className="mt-3 max-w-sm">
@@ -277,7 +278,9 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
           ))}
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <LectureQuiz lectureId={current.id} best={quiz[current.id]} />
+
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
           <button type="button" onClick={() => toggle(current.id)} aria-pressed={done.has(current.id)}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${done.has(current.id) ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`}>
             {done.has(current.id) ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <Circle className="h-4 w-4" aria-hidden="true" />}

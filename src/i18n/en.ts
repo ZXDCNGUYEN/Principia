@@ -138,6 +138,11 @@ export const en = {
     undefined: 'undefined',
   },
   nav: {
+    groupCommunity: 'Community',
+    roadmap: 'Roadmaps',
+    leaderboard: 'Leaderboard',
+    submissions: 'Submissions',
+    profile: 'My profile',
     search: 'Search',
     feedback: 'Feedback & bug report',
     admin: 'Admin',
@@ -184,6 +189,10 @@ export const en = {
     syncError: 'Sync failed — retrying',
   },
   navDesc: {
+    roadmap: 'Stage by stage: lectures, quizzes, problems',
+    leaderboard: 'Rankings by week, month and all time',
+    submissions: 'Every code submission, online-judge style',
+    profile: 'Points, rank, badges and activity',
     admin: 'Monitor and manage all site activity',
     practice: 'Coding problems with an auto judge',
     'lectures-cs': 'STL, prefix sums, backtracking, DP, graphs, hulls…',
@@ -202,6 +211,7 @@ export const en = {
     settings: 'Profile, learning goals and data',
   },
   home: {
+    communityDesc: 'Leaderboard, submissions from everyone and personal profiles.',
     eyebrow: 'Socratic STEM learning platform',
     title: 'Learn STEM by thinking, not by copying answers.',
     subtitle: 'Principia guides you through math, physics, chemistry and IT one step at a time, with an interactive graph lab, a code lab and a growing library of practice problems.',

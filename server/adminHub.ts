@@ -151,6 +151,8 @@ function classify(req: Request, status: number): { type: string; severity: Sever
       };
     case '/api/tutor/generate-problem':
       return { type: ok ? 'ai_generate' : 'ai_error', severity: sev, detail: [s(body.subject, 12), ok ? '' : `HTTP ${status}`].filter(Boolean).join(' · ') };
+    case '/api/practice/submit':
+      return { type: 'code_run', severity: sev, detail: [s(body.problemId, 30), s(body.language, 12)].filter(Boolean).join(' · ') };
     case '/api/compiler/run':
       return { type: 'code_run', severity: sev, detail: [s(body.language, 12), Array.isArray(body.testCases) ? `${body.testCases.length} test` : ''].filter(Boolean).join(' · ') };
     default:

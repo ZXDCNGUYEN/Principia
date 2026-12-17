@@ -586,5 +586,698 @@ export const CS_ADVANCED_LECTURES: Lecture[] = [
     "practice": [
       "convex-hull"
     ]
+  },
+  {
+    "id": "cartesian-tree",
+    "subject": "cs",
+    "group": "ds",
+    "level": 3,
+    "title": {
+      "vi": "Cây Cartesian (Cartesian Tree)",
+      "en": "Cartesian tree"
+    },
+    "summary": {
+      "vi": "Cây vừa là BST theo chỉ số vừa là heap theo giá trị; dựng O(n) bằng stack, liên hệ với RMQ và LCA.",
+      "en": "A tree that is a BST by index and a heap by value; O(n) construction with a stack, links to RMQ and LCA."
+    },
+    "body": "## Định nghĩa\nCây Cartesian của mảng $a$: gốc là vị trí có giá trị nhỏ nhất; cây con trái dựng từ phần bên trái, cây con phải từ phần bên phải. Duyệt trung thứ tự cho lại đúng thứ tự chỉ số.\n\n> **Tính chất.** $\\min(a_l..a_r)$ chính là giá trị tại $\\text{LCA}(l, r)$ trên cây Cartesian. Vì vậy RMQ và LCA quy về nhau.\n\n## Dựng trong O(n) bằng stack\nStack giữ nhánh phải nhất của cây hiện tại (giá trị tăng dần).\n```cpp\nvector<int> par(n, -1), lc(n, -1), rc(n, -1); vector<int> st;\nfor (int i = 0; i < n; i++) {\n    int last = -1;\n    while (!st.empty() && a[st.back()] > a[i]) last = st.back(), st.pop_back();\n    if (last != -1) { lc[i] = last; par[last] = i; }\n    if (!st.empty()) { rc[st.back()] = i; par[i] = st.back(); }\n    st.push_back(i);\n}\nint root = st[0];\n```\n\n## Ứng dụng\n- Bài histogram: diện tích lớn nhất = $\\max_v a_v \\cdot sz_v$ với $sz_v$ là kích thước cây con.\n- Đếm tổng min của mọi đoạn con: mỗi nút $v$ là min của $(v - L_v)(R_v - v)$ đoạn.\n- Treap chính là cây Cartesian với khóa là key và giá trị là độ ưu tiên ngẫu nhiên."
+  },
+  {
+    "id": "wavelet-tree",
+    "subject": "cs",
+    "group": "ds",
+    "level": 3,
+    "title": {
+      "vi": "Wavelet tree",
+      "en": "Wavelet tree"
+    },
+    "summary": {
+      "vi": "Trả lời phần tử nhỏ thứ k, đếm số phần tử ≤ x trên đoạn trong O(log σ) bằng cách chia theo giá trị.",
+      "en": "k-th smallest and count ≤ x on a range in O(log σ) by splitting on values."
+    },
+    "body": "## Ý tưởng\nMỗi nút quản lý một khoảng giá trị $[lo, hi]$ và dãy con các phần tử thuộc khoảng đó (giữ thứ tự gốc). Nút chia các phần tử thành nửa $\\le mid$ (sang trái) và $> mid$ (sang phải), lưu mảng đếm tiền tố `b[i]` = số phần tử trong $i$ phần tử đầu đi sang trái.\n\n```cpp\nstruct Wavelet {\n    int lo, hi; Wavelet *l = 0, *r = 0; vector<int> b;\n    Wavelet(int* from, int* to, int x, int y) : lo(x), hi(y) {\n        if (lo == hi || from >= to) return;\n        int mid = (lo + hi) / 2; auto f = [mid](int v) { return v <= mid; };\n        b.reserve(to - from + 1); b.push_back(0);\n        for (auto it = from; it != to; it++) b.push_back(b.back() + f(*it));\n        auto pivot = stable_partition(from, to, f);\n        l = new Wavelet(from, pivot, lo, mid); r = new Wavelet(pivot, to, mid + 1, hi);\n    }\n    int kth(int L, int R, int k) { // [L, R], 1-indexed, k-th smallest\n        if (L > R) return 0;\n        if (lo == hi) return lo;\n        int inLeft = b[R] - b[L - 1];\n        if (k <= inLeft) return l->kth(b[L - 1] + 1, b[R], k);\n        return r->kth(L - b[L - 1], R - b[R], k - inLeft);\n    }\n};\n```\n\n> **Độ phức tạp.** Dựng $O(n \\log \\sigma)$, mỗi truy vấn $O(\\log \\sigma)$ với $\\sigma$ là số giá trị (nén tọa độ trước).\n\n## Truy vấn hỗ trợ\n- Phần tử nhỏ thứ $k$ trên đoạn.\n- Đếm số phần tử $\\le x$ (hoặc bằng $x$) trên đoạn.\n- Tổng các phần tử $\\le x$ nếu lưu thêm tổng tiền tố.\n- Có thể hoán đổi hai phần tử kề nhau trong $O(\\log \\sigma)$."
+  },
+  {
+    "id": "splay-link-cut",
+    "subject": "cs",
+    "group": "ds",
+    "level": 3,
+    "title": {
+      "vi": "Splay tree và Link-Cut tree",
+      "en": "Splay trees and link-cut trees"
+    },
+    "summary": {
+      "vi": "Splay đưa nút vừa truy cập lên gốc với chi phí khấu hao O(log n); link-cut tree quản lý rừng động với link, cut, truy vấn đường đi.",
+      "en": "Splay moves accessed nodes to the root in amortised O(log n); link-cut trees handle dynamic forests with link, cut and path queries."
+    },
+    "body": "## Splay tree\nMỗi lần truy cập nút $x$, thực hiện các phép xoay **zig**, **zig-zig**, **zig-zag** để đưa $x$ lên gốc. Phân tích thế năng cho chi phí khấu hao $O(\\log n)$ mỗi thao tác.\n\n## Link-Cut tree\nQuản lý một rừng thay đổi: nối cạnh (`link`), cắt cạnh (`cut`), hỏi tổng/max trên đường đi, hỏi gốc. Cây được chia thành các **đường ưu tiên**, mỗi đường lưu trong một splay theo độ sâu.\n\n```cpp\nstruct LCT {\n    int ch[N][2], p[N], rev[N]; long long val[N], sum[N];\n    bool isRoot(int x) { return ch[p[x]][0] != x && ch[p[x]][1] != x; }\n    void pull(int x) { sum[x] = sum[ch[x][0]] + sum[ch[x][1]] + val[x]; }\n    void push(int x) { if (rev[x]) { swap(ch[x][0], ch[x][1]); rev[ch[x][0]] ^= 1; rev[ch[x][1]] ^= 1; rev[x] = 0; } }\n    void rotate(int x) {\n        int y = p[x], z = p[y], d = ch[y][1] == x;\n        if (!isRoot(y)) ch[z][ch[z][1] == y] = x;\n        p[x] = z; ch[y][d] = ch[x][!d]; p[ch[x][!d]] = y; ch[x][!d] = y; p[y] = x;\n        pull(y); pull(x);\n    }\n    void splay(int x) {\n        static int stk[N]; int top = 0, y = x; stk[top++] = y;\n        while (!isRoot(y)) stk[top++] = y = p[y];\n        while (top) push(stk[--top]);\n        for (; !isRoot(x); rotate(x)) { int y = p[x]; if (!isRoot(y)) rotate((ch[y][0] == x) == (ch[p[y]][0] == y) ? y : x); }\n    }\n    void access(int x) { for (int last = 0; x; last = x, x = p[x]) { splay(x); ch[x][1] = last; pull(x); } }\n    void makeRoot(int x) { access(x); splay(x); rev[x] ^= 1; }\n    void link(int x, int y) { makeRoot(x); p[x] = y; }\n    void cut(int x, int y) { makeRoot(x); access(y); splay(y); ch[y][0] = p[x] = 0; pull(y); }\n    long long query(int x, int y) { makeRoot(x); access(y); splay(y); return sum[y]; }\n};\n```\n> Mọi thao tác $O(\\log n)$ khấu hao. Chỉ số nút bắt đầu từ 1, nút 0 là nút rỗng.\n\n## Khi nào dùng\n- Cây khung nhỏ nhất động, kết nối động khi chỉ có thêm/xoá cạnh của rừng.\n- Bài \"thêm cạnh, nếu tạo chu trình thì xoá cạnh lớn nhất trên chu trình\"."
+  },
+  {
+    "id": "segment-tree-beats",
+    "subject": "cs",
+    "group": "ds",
+    "level": 3,
+    "title": {
+      "vi": "Segment tree beats",
+      "en": "Segment tree beats"
+    },
+    "summary": {
+      "vi": "Hỗ trợ a_i = min(a_i, x) trên đoạn cùng truy vấn tổng/max bằng cách lưu max, max thứ hai và số lần xuất hiện.",
+      "en": "Supports a_i = min(a_i, x) on ranges with sum/max queries by storing max, second max and its count."
+    },
+    "body": "## Bài toán\nThao tác \"chmin\": $a_i \\leftarrow \\min(a_i, x)$ với $i \\in [l, r]$, và hỏi tổng đoạn. Lazy thông thường không làm được vì mỗi phần tử thay đổi khác nhau.\n\n## Ý tưởng (Ji Ruyi)\nMỗi nút lưu `mx1` (lớn nhất), `mx2` (lớn thứ hai, nghiêm ngặt), `cnt` (số lần `mx1` xuất hiện), `sum`.\n- Nếu $x \\ge mx1$: không làm gì.\n- Nếu $mx2 < x < mx1$: chỉ các phần tử bằng `mx1` bị giảm, cập nhật `sum -= (mx1 - x) * cnt`, `mx1 = x`, gắn nhãn.\n- Nếu $x \\le mx2$: **đi tiếp xuống con** (break condition thất bại).\n\n```cpp\nvoid chmin(int v, int l, int r, int ql, int qr, long long x) {\n    if (qr < l || r < ql || mx1[v] <= x) return;\n    if (ql <= l && r <= qr && mx2[v] < x) { applyMin(v, x); return; }\n    push(v); int m = (l + r) / 2;\n    chmin(2*v, l, m, ql, qr, x); chmin(2*v+1, m+1, r, ql, qr, x);\n    pull(v);\n}\n```\n> **Độ phức tạp.** Chứng minh bằng thế năng (số giá trị phân biệt trong các nút): $O((n + q)\\log n)$, có thêm cộng đoạn thì $O((n+q)\\log^2 n)$.\n\n## Mở rộng\n- Kết hợp chmin, chmax, cộng đoạn và tổng trong cùng một cây.\n- Truy vấn lịch sử (max lịch sử của mỗi phần tử)."
+  },
+  {
+    "id": "segment-tree-variants",
+    "subject": "cs",
+    "group": "ds",
+    "level": 3,
+    "title": {
+      "vi": "Các biến thể segment tree",
+      "en": "Segment tree variants"
+    },
+    "summary": {
+      "vi": "Merge sort tree, segment tree động (tạo nút khi cần), segment tree 2D, gộp segment tree và đi xuống cây.",
+      "en": "Merge sort tree, dynamic segment tree, 2D segment tree, merging segment trees and tree descent."
+    },
+    "body": "## Merge sort tree\nMỗi nút lưu mảng **đã sắp xếp** các phần tử của đoạn. Đếm số phần tử $\\le x$ trên đoạn: $O(\\log^2 n)$ bằng `upper_bound` trên $O(\\log n)$ nút. Bộ nhớ $O(n \\log n)$.\n\n## Segment tree động\nTọa độ tới $10^9$ mà không nén được (online): chỉ tạo nút khi đi tới.\n```cpp\nstruct Node { long long s = 0; int l = 0, r = 0; };\nvector<Node> t(2);  // nút 1 là gốc\nvoid add(int v, long long lo, long long hi, long long p, long long x) {\n    t[v].s += x; if (lo == hi) return;\n    long long m = (lo + hi) / 2;\n    if (p <= m) { if (!t[v].l) { t[v].l = t.size(); t.emplace_back(); } add(t[v].l, lo, m, p, x); }\n    else { if (!t[v].r) { t[v].r = t.size(); t.emplace_back(); } add(t[v].r, m + 1, hi, p, x); }\n}\n```\n\n## Segment tree 2D\nSegment tree theo hàng, mỗi nút chứa một segment tree theo cột: truy vấn hình chữ nhật $O(\\log^2 n)$, bộ nhớ $O(n^2)$ (hoặc động).\n\n## Gộp segment tree (merge)\nMỗi đỉnh cây có một segment tree động theo giá trị; gộp con vào cha bằng đệ quy song song, tổng chi phí $O(n \\log n)$. Dùng cho bài \"đếm/k-th trong cây con\".\n\n## Đi xuống cây (walk)\nTìm vị trí đầu tiên có tổng tiền tố $\\ge k$ hoặc phần tử đầu tiên $\\ge x$ trong $O(\\log n)$ bằng cách quyết định sang trái/phải dựa trên thông tin nút con."
+  },
+  {
+    "id": "pbds",
+    "subject": "cs",
+    "group": "ds",
+    "level": 2,
+    "title": {
+      "vi": "Policy-based data structures (PBDS)",
+      "en": "Policy-based data structures (PBDS)"
+    },
+    "summary": {
+      "vi": "Cây có thứ tự của GNU: find_by_order, order_of_key; hash table nhanh gp_hash_table.",
+      "en": "GNU ordered tree with find_by_order and order_of_key; the fast gp_hash_table."
+    },
+    "body": "## Ordered set\n```cpp\n#include <ext/pb_ds/assoc_container.hpp>\n#include <ext/pb_ds/tree_policy.hpp>\nusing namespace __gnu_pbds;\ntemplate <class T>\nusing ordered_set = tree<T, null_type, less<T>, rb_tree_tag, tree_order_statistics_node_update>;\n\nordered_set<int> s;\ns.insert(5); s.insert(1); s.insert(9);\n*s.find_by_order(1);   // phần tử nhỏ thứ 2 (chỉ số 0) -> 5\ns.order_of_key(6);     // số phần tử < 6 -> 2\n```\n> Mọi thao tác $O(\\log n)$. Muốn cho phép trùng, lưu `pair<giá_trị, chỉ_số>`.\n\n## Hash table\n`gp_hash_table<int, int>` thường nhanh hơn `unordered_map` vài lần. Để tránh test chống hash, dùng hàm băm ngẫu nhiên:\n```cpp\nstruct chash { size_t operator()(uint64_t x) const {\n    static const uint64_t R = chrono::steady_clock::now().time_since_epoch().count();\n    x += R + 0x9e3779b97f4a7c15; x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9; x = (x ^ (x >> 27)) * 0x94d049bb133111eb;\n    return x ^ (x >> 31); } };\ngp_hash_table<long long, int, chash> mp;\n```\n\n## Ứng dụng\n- Đếm nghịch thế online, tìm trung vị động, xếp hạng người chơi."
+  },
+  {
+    "id": "rollback-dsu",
+    "subject": "cs",
+    "group": "ds",
+    "level": 3,
+    "title": {
+      "vi": "DSU rollback và kết nối động offline",
+      "en": "Rollback DSU and offline dynamic connectivity"
+    },
+    "summary": {
+      "vi": "DSU có thể hoàn tác (không nén đường đi) kết hợp chia để trị trên thời gian để xử lý thêm/xoá cạnh.",
+      "en": "An undoable DSU (no path compression) with divide and conquer over time to handle edge insertions and deletions."
+    },
+    "body": "## DSU có hoàn tác\nBỏ nén đường đi, chỉ hợp theo kích thước (độ sâu $O(\\log n)$). Mỗi lần hợp ghi lại thay đổi vào stack để hoàn tác.\n```cpp\nstruct RDSU {\n    vector<int> p, sz; vector<pair<int,int>> hist; int comps;\n    RDSU(int n) : p(n), sz(n, 1), comps(n) { iota(p.begin(), p.end(), 0); }\n    int find(int x) { while (p[x] != x) x = p[x]; return x; }\n    void unite(int a, int b) {\n        a = find(a); b = find(b);\n        if (a == b) { hist.push_back({-1, -1}); return; }\n        if (sz[a] < sz[b]) swap(a, b);\n        p[b] = a; sz[a] += sz[b]; comps--; hist.push_back({a, b});\n    }\n    void undo() { auto [a, b] = hist.back(); hist.pop_back(); if (a == -1) return; p[b] = b; sz[a] -= sz[b]; comps++; }\n};\n```\n\n## Kết nối động offline\nMỗi cạnh tồn tại trong một khoảng thời gian $[l, r]$. Dựng segment tree trên trục thời gian, gắn cạnh vào $O(\\log q)$ nút phủ khoảng đó. DFS cây: vào nút thì `unite` các cạnh, xuống lá thì trả lời truy vấn, ra thì `undo`.\n\n> **Độ phức tạp.** $O(q \\log q \\log n)$.\n\n## Ứng dụng khác\n- Kiểm tra đồ thị hai phía động (DSU lưu chẵn lẻ).\n- Bài cần \"thử\" thêm cạnh rồi quay lại trong quay lui."
+  },
+  {
+    "id": "sparse-ds-misc",
+    "subject": "cs",
+    "group": "ds",
+    "level": 2,
+    "title": {
+      "vi": "Stack, queue, heap và các cấu trúc cơ bản",
+      "en": "Stacks, queues, heaps and other basics"
+    },
+    "summary": {
+      "vi": "Cài đặt và ứng dụng stack, queue, deque, heap, hàng đợi hai stack, min-stack, interval tree và cấu trúc đoạn bằng set.",
+      "en": "Stacks, queues, deques, heaps, two-stack queues, min-stacks, interval trees and interval sets."
+    },
+    "body": "## Stack và queue có min\n- Min-stack: lưu cặp (giá trị, min đến lúc đó), mọi thao tác $O(1)$.\n- Queue có min: dùng hai min-stack (đẩy vào stack vào, lấy ra từ stack ra, đổ khi rỗng), khấu hao $O(1)$.\n\n## Heap\n`priority_queue` là max-heap. Mẹo:\n- Min-heap: `priority_queue<T, vector<T>, greater<T>>`.\n- Xoá phần tử bất kỳ: dùng heap thứ hai chứa phần tử \"đã xoá\", khi đỉnh hai heap trùng thì cùng pop.\n- Trung vị động: hai heap (max-heap nửa dưới, min-heap nửa trên).\n\n## Quản lý đoạn bằng set (Chtholly / interval set)\nLưu các đoạn rời nhau có cùng giá trị trong `map<int, int>` (đầu đoạn → giá trị). Gán đoạn $[l, r]$: tách tại $l$ và $r+1$, xoá các đoạn ở giữa, chèn một đoạn mới. Khấu hao tốt khi có nhiều thao tác gán.\n\n```cpp\nmap<int, int> seg; // seg[l] = giá trị của đoạn bắt đầu tại l\nauto split = [&](int x) { auto it = prev(seg.upper_bound(x)); if (it->first == x) return it; return seg.emplace(x, it->second).first; };\nvoid assign(int l, int r, int v) { auto R = split(r + 1), Lt = split(l); seg.erase(Lt, R); seg[l] = v; }\n```\n\n## Interval tree\nLưu các khoảng, hỏi mọi khoảng chứa điểm $x$: segment tree trên tọa độ, mỗi nút giữ danh sách khoảng phủ trọn nút."
+  },
+  {
+    "id": "coordinate-compression",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 1,
+    "title": {
+      "vi": "Nén tọa độ",
+      "en": "Coordinate compression"
+    },
+    "summary": {
+      "vi": "Đưa các giá trị lớn (đến 10^9) về 0..k-1 giữ nguyên thứ tự để dùng làm chỉ số mảng, BIT, segment tree.",
+      "en": "Map large values (up to 10^9) to 0..k-1 keeping order so they can index arrays, BITs and segment trees."
+    },
+    "body": "## Cách làm\n```cpp\nvector<int> vals = a;\nsort(vals.begin(), vals.end());\nvals.erase(unique(vals.begin(), vals.end()), vals.end());\nfor (int& x : a) x = lower_bound(vals.begin(), vals.end(), x) - vals.begin();\n```\nSau bước này $0 \\le a_i < k$ với $k$ là số giá trị phân biệt. $O(n \\log n)$.\n\n> **Lưu ý.** Nếu truy vấn có giá trị không xuất hiện trong mảng, hãy đưa cả giá trị truy vấn vào `vals` trước khi nén (xử lý offline).\n\n## Khi nén đoạn\nVới các đoạn $[l, r]$ cần giữ \"khoảng trống\" giữa hai điểm, thêm cả $r + 1$ vào danh sách để không bị dính đoạn.\n\n## Ứng dụng\n- Đếm nghịch thế, LIS bằng BIT.\n- Quét đường (sweep line) trên tọa độ lớn.\n- Segment tree trên các đầu mút đoạn."
+  },
+  {
+    "id": "binary-search-answer",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 2,
+    "title": {
+      "vi": "Chặt nhị phân đáp án và parallel binary search",
+      "en": "Binary search on the answer and parallel binary search"
+    },
+    "summary": {
+      "vi": "Biến bài tối ưu thành bài kiểm tra có/không đơn điệu; chặt nhị phân trên số thực; chặt song song cho nhiều truy vấn.",
+      "en": "Turn optimisation into a monotone yes/no check; binary search on reals; parallel binary search for many queries."
+    },
+    "body": "## Khung bài\nNếu hàm $check(x)$ đơn điệu (sai…sai, đúng…đúng), tìm $x$ nhỏ nhất làm $check$ đúng:\n```cpp\nlong long lo = 0, hi = 2e18; // check(hi) đúng\nwhile (lo < hi) {\n    long long mid = lo + (hi - lo) / 2;\n    if (check(mid)) hi = mid; else lo = mid + 1;\n}\n```\nVí dụ: chia mảng thành $k$ đoạn liên tiếp sao cho tổng lớn nhất nhỏ nhất → $check(S)$: tham lam đếm số đoạn khi mỗi đoạn có tổng $\\le S$.\n\n## Số thực\nLặp cố định 100 lần thay vì so sánh với eps: `for (int it = 0; it < 100; it++)`.\n\n## Parallel binary search\nCó $q$ truy vấn, mỗi truy vấn cần chặt nhị phân trên **thời điểm** (ví dụ \"sau bao nhiêu cập nhật thì điều kiện đúng\"). Thay vì chặt riêng từng truy vấn, mỗi vòng:\n1. Mỗi truy vấn có khoảng $[lo_i, hi_i]$ và $mid_i$.\n2. Sắp các truy vấn theo $mid_i$, áp dụng lần lượt các cập nhật từ đầu và kiểm tra từng truy vấn khi tới $mid_i$.\n3. Thu hẹp khoảng.\n\n> Tổng: $O(\\log T \\cdot (T + q) \\cdot \\text{chi phí cập nhật})$.\n\n## Ternary search\nHàm lồi một đỉnh: chặt tam phân, hoặc chặt nhị phân trên dấu của $f(x+1) - f(x)$ với số nguyên.",
+    "practice": [
+      "count-le"
+    ]
+  },
+  {
+    "id": "meet-in-the-middle",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 2,
+    "title": {
+      "vi": "Meet-in-the-middle",
+      "en": "Meet in the middle"
+    },
+    "summary": {
+      "vi": "Chia bài vét cạn 2^n thành hai nửa 2^(n/2), ghép kết quả bằng sắp xếp và chặt nhị phân hoặc hai con trỏ.",
+      "en": "Split a 2^n brute force into two 2^(n/2) halves and combine them with sorting and binary search or two pointers."
+    },
+    "body": "## Ý tưởng\nVới $n \\le 40$, $2^{40}$ quá lớn nhưng $2^{20} \\approx 10^6$ thì được. Chia mảng thành hai nửa, liệt kê mọi tổng con của mỗi nửa, rồi ghép.\n\n## Đếm số tập con có tổng bằng S\n```cpp\nvector<long long> sums(const vector<long long>& v) {\n    vector<long long> r = {0};\n    for (long long x : v) { int sz = r.size(); for (int i = 0; i < sz; i++) r.push_back(r[i] + x); }\n    return r;\n}\nauto A = sums(left), B = sums(right);\nsort(B.begin(), B.end());\nlong long cnt = 0;\nfor (long long x : A) cnt += upper_bound(B.begin(), B.end(), S - x) - lower_bound(B.begin(), B.end(), S - x);\n```\n> **Độ phức tạp.** $O(2^{n/2} \\cdot n)$.\n\n## Ứng dụng khác\n- Tổng con lớn nhất không vượt $S$.\n- Bài 4-SUM: ghép cặp hai phần tử ở mỗi nửa.\n- Tìm đường đi giữa hai trạng thái (BFS hai chiều).\n- Logarit rời rạc BSGS cũng là meet-in-the-middle."
+  },
+  {
+    "id": "cdq-offline",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 3,
+    "title": {
+      "vi": "Xử lý offline và chia để trị CDQ",
+      "en": "Offline processing and CDQ divide and conquer"
+    },
+    "summary": {
+      "vi": "Sắp xếp lại truy vấn để trả lời dễ hơn; CDQ chia để trị trên thời gian/chỉ số cho bài đếm điểm 3 chiều.",
+      "en": "Reorder queries to make them easier; CDQ divide and conquer over time/index for 3D dominance counting."
+    },
+    "body": "## Xử lý offline\nKhi được đọc hết truy vấn trước, có thể:\n- Sắp truy vấn theo đầu phải, quét mảng và dùng BIT (ví dụ đếm số giá trị phân biệt trên đoạn).\n- Đảo ngược thứ tự (xoá cạnh → thêm cạnh với DSU).\n- Gom truy vấn theo khối (Mo).\n\n## CDQ chia để trị\nBài đếm điểm 3 chiều: với mỗi điểm $i$, đếm số $j$ có $a_j \\le a_i$, $b_j \\le b_i$, $c_j \\le c_i$.\n1. Sắp theo $a$.\n2. `solve(l, r)`: đệ quy hai nửa; rồi đếm đóng góp của nửa trái lên nửa phải: sắp hai nửa theo $b$, quét bằng hai con trỏ, chèn $c$ của nửa trái vào BIT và truy vấn cho nửa phải.\n\n```cpp\nvoid cdq(int l, int r) {\n    if (r - l <= 1) return;\n    int m = (l + r) / 2; cdq(l, m); cdq(m, r);\n    // p[l..m) và p[m..r) đã được sắp theo b sau đệ quy (dùng merge)\n    int i = l;\n    for (int j = m; j < r; j++) {\n        while (i < m && p[i].b <= p[j].b) bit.add(p[i].c, p[i].w), i++;\n        p[j].ans += bit.sum(p[j].c);\n    }\n    for (int k = l; k < i; k++) bit.add(p[k].c, -p[k].w);\n    inplace_merge(p.begin() + l, p.begin() + m, p.begin() + r, [](auto& x, auto& y) { return x.b < y.b; });\n}\n```\n> $O(n \\log^2 n)$. Thay \"a\" bằng thời gian để xử lý cập nhật và truy vấn đan xen.\n\n## Ứng dụng\n- Đếm nghịch thế động, LIS 3 chiều, tối ưu DP có điều kiện hai chiều."
+  },
+  {
+    "id": "contribution-technique",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 2,
+    "title": {
+      "vi": "Kỹ thuật đóng góp (contribution)",
+      "en": "Contribution technique"
+    },
+    "summary": {
+      "vi": "Thay vì duyệt mọi đối tượng rồi tính, đếm xem mỗi phần tử góp vào bao nhiêu đối tượng: tổng min mọi đoạn, tổng khoảng cách trên cây.",
+      "en": "Count how much each element contributes instead of enumerating objects: sum of mins over all subarrays, sum of tree distances."
+    },
+    "body": "## Ý tưởng\n$$\\sum_{\\text{đối tượng}} f = \\sum_{\\text{phần tử } x} (\\text{giá trị của } x) \\times (\\text{số đối tượng mà } x \\text{ góp})$$\n\n## Tổng min của mọi đoạn con\nPhần tử $a_i$ là min của đoạn $[l, r]$ khi $L_i < l \\le i \\le r < R_i$, với $L_i$ là vị trí gần nhất bên trái có giá trị $< a_i$ và $R_i$ bên phải có giá trị $\\le a_i$ (xử lý trùng). Đóng góp: $a_i (i - L_i)(R_i - i)$. Tính $L, R$ bằng stack đơn điệu: $O(n)$.\n\n## Tổng khoảng cách mọi cặp đỉnh trên cây\nCạnh $(v, parent)$ nằm trên đường đi của $sz_v (n - sz_v)$ cặp. Tổng $= \\sum w_e \\cdot sz_v (n - sz_v)$.\n\n## Tổng XOR mọi cặp\nXét từng bit $b$: nếu có $c$ số có bit $b$ bằng 1 thì đóng góp $c (n - c) 2^b$.\n\n> **Mẹo.** Khi đề hỏi \"tổng trên mọi tập con/đoạn/cặp\", hãy nghĩ ngay tới đếm đóng góp."
+  },
+  {
+    "id": "aliens-trick",
+    "subject": "cs",
+    "group": "dp-adv",
+    "level": 3,
+    "title": {
+      "vi": "Aliens trick (WQS binary search) và Monge",
+      "en": "Aliens trick (WQS) and Monge arrays"
+    },
+    "summary": {
+      "vi": "Bỏ ràng buộc \"chọn đúng k\" bằng phạt λ cho mỗi lần chọn rồi chặt nhị phân λ; điều kiện lồi và mảng Monge.",
+      "en": "Drop the \"exactly k\" constraint by charging λ per pick and binary searching λ; convexity and Monge arrays."
+    },
+    "body": "## Bài toán\nTính $f(k)$ = giá trị tối ưu khi chọn **đúng** $k$ nhóm/đoạn, trong đó $f$ lồi theo $k$. DP trực tiếp có thêm chiều $k$: $O(nk)$ hoặc tệ hơn.\n\n## Ý tưởng\nVới mỗi $\\lambda$, giải bài **không ràng buộc** $g(\\lambda) = \\min_k f(k) + \\lambda k$ (mỗi nhóm bị phạt $\\lambda$), đồng thời ghi số nhóm $cnt$ đạt tối ưu. Vì $f$ lồi, $cnt$ giảm khi $\\lambda$ tăng. Chặt nhị phân $\\lambda$ để $cnt = k$, đáp án $= g(\\lambda) - \\lambda k$.\n\n```cpp\npair<long long,int> solve(long long lambda); // trả về (giá trị tối ưu có phạt, số nhóm), ưu tiên ít nhóm khi bằng\nlong long lo = -1e12, hi = 1e12;\nwhile (lo < hi) { long long mid = lo + (hi - lo) / 2; if (solve(mid).second <= k) hi = mid; else lo = mid + 1; }\nlong long ans = solve(lo).first - lo * k;\n```\n> **Lưu ý.** Khi nhiều $k$ cùng tối ưu, phải thống nhất cách phá hòa (ưu tiên ít nhóm) và trừ $\\lambda k$ chứ không phải $\\lambda \\cdot cnt$.\n\n## Mảng Monge\nMa trận $C$ thỏa $C(a, c) + C(b, d) \\le C(a, d) + C(b, c)$ với $a \\le b \\le c \\le d$. Khi chi phí là Monge, các kỹ thuật chia để trị, Knuth, SMAWK và Aliens đều áp dụng được."
+  },
+  {
+    "id": "small-to-large",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 3,
+    "title": {
+      "vi": "Small-to-large và DSU on tree",
+      "en": "Small-to-large and DSU on tree"
+    },
+    "summary": {
+      "vi": "Gộp tập nhỏ vào tập lớn; DSU on tree (sack) trả lời truy vấn trên mọi cây con trong O(n log n).",
+      "en": "Merge small sets into large ones; DSU on tree (sack) answers queries over all subtrees in O(n log n)."
+    },
+    "body": "## Small-to-large\nKhi gộp hai tập, luôn chèn phần tử của tập **nhỏ** vào tập **lớn**. Mỗi phần tử bị chuyển tối đa $\\log n$ lần (vì tập chứa nó ít nhất gấp đôi mỗi lần).\n\n```cpp\nvoid dfs(int v, int p) {\n    for (int u : g[v]) if (u != p) {\n        dfs(u, v);\n        if (st[u].size() > st[v].size()) swap(st[u], st[v]);\n        for (int x : st[u]) st[v].insert(x);\n    }\n    st[v].insert(color[v]);\n    ans[v] = st[v].size(); // số màu khác nhau trong cây con\n}\n```\n\n## DSU on tree (sack)\nKhông dùng `set`, chỉ dùng một mảng đếm toàn cục:\n1. Xử lý các con nhẹ trước, sau mỗi con nhẹ xoá đóng góp của nó.\n2. Xử lý con nặng, **giữ lại** đóng góp.\n3. Thêm lại các con nhẹ và chính $v$, trả lời truy vấn của $v$.\n\n> Tổng $O(n \\log n)$ thao tác trên mảng đếm, nhanh hơn dùng `set`.\n\n## Ứng dụng\n- Số màu khác nhau, màu xuất hiện nhiều nhất trong mỗi cây con.\n- Đếm cặp đỉnh trong cây con thỏa điều kiện theo độ sâu."
+  },
+  {
+    "id": "virtual-tree",
+    "subject": "cs",
+    "group": "graphs",
+    "level": 3,
+    "title": {
+      "vi": "Cây ảo (Virtual tree)",
+      "en": "Virtual tree"
+    },
+    "summary": {
+      "vi": "Dựng cây rút gọn chỉ gồm k đỉnh quan trọng và LCA của chúng trong O(k log n) để DP trên nhiều truy vấn.",
+      "en": "Build a compressed tree of k key vertices and their LCAs in O(k log n) to run DP per query."
+    },
+    "body": "## Bài toán\nCó nhiều truy vấn, mỗi truy vấn đánh dấu $k_i$ đỉnh, tổng $\\sum k_i$ nhỏ. DP trên cả cây mỗi truy vấn tốn $O(n)$, quá chậm.\n\n## Dựng cây ảo\n1. Sắp các đỉnh đánh dấu theo `tin` (thời điểm DFS).\n2. Thêm LCA của mỗi cặp kề nhau trong thứ tự đó; sắp lại và bỏ trùng. Tập thu được có tối đa $2k - 1$ đỉnh.\n3. Nối mỗi đỉnh (trừ đỉnh đầu) với LCA của nó và đỉnh liền trước trong thứ tự `tin`.\n\n```cpp\nsort(vs.begin(), vs.end(), [&](int a, int b) { return tin[a] < tin[b]; });\nint k = vs.size();\nfor (int i = 0; i + 1 < k; i++) vs.push_back(lca(vs[i], vs[i + 1]));\nsort(vs.begin(), vs.end(), [&](int a, int b) { return tin[a] < tin[b]; });\nvs.erase(unique(vs.begin(), vs.end()), vs.end());\nfor (int i = 0; i + 1 < (int)vs.size(); i++) {\n    int p = lca(vs[i], vs[i + 1]);\n    vt[p].push_back(vs[i + 1]); // cạnh ảo, trọng số = dep[vs[i+1]] - dep[p]\n}\n```\n> Mỗi truy vấn $O(k \\log n)$; sau đó DP trên cây ảo như cây thường.\n\n## Ứng dụng\n- Cắt ít cạnh nhất (tổng trọng số nhỏ nhất) để tách các đỉnh đánh dấu khỏi gốc.\n- Tổng khoảng cách giữa các cặp đỉnh đánh dấu."
+  },
+  {
+    "id": "dominator-tree",
+    "subject": "cs",
+    "group": "graphs",
+    "level": 3,
+    "title": {
+      "vi": "Cây dominator",
+      "en": "Dominator tree"
+    },
+    "summary": {
+      "vi": "Đỉnh d trội v nếu mọi đường từ gốc tới v đều qua d; thuật toán Lengauer–Tarjan và bản đơn giản cho DAG.",
+      "en": "d dominates v if every path from the root to v passes d; Lengauer–Tarjan and a simple DAG version."
+    },
+    "body": "## Định nghĩa\nTrong đồ thị có hướng với gốc $r$, đỉnh $d$ **trội** $v$ nếu mọi đường đi từ $r$ tới $v$ đều đi qua $d$. Dominator trực tiếp $idom(v)$ là đỉnh trội gần $v$ nhất. Các cạnh $idom(v) \\to v$ tạo thành **cây dominator**.\n\n## Trường hợp DAG\nDuyệt theo thứ tự tô pô: $idom(v) = \\text{LCA}$ (trên cây dominator đang dựng) của mọi đỉnh có cạnh vào $v$. Dùng binary lifting: $O((n + m)\\log n)$.\n\n```cpp\nfor (int v : topo) {\n    if (v == root) continue;\n    int d = -1;\n    for (int u : rg[v]) d = (d == -1) ? u : lca(d, u);\n    idom[v] = d; addToLifting(v, d);\n}\n```\n\n## Đồ thị tổng quát: Lengauer–Tarjan\n1. DFS đánh số, tính **semi-dominator** $sdom(v)$ bằng DSU có nén đường đi theo thứ tự ngược DFS.\n2. Suy ra $idom$ từ $sdom$.\nĐộ phức tạp gần tuyến tính $O(m\\,\\alpha(n))$.\n\n> **Ứng dụng.** Đếm các đỉnh mà khi xoá sẽ làm $v$ không tới được từ gốc (chính là tổ tiên của $v$ trên cây dominator), phân tích luồng điều khiển chương trình."
+  },
+  {
+    "id": "mst-advanced",
+    "subject": "cs",
+    "group": "graphs",
+    "level": 3,
+    "title": {
+      "vi": "Cây khung nâng cao",
+      "en": "Advanced spanning trees"
+    },
+    "summary": {
+      "vi": "Borůvka, cây khung nhỏ thứ hai, cây Kruskal tái dựng (KRT), cạnh bắt buộc/có thể trong MST và MST có hướng.",
+      "en": "Borůvka, second-best MST, Kruskal reconstruction tree, mandatory/optional MST edges and directed MST."
+    },
+    "body": "## Borůvka\nMỗi vòng, mỗi thành phần chọn cạnh nhẹ nhất đi ra ngoài, gộp tất cả. Số thành phần giảm ít nhất một nửa mỗi vòng: $O(m \\log n)$. Hợp với đồ thị đầy đủ ẩn (trọng số là XOR, khoảng cách Manhattan…) khi tìm cạnh nhẹ nhất bằng cấu trúc dữ liệu.\n\n## Cây khung nhỏ thứ hai\nVới mỗi cạnh $(u, v, w)$ không thuộc MST, thử thêm nó và bỏ cạnh lớn nhất trên đường $u$–$v$ của MST (tìm bằng binary lifting). Lấy giá trị nhỏ nhất: $O(m \\log n)$.\n\n## Cây Kruskal tái dựng (KRT)\nKhi Kruskal gộp hai thành phần bằng cạnh trọng số $w$, tạo **đỉnh mới** có giá trị $w$ làm cha của hai gốc. Cây thu được có $2n - 1$ đỉnh:\n> Cạnh lớn nhất trên đường đi nhỏ nhất (minimax) giữa $u$ và $v$ = giá trị tại $\\text{LCA}(u, v)$ trên KRT. Tập đỉnh tới được từ $u$ chỉ qua cạnh $\\le x$ là một cây con của KRT.\n\n## Phân loại cạnh\nXét các cạnh cùng trọng số theo nhóm: cạnh nối hai thành phần khác nhau (sau khi gộp mọi cạnh nhẹ hơn) có thể thuộc MST; là **cầu** trong đồ thị con của nhóm đó thì bắt buộc thuộc mọi MST.\n\n## MST có hướng (arborescence)\nThuật toán Chu–Liu/Edmonds: $O(nm)$, hoặc $O(m \\log n)$ với heap gộp được."
+  },
+  {
+    "id": "min-cost-flow",
+    "subject": "cs",
+    "group": "graphs",
+    "level": 3,
+    "title": {
+      "vi": "Luồng chi phí nhỏ nhất (MCMF)",
+      "en": "Minimum-cost flow"
+    },
+    "summary": {
+      "vi": "Tăng luồng theo đường đi ngắn nhất về chi phí trên đồ thị thặng dư, SPFA hoặc Dijkstra với thế vị Johnson.",
+      "en": "Augment along cheapest residual paths with SPFA or Dijkstra with Johnson potentials."
+    },
+    "body": "## Ý tưởng\nMỗi cạnh có sức chứa và chi phí trên một đơn vị luồng; cạnh ngược có chi phí âm. Lặp: tìm đường đi **rẻ nhất** từ $s$ tới $t$ trên đồ thị thặng dư, đẩy hết luồng có thể theo đường đó.\n\n```cpp\nstruct E { int to; int cap; long long cost; };\nbool spfa(int s, int t) {\n    fill(dist.begin(), dist.end(), INF); dist[s] = 0; inq.assign(n, 0);\n    deque<int> q = {s};\n    while (!q.empty()) {\n        int v = q.front(); q.pop_front(); inq[v] = 0;\n        for (int id : g[v]) if (e[id].cap > 0 && dist[v] + e[id].cost < dist[e[id].to]) {\n            dist[e[id].to] = dist[v] + e[id].cost; pe[e[id].to] = id;\n            if (!inq[e[id].to]) { inq[e[id].to] = 1; q.push_back(e[id].to); }\n        }\n    }\n    return dist[t] < INF;\n}\n// lặp: while (spfa(s, t)) { tìm bottleneck theo pe, cập nhật cap hai chiều, cost += f * dist[t]; }\n```\n\n## Thế vị Johnson\nSau lần đầu (Bellman–Ford/SPFA), đặt $h(v) = dist(v)$; chi phí rút gọn $c'(u, v) = c(u, v) + h(u) - h(v) \\ge 0$ nên các lần sau dùng Dijkstra: $O(F \\cdot m \\log n)$.\n\n> **Mô hình hóa.** Bài phân công, vận chuyển, chọn $k$ đường đi rời nhau tổng ngắn nhất, chọn đoạn không giao quá $k$ lớp… đều đưa về MCMF."
+  },
+  {
+    "id": "block-cut-tree",
+    "subject": "cs",
+    "group": "graphs",
+    "level": 3,
+    "title": {
+      "vi": "Thành phần song liên thông và block-cut tree",
+      "en": "Biconnected components and block-cut tree"
+    },
+    "summary": {
+      "vi": "Tách đồ thị thành các khối song liên thông đỉnh, dựng block-cut tree để trả lời truy vấn về đỉnh khớp trên đường đi.",
+      "en": "Split a graph into vertex-biconnected blocks and build the block-cut tree for cut-vertex path queries."
+    },
+    "body": "## Song liên thông đỉnh\nMột **khối** là thành phần không có đỉnh khớp bên trong. Mỗi cạnh thuộc đúng một khối; đỉnh khớp thuộc nhiều khối.\n\nTìm khối trong DFS Tarjan: giữ stack đỉnh; khi gặp con $u$ của $v$ với `low[u] >= tin[v]`, lấy các đỉnh khỏi stack tới $u$, cộng thêm $v$, thành một khối.\n```cpp\nvoid dfs(int v, int p) {\n    tin[v] = low[v] = ++timer; st.push_back(v);\n    for (int u : g[v]) if (u != p) {\n        if (tin[u]) low[v] = min(low[v], tin[u]);\n        else {\n            dfs(u, v); low[v] = min(low[v], low[u]);\n            if (low[u] >= tin[v]) {\n                blocks.push_back({v});\n                while (blocks.back().back() != u) { blocks.back().push_back(st.back()); st.pop_back(); }\n            }\n        }\n    }\n}\n```\n\n## Block-cut tree\nMỗi khối là một đỉnh, mỗi đỉnh gốc của đồ thị là một đỉnh; nối đỉnh gốc với các khối chứa nó. Kết quả là một **cây** (rừng).\n> Đỉnh $w$ nằm trên mọi đường đi từ $a$ tới $b$ khi và chỉ khi $w$ nằm trên đường đi giữa $a$ và $b$ trong block-cut tree.\n\n## Song liên thông cạnh\nXoá mọi cầu, các thành phần còn lại là thành phần song liên thông cạnh; nén lại được **cây cầu**."
+  },
+  {
+    "id": "matroid",
+    "subject": "cs",
+    "group": "graphs",
+    "level": 3,
+    "title": {
+      "vi": "Matroid và tham lam tổng quát",
+      "en": "Matroids and generalised greedy"
+    },
+    "summary": {
+      "vi": "Định nghĩa matroid, vì sao tham lam đúng trên matroid, cơ sở tuyến tính, giao hai matroid.",
+      "en": "Matroid axioms, why greedy works on matroids, linear bases and matroid intersection."
+    },
+    "body": "## Định nghĩa\nMatroid là cặp $(E, \\mathcal I)$, với $\\mathcal I$ là họ các tập \"độc lập\" thỏa:\n1. $\\emptyset \\in \\mathcal I$.\n2. Tập con của tập độc lập là độc lập.\n3. **Trao đổi:** nếu $A, B \\in \\mathcal I$ và $|A| < |B|$ thì có $x \\in B \\setminus A$ để $A \\cup \\{x\\} \\in \\mathcal I$.\n\n## Ví dụ\n- **Matroid đồ thị:** tập cạnh không chứa chu trình (rừng).\n- **Matroid tuyến tính:** tập vectơ độc lập tuyến tính (ví dụ cơ sở XOR).\n- **Matroid phân hoạch:** chọn tối đa $c_i$ phần tử từ nhóm $i$.\n\n> **Định lý.** Trên matroid, thuật toán tham lam \"sắp trọng số giảm dần, thêm phần tử nếu vẫn độc lập\" cho tập độc lập có tổng trọng số lớn nhất. Kruskal là trường hợp riêng.\n\n## Giao hai matroid\nTìm tập lớn nhất độc lập trong cả hai matroid: tăng dần bằng đường tăng trên **đồ thị trao đổi**, $O(r^2 n)$ lần gọi kiểm tra độc lập. Cặp ghép hai phía là giao hai matroid phân hoạch.\n\n## Ví dụ bài\nChọn tập số có tổng giá trị lớn nhất sao cho không có tập con khác rỗng XOR bằng 0: sắp giảm theo giá trị, thêm vào cơ sở XOR nếu độc lập."
+  },
+  {
+    "id": "manacher",
+    "subject": "cs",
+    "group": "strings",
+    "level": 2,
+    "title": {
+      "vi": "Manacher: xâu con đối xứng",
+      "en": "Manacher’s algorithm"
+    },
+    "summary": {
+      "vi": "Tìm bán kính palindrome tại mọi tâm trong O(n), xâu con đối xứng dài nhất và đếm số xâu con đối xứng.",
+      "en": "Palindrome radius at every centre in O(n), the longest palindromic substring and counting palindromes."
+    },
+    "body": "## Ý tưởng\nChèn ký tự phân cách để xử lý chung độ dài chẵn và lẻ: `s = \"#a#b#a#\"`. $d_i$ là bán kính palindrome lớn nhất tâm $i$. Giữ palindrome $[l, r]$ có $r$ lớn nhất; với $i < r$, khởi tạo $d_i$ từ vị trí đối xứng $l + r - i$.\n\n```cpp\nvector<int> manacher(const string& s0) {\n    string s = \"#\"; for (char c : s0) { s += c; s += '#'; }\n    int n = s.size(); vector<int> d(n);\n    for (int i = 0, l = 0, r = -1; i < n; i++) {\n        int k = (i > r) ? 1 : min(d[l + r - i], r - i + 1);\n        while (i - k >= 0 && i + k < n && s[i - k] == s[i + k]) k++;\n        d[i] = k--;\n        if (i + k > r) l = i - k, r = i + k;\n    }\n    return d; // độ dài palindrome gốc tâm i là d[i] - 1\n}\n```\n> **Độ phức tạp.** $O(n)$ vì $r$ chỉ tăng.\n\n## Ứng dụng\n- Xâu con đối xứng dài nhất: $\\max(d_i - 1)$.\n- Số xâu con đối xứng: $\\sum \\lfloor d_i / 2 \\rfloor$ trên xâu đã chèn.\n- Kiểm tra nhanh $s[l..r]$ có đối xứng không."
+  },
+  {
+    "id": "suffix-automaton",
+    "subject": "cs",
+    "group": "strings",
+    "level": 3,
+    "title": {
+      "vi": "Suffix automaton",
+      "en": "Suffix automaton"
+    },
+    "summary": {
+      "vi": "Automaton nhỏ nhất nhận mọi xâu con, dựng online O(n); đếm xâu con phân biệt, số lần xuất hiện, xâu con chung dài nhất.",
+      "en": "The minimal automaton of all substrings, built online in O(n); distinct substrings, occurrences and LCS."
+    },
+    "body": "## Cấu trúc\nMỗi trạng thái là một lớp các xâu con có cùng tập vị trí kết thúc (endpos). Lưu `len` (xâu dài nhất trong lớp), `link` (liên kết hậu tố) và `next[c]`. Số trạng thái $\\le 2n - 1$.\n\n```cpp\nstruct SAM {\n    struct St { int len, link; map<char,int> next; };\n    vector<St> st; int last;\n    SAM() { st.push_back({0, -1, {}}); last = 0; }\n    void extend(char c) {\n        int cur = st.size(); st.push_back({st[last].len + 1, 0, {}});\n        int p = last;\n        while (p != -1 && !st[p].next.count(c)) { st[p].next[c] = cur; p = st[p].link; }\n        if (p != -1) {\n            int q = st[p].next[c];\n            if (st[p].len + 1 == st[q].len) st[cur].link = q;\n            else {\n                int clone = st.size(); st.push_back(st[q]); st[clone].len = st[p].len + 1;\n                while (p != -1 && st[p].next[c] == q) { st[p].next[c] = clone; p = st[p].link; }\n                st[q].link = st[cur].link = clone;\n            }\n        }\n        last = cur;\n    }\n};\n```\n\n## Ứng dụng\n> **Số xâu con phân biệt** $= \\sum_{v \\ne 0} (len_v - len_{link_v})$.\n- Số lần xuất hiện của mỗi xâu con: đặt `cnt = 1` cho trạng thái không phải clone, cộng dồn theo cây link từ `len` lớn xuống.\n- Xâu con chung dài nhất của hai xâu: dựng SAM của xâu thứ nhất, cho xâu thứ hai chạy trên automaton.\n- Xâu con nhỏ thứ $k$ theo thứ tự từ điển."
+  },
+  {
+    "id": "palindromic-tree",
+    "subject": "cs",
+    "group": "strings",
+    "level": 3,
+    "title": {
+      "vi": "Cây palindrome (Eertree)",
+      "en": "Palindromic tree (eertree)"
+    },
+    "summary": {
+      "vi": "Lưu mọi xâu con đối xứng phân biệt với tối đa n + 2 nút; đếm palindrome và số lần xuất hiện của từng cái.",
+      "en": "Stores every distinct palindromic substring in at most n + 2 nodes; counts palindromes and their occurrences."
+    },
+    "body": "## Cấu trúc\nHai gốc ảo: độ dài $-1$ (nút 0) và độ dài $0$ (nút 1). Mỗi nút là một palindrome phân biệt; cạnh $c$ từ nút $X$ tới nút $cXc$; `link` trỏ tới hậu tố đối xứng dài nhất.\n\n```cpp\nstruct Eertree {\n    vector<array<int,26>> nx; vector<int> len, link, cnt; string s; int last = 1;\n    Eertree() { nx.assign(2, {}); len = {-1, 0}; link = {0, 0}; cnt = {0, 0}; }\n    int getLink(int v, int i) { while (true) { int j = i - len[v] - 1; if (j >= 0 && s[j] == s[i]) return v; v = link[v]; } }\n    void add(char ch) {\n        s += ch; int i = s.size() - 1, c = ch - 'a';\n        int cur = getLink(last, i);\n        if (!nx[cur][c]) {\n            int v = nx.size(); nx.push_back({}); len.push_back(len[cur] + 2); cnt.push_back(0);\n            link.push_back(len.back() == 1 ? 1 : nx[getLink(link[cur], i)][c]);\n            nx[cur][c] = v;\n        }\n        last = nx[cur][c]; cnt[last]++;\n    }\n};\n```\n> **Độ phức tạp.** $O(n)$ khấu hao; số palindrome phân biệt của xâu độ dài $n$ không quá $n$.\n\n## Ứng dụng\n- Số palindrome phân biệt = số nút trừ 2.\n- Số lần xuất hiện: cộng `cnt` theo link từ nút mới nhất về cũ.\n- Phân tách xâu thành ít palindrome nhất (với chuỗi chênh lệch)."
+  },
+  {
+    "id": "lyndon",
+    "subject": "cs",
+    "group": "strings",
+    "level": 3,
+    "title": {
+      "vi": "Phân tích Lyndon và xoay vòng nhỏ nhất",
+      "en": "Lyndon factorisation and minimal rotation"
+    },
+    "summary": {
+      "vi": "Thuật toán Duval phân tích xâu thành các từ Lyndon không tăng trong O(n), tìm xoay vòng nhỏ nhất theo thứ tự từ điển.",
+      "en": "Duval’s algorithm splits a string into non-increasing Lyndon words in O(n); minimal lexicographic rotation."
+    },
+    "body": "## Từ Lyndon\nXâu $w$ là từ Lyndon nếu nó nhỏ hơn mọi hậu tố thực sự của nó (tương đương: nhỏ hơn mọi xoay vòng khác). Ví dụ `aab`, `abb`.\n\n> **Định lý.** Mọi xâu phân tích duy nhất thành $w_1 w_2 \\dots w_k$ với các $w_i$ là từ Lyndon và $w_1 \\ge w_2 \\ge \\dots \\ge w_k$.\n\n## Thuật toán Duval, O(n)\n```cpp\nvector<string> duval(const string& s) {\n    int n = s.size(), i = 0; vector<string> res;\n    while (i < n) {\n        int j = i + 1, k = i;\n        while (j < n && s[k] <= s[j]) { k = (s[k] < s[j]) ? i : k + 1; j++; }\n        while (i <= k) { res.push_back(s.substr(i, j - k)); i += j - k; }\n    }\n    return res;\n}\n```\n\n## Xoay vòng nhỏ nhất\nChạy Duval trên $s + s$; xoay vòng nhỏ nhất bắt đầu tại từ Lyndon cuối cùng bắt đầu trước vị trí $n$. Cách khác: thuật toán hai con trỏ (minimum expression) $O(n)$.\n\n## Ứng dụng\n- Chuẩn hóa vòng tròn (necklace) để so sánh hai xâu xoay vòng.\n- Đếm hoặc sinh các necklace."
+  },
+  {
+    "id": "mobius-dirichlet",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Hàm Möbius và tích chập Dirichlet",
+      "en": "Möbius function and Dirichlet convolution"
+    },
+    "summary": {
+      "vi": "Hàm nhân tính, sàng tuyến tính, nghịch đảo Möbius, đếm cặp nguyên tố cùng nhau và chia khối ⌊n/d⌋.",
+      "en": "Multiplicative functions, the linear sieve, Möbius inversion, coprime pair counting and ⌊n/d⌋ blocks."
+    },
+    "body": "## Định nghĩa\n$\\mu(n) = 0$ nếu $n$ có ước chính phương $> 1$; ngược lại $\\mu(n) = (-1)^k$ với $k$ là số ước nguyên tố. Tích chập Dirichlet: $(f * g)(n) = \\sum_{d \\mid n} f(d) g(n/d)$.\n\n> **Nghịch đảo Möbius.** $g(n) = \\sum_{d \\mid n} f(d) \\iff f(n) = \\sum_{d \\mid n} \\mu(d) g(n/d)$. Mấu chốt: $\\sum_{d \\mid n} \\mu(d) = [n = 1]$.\n\n## Sàng tuyến tính\n```cpp\nvector<int> primes, mu(N), phi(N); vector<bool> comp(N);\nmu[1] = phi[1] = 1;\nfor (int i = 2; i < N; i++) {\n    if (!comp[i]) { primes.push_back(i); mu[i] = -1; phi[i] = i - 1; }\n    for (int p : primes) {\n        if ((long long)i * p >= N) break;\n        comp[i * p] = true;\n        if (i % p == 0) { mu[i * p] = 0; phi[i * p] = phi[i] * p; break; }\n        mu[i * p] = -mu[i]; phi[i * p] = phi[i] * (p - 1);\n    }\n}\n```\n\n## Đếm cặp nguyên tố cùng nhau\n$$\\#\\{(a, b) : 1 \\le a, b \\le n, \\gcd(a, b) = 1\\} = \\sum_{d=1}^{n} \\mu(d) \\left\\lfloor \\frac nd \\right\\rfloor^2$$\n\n## Chia khối\n$\\lfloor n/d \\rfloor$ chỉ có $O(\\sqrt n)$ giá trị khác nhau; với mỗi $l$, khối kết thúc tại $r = \\lfloor n / \\lfloor n/l \\rfloor \\rfloor$. Kết hợp tổng tiền tố của $\\mu$ để tính tổng trên trong $O(\\sqrt n)$."
+  },
+  {
+    "id": "multiplicative-sums",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Tổng hàm nhân tính: Du Jiao và Min_25",
+      "en": "Sums of multiplicative functions: Du Jiao and Min_25"
+    },
+    "summary": {
+      "vi": "Tính tổng tiền tố của φ, μ hoặc hàm nhân tính đến 10^10 trong O(n^{2/3}) hay O(n^{3/4}/log n).",
+      "en": "Prefix sums of φ, μ or other multiplicative functions up to 10^10 in O(n^{2/3}) or O(n^{3/4}/log n)."
+    },
+    "body": "## Sàng Du Jiao (杜教筛)\nCần $S(n) = \\sum_{i \\le n} f(i)$. Chọn $g$ sao cho tổng tiền tố của $f * g$ và của $g$ tính nhanh. Khi đó\n$$g(1) S(n) = \\sum_{i \\le n} (f * g)(i) - \\sum_{d=2}^{n} g(d)\\, S\\!\\left(\\left\\lfloor \\frac nd \\right\\rfloor\\right)$$\nVí dụ $f = \\mu$, $g = 1$: $\\mu * 1 = \\varepsilon$ nên $S_\\mu(n) = 1 - \\sum_{d \\ge 2} S_\\mu(\\lfloor n/d \\rfloor)$. Với $f = \\varphi$: $\\varphi * 1 = id$, nên $S_\\varphi(n) = \\frac{n(n+1)}{2} - \\sum_{d \\ge 2} S_\\varphi(\\lfloor n/d \\rfloor)$.\n\n> Sàng trước các giá trị đến $n^{2/3}$, phần còn lại đệ quy có nhớ (map) theo chia khối: $O(n^{2/3})$.\n\n```cpp\nunordered_map<long long, long long> memo;\nlong long Sphi(long long n) {\n    if (n < LIM) return pre[n];\n    if (memo.count(n)) return memo[n];\n    long long r = (__int128)n * (n + 1) / 2 % MOD; // nếu cần lấy mod\n    for (long long l = 2, rr; l <= n; l = rr + 1) { rr = n / (n / l); r -= (rr - l + 1) % MOD * Sphi(n / l) % MOD; }\n    return memo[n] = (r % MOD + MOD) % MOD;\n}\n```\n\n## Min_25\nDùng cho hàm nhân tính mà $f(p)$ là đa thức theo $p$: bước 1 tính tổng $f$ trên các số nguyên tố $\\le \\lfloor n/i \\rfloor$ (giống sàng Eratosthenes trên $O(\\sqrt n)$ giá trị), bước 2 cộng phần hợp số bằng đệ quy. Khoảng $O(n^{3/4} / \\log n)$, chạy tốt với $n \\le 10^{10}$–$10^{11}$.\n\n## Đếm số nguyên tố đến n\nThuật toán Lucy (bước 1 của Min_25) đếm $\\pi(10^{11})$ trong khoảng một giây."
+  },
+  {
+    "id": "p-adic-lucas",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Lucas, Kummer, Legendre và LTE",
+      "en": "Lucas, Kummer, Legendre and LTE"
+    },
+    "summary": {
+      "vi": "Số mũ của p trong n!, trong C(n, k), bổ đề nâng số mũ LTE và tính C(n, k) mod p^e, mod hợp số.",
+      "en": "The exponent of p in n! and C(n, k), lifting the exponent, and C(n, k) mod p^e or composite moduli."
+    },
+    "body": "## Công thức Legendre\n$$v_p(n!) = \\sum_{i \\ge 1} \\left\\lfloor \\frac{n}{p^i} \\right\\rfloor = \\frac{n - s_p(n)}{p - 1}$$\nvới $s_p(n)$ là tổng chữ số của $n$ trong cơ số $p$. Ví dụ số chữ số 0 tận cùng của $n!$ là $v_5(n!)$.\n\n## Định lý Kummer\n$v_p\\binom{n}{k}$ bằng **số lần nhớ** khi cộng $k$ và $n - k$ trong cơ số $p$. Hệ quả: $\\binom{n}{k}$ lẻ khi và chỉ khi $k \\,\\&\\, n = k$ (với $p = 2$).\n\n## Định lý Lucas\n$\\binom{n}{k} \\equiv \\prod_i \\binom{n_i}{k_i} \\pmod p$ với $n_i, k_i$ là chữ số cơ số $p$.\n```cpp\nlong long lucas(long long n, long long k, int p) {\n    if (k == 0) return 1;\n    return C_small(n % p, k % p, p) * lucas(n / p, k / p, p) % p;\n}\n```\n\n## Bổ đề nâng số mũ (LTE)\nVới $p$ lẻ, $p \\mid a - b$, $p \\nmid a, b$: $v_p(a^n - b^n) = v_p(a - b) + v_p(n)$. Với $p = 2$ và $n$ chẵn: $v_2(a^n - b^n) = v_2(a - b) + v_2(a + b) + v_2(n) - 1$.\n\n## C(n, k) modulo hợp số\nPhân tích $m = \\prod p_i^{e_i}$, tính modulo từng $p_i^{e_i}$ (tách phần lũy thừa $p$ và phần còn lại, dùng định lý Wilson tổng quát), rồi ghép bằng CRT."
+  },
+  {
+    "id": "interpolation-bm",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Nội suy Lagrange, Berlekamp–Massey, Kitamasa",
+      "en": "Lagrange interpolation, Berlekamp–Massey, Kitamasa"
+    },
+    "summary": {
+      "vi": "Tính đa thức bậc d tại điểm bất kỳ từ d+1 giá trị, tìm truy hồi tuyến tính ngắn nhất và số hạng thứ n trong O(k² log n).",
+      "en": "Evaluate a degree-d polynomial from d+1 values, find the shortest linear recurrence and the n-th term in O(k² log n)."
+    },
+    "body": "## Nội suy Lagrange\nĐa thức bậc $d$ biết giá trị tại $x = 0, 1, \\dots, d$:\n$$P(x) = \\sum_{i=0}^{d} y_i \\prod_{j \\ne i} \\frac{x - j}{i - j}$$\nVới các điểm liên tiếp, mẫu số là $i!(d-i)!(-1)^{d-i}$ và tử số dùng tiền tố/hậu tố: $O(d)$.\n> **Ví dụ.** $\\sum_{i=1}^{n} i^k$ là đa thức bậc $k + 1$ theo $n$: tính $k + 2$ giá trị đầu rồi nội suy tại $n = 10^{18}$.\n\n## Berlekamp–Massey\nCho $2k$ số hạng đầu của một dãy thỏa truy hồi tuyến tính bậc $\\le k$ (modulo nguyên tố), tìm truy hồi ngắn nhất trong $O(k^2)$. Mẹo: DP có chuyển trạng thái tuyến tính, tính vài trăm số hạng đầu bằng trâu rồi chạy BM.\n\n## Kitamasa\nCó truy hồi $a_n = \\sum_{i=1}^{k} c_i a_{n-i}$, tính $a_n$ với $n$ cực lớn: biểu diễn $x^n \\bmod$ đa thức đặc trưng $Q(x) = x^k - \\sum c_i x^{k-i}$, lũy thừa nhanh trên đa thức: $O(k^2 \\log n)$ (hoặc $O(k \\log k \\log n)$ với FFT), nhanh hơn ma trận $O(k^3 \\log n)$."
+  },
+  {
+    "id": "fwht",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Biến đổi Walsh–Hadamard (FWHT)",
+      "en": "Fast Walsh–Hadamard transform"
+    },
+    "summary": {
+      "vi": "Tích chập XOR, AND, OR của hai mảng độ dài 2^n trong O(n 2^n), ứng dụng đếm cặp và trò chơi Nim nhiều đống.",
+      "en": "XOR, AND and OR convolutions of length-2^n arrays in O(n 2^n), with pair counting and multi-pile Nim."
+    },
+    "body": "## Tích chập XOR\n$c_k = \\sum_{i \\oplus j = k} a_i b_j$. Biến đổi $\\hat a$, nhân từng phần tử, biến đổi ngược.\n\n```cpp\nvoid fwht(vector<long long>& a, bool inv) { // XOR, modulo MOD\n    int n = a.size();\n    for (int len = 1; len < n; len <<= 1)\n        for (int i = 0; i < n; i += 2 * len)\n            for (int j = i; j < i + len; j++) {\n                long long u = a[j], v = a[j + len];\n                a[j] = (u + v) % MOD; a[j + len] = (u - v + MOD) % MOD;\n            }\n    if (inv) { long long ni = power(n, MOD - 2); for (auto& x : a) x = x * ni % MOD; }\n}\n```\n\n## AND và OR\n- OR: `a[j + len] += a[j]` (ngược lại: trừ). Chính là SOS DP.\n- AND: `a[j] += a[j + len]` (ngược lại: trừ).\n\n> **Độ phức tạp.** $O(n 2^n)$ với mảng độ dài $2^n$.\n\n## Ứng dụng\n- Đếm số cặp có XOR bằng $k$; số cách chọn $m$ phần tử có XOR bằng $k$ (lũy thừa trên miền biến đổi).\n- Trò Nim: số cách chọn các đống để người đi trước thua (XOR = 0)."
+  },
+  {
+    "id": "fps",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Chuỗi lũy thừa hình thức (FPS)",
+      "en": "Formal power series"
+    },
+    "summary": {
+      "vi": "Nghịch đảo, căn, log, exp của chuỗi lũy thừa bằng lặp Newton với NTT; ứng dụng đếm phân hoạch và đồ thị.",
+      "en": "Inverse, square root, log and exp of power series via Newton iteration with NTT; counting partitions and graphs."
+    },
+    "body": "## Nghịch đảo bằng lặp Newton\nTìm $B$ với $A B \\equiv 1 \\pmod{x^n}$. Nếu $B_0$ đúng modulo $x^{m}$ thì\n$$B_1 = B_0 (2 - A B_0) \\pmod{x^{2m}}$$\nMỗi bước nhân đôi độ chính xác, tổng $O(n \\log n)$ với NTT.\n\n```cpp\nvector<ll> inverse(const vector<ll>& a, int n) {\n    vector<ll> b = {power(a[0], MOD - 2)};\n    for (int m = 1; m < n; m <<= 1) {\n        vector<ll> cut(a.begin(), a.begin() + min((int)a.size(), 2 * m));\n        vector<ll> t = multiply(multiply(b, b), cut); t.resize(2 * m);\n        b.resize(2 * m);\n        for (int i = 0; i < 2 * m; i++) b[i] = ((2 * b[i] - t[i]) % MOD + MOD) % MOD;\n    }\n    b.resize(n); return b;\n}\n```\n\n## Các phép khác\n- $\\ln A = \\int \\frac{A'}{A}$ (cần $a_0 = 1$).\n- $\\exp A$: Newton $B_1 = B_0 (1 - \\ln B_0 + A)$.\n- Căn: $B_1 = \\frac12 (B_0 + A B_0^{-1})$.\n- Chia đa thức có dư, đánh giá nhiều điểm, nội suy nhanh: $O(n \\log^2 n)$.\n\n## Ứng dụng\n> **Số phân hoạch** $p(n)$: $\\sum p(n) x^n = \\prod_{k \\ge 1} \\frac{1}{1 - x^k}$, tính bằng một lần nghịch đảo (định lý số ngũ giác) hoặc $\\exp$ của $\\sum \\ln$.\n- Đếm đồ thị liên thông có nhãn: $C(x) = \\ln G(x)$ với $G$ là EGF mọi đồ thị."
+  },
+  {
+    "id": "gauss-xor-basis",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Khử Gauss và cơ sở XOR",
+      "en": "Gaussian elimination and XOR basis"
+    },
+    "summary": {
+      "vi": "Giải hệ phương trình tuyến tính, tính định thức, hạng; khử Gauss trên GF(2) và cơ sở tuyến tính XOR.",
+      "en": "Solve linear systems, determinants and rank; elimination over GF(2) and the XOR linear basis."
+    },
+    "body": "## Khử Gauss\nĐưa ma trận về dạng bậc thang: chọn hàng có phần tử khác 0 ở cột hiện tại (với số thực chọn trị tuyệt đối lớn nhất), đổi lên, khử các hàng còn lại. $O(n^3)$.\n- Định thức = tích đường chéo, đổi dấu mỗi lần đổi hàng.\n- Hạng = số cột có phần tử chốt.\n- Định lý Kirchhoff: số cây khung = định thức ma trận Laplace bỏ một hàng một cột.\n\n## Cơ sở XOR (linear basis)\nTập số 64 bit dưới phép XOR là không gian vectơ trên GF(2). Giữ tối đa 60 số \"chốt\" theo bit cao nhất.\n```cpp\nlong long basis[61];\nbool insert(long long x) {\n    for (int b = 60; b >= 0; b--) if (x >> b & 1) {\n        if (!basis[b]) { basis[b] = x; return true; }\n        x ^= basis[b];\n    }\n    return false; // x biểu diễn được bằng các số đã có\n}\nlong long maxXor() { long long r = 0; for (int b = 60; b >= 0; b--) r = max(r, r ^ basis[b]); return r; }\n```\n> Số giá trị XOR khác nhau tạo được là $2^{r}$, với $r$ là số phần tử cơ sở.\n\n## Ứng dụng\n- XOR lớn nhất của một tập con, XOR lớn thứ $k$.\n- Đường đi có XOR lớn nhất trên đồ thị: XOR của một đường bất kỳ kết hợp với cơ sở các chu trình.\n- Hệ phương trình XOR dùng `bitset` để tăng tốc 64 lần."
+  },
+  {
+    "id": "burnside-polya",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Bổ đề Burnside và định lý Pólya",
+      "en": "Burnside’s lemma and Pólya enumeration"
+    },
+    "summary": {
+      "vi": "Đếm cấu hình khác nhau khi coi các phép quay/lật là như nhau: vòng cổ, tô màu khối lập phương.",
+      "en": "Count configurations up to rotation/reflection: necklaces and coloured cubes."
+    },
+    "body": "## Bổ đề Burnside\nSố lớp tương đương dưới nhóm phép biến đổi $G$:\n$$\\frac{1}{|G|} \\sum_{g \\in G} \\text{Fix}(g)$$\nvới $\\text{Fix}(g)$ là số cấu hình không đổi khi áp dụng $g$.\n\n## Định lý Pólya\nKhi tô $k$ màu, $\\text{Fix}(g) = k^{c(g)}$ với $c(g)$ là số **chu trình** của hoán vị $g$ trên các vị trí.\n\n## Vòng cổ n hạt, k màu (chỉ xét phép quay)\nPhép quay $i$ bước có $\\gcd(i, n)$ chu trình:\n$$N = \\frac1n \\sum_{i=0}^{n-1} k^{\\gcd(i, n)} = \\frac1n \\sum_{d \\mid n} \\varphi(d)\\, k^{n/d}$$\n\n```cpp\nlong long necklace(long long n, long long k) { // modulo MOD nguyên tố\n    long long s = 0;\n    for (long long d = 1; d * d <= n; d++) if (n % d == 0) {\n        s += phi(d) % MOD * power(k, n / d) % MOD;\n        if (d != n / d) s += phi(n / d) % MOD * power(k, d) % MOD;\n    }\n    return s % MOD * power(n % MOD, MOD - 2) % MOD;\n}\n```\n> Có cả phép lật (vòng tay, nhóm nhị diện): cộng thêm $n$ phép lật và chia cho $2n$.\n\n## Ví dụ khác\nTô màu 6 mặt khối lập phương bằng $k$ màu (24 phép quay): $\\frac{1}{24}(k^6 + 3k^4 + 12k^3 + 8k^2)$."
+  },
+  {
+    "id": "generating-functions",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Hàm sinh, số Stirling và Bell",
+      "en": "Generating functions, Stirling and Bell numbers"
+    },
+    "summary": {
+      "vi": "Hàm sinh thường và mũ, số Stirling loại 1 và 2, số Bell, số phân hoạch và cách dùng trong bài đếm.",
+      "en": "Ordinary and exponential generating functions, Stirling numbers of both kinds, Bell numbers and partitions."
+    },
+    "body": "## Hàm sinh thường (OGF)\nDãy $a_n$ ↔ $A(x) = \\sum a_n x^n$. Tích hai OGF ↔ tích chập: chọn đồ vật từ hai loại.\n- Số cách chọn đồng xu tạo tổng $n$ từ các mệnh giá $c_i$ (không giới hạn): $\\prod_i \\frac{1}{1 - x^{c_i}}$.\n- Fibonacci: $\\frac{x}{1 - x - x^2}$.\n\n## Hàm sinh mũ (EGF)\n$\\hat A(x) = \\sum a_n \\frac{x^n}{n!}$, dùng khi các đồ vật **có nhãn**. Tích EGF ↔ chia nhãn cho hai phần.\n- Hoán vị: $\\frac{1}{1-x}$; derangement: $\\frac{e^{-x}}{1-x}$.\n\n## Số Stirling\n> **Loại 2** $S(n, k)$: số cách chia $n$ phần tử có nhãn thành $k$ tập không rỗng. $S(n, k) = k\\,S(n-1, k) + S(n-1, k-1)$.\n\n> **Loại 1** $c(n, k)$: số hoán vị $n$ phần tử có đúng $k$ chu trình. $c(n, k) = (n-1)\\,c(n-1, k) + c(n-1, k-1)$.\n\n- Số toàn ánh từ tập $n$ vào tập $k$: $k!\\,S(n, k)$.\n- $x^n = \\sum_k S(n, k)\\, x^{\\underline k}$ (lũy thừa giảm).\n\n## Số Bell\n$B_n = \\sum_k S(n, k)$: số cách phân hoạch tập $n$ phần tử. Tam giác Bell: $B_{n+1} = \\sum_k \\binom nk B_k$.\n\n## Số phân hoạch nguyên\n$p(n)$ đếm cách viết $n$ thành tổng không kể thứ tự. DP $O(n\\sqrt n)$ theo định lý số ngũ giác Euler."
+  },
+  {
+    "id": "diophantine-pell",
+    "subject": "cs",
+    "group": "math-cp",
+    "level": 3,
+    "title": {
+      "vi": "Phương trình Diophantine và Pell",
+      "en": "Diophantine and Pell equations"
+    },
+    "summary": {
+      "vi": "Phương trình ax + by = c, đếm nghiệm trong khoảng, phương trình Pell x² - Dy² = 1 bằng liên phân số.",
+      "en": "ax + by = c, counting solutions in a range, and Pell’s equation x² - Dy² = 1 via continued fractions."
+    },
+    "body": "## Phương trình tuyến tính\n$ax + by = c$ có nghiệm nguyên khi và chỉ khi $g = \\gcd(a, b) \\mid c$. Dùng Euclid mở rộng tìm $(x_0, y_0)$ cho $ax + by = g$, nhân với $c/g$. Nghiệm tổng quát:\n$$x = x_0 + t\\frac bg, \\qquad y = y_0 - t\\frac ag$$\nĐếm nghiệm trong $[x_1, x_2] \\times [y_1, y_2]$: chuyển hai điều kiện thành khoảng của $t$ rồi lấy giao.\n\n## Phương trình Pell\n$x^2 - D y^2 = 1$ với $D$ không chính phương có vô số nghiệm. Nghiệm nhỏ nhất $(x_1, y_1)$ tìm bằng **liên phân số** của $\\sqrt D$; mọi nghiệm sinh bởi\n$$x_k + y_k\\sqrt D = (x_1 + y_1 \\sqrt D)^k$$\nnên có truy hồi tuyến tính, tính nghiệm thứ $k$ bằng lũy thừa ma trận.\n\n```cpp\n// liên phân số của sqrt(D): a0 = floor(sqrt D), m, d, a lặp\nlong long m = 0, d = 1, a0 = sqrtl(D), a = a0;\n// p/q là các xấp xỉ; dừng khi p*p - D*q*q == 1\n```\n\n## Phương trình khác\n- Tổng hai bình phương: $n = x^2 + y^2$ có nghiệm khi mọi ước nguyên tố dạng $4k + 3$ có số mũ chẵn.\n- Bài Frobenius (hai đồng xu nguyên tố cùng nhau $a, b$): số lớn nhất không tạo được là $ab - a - b$."
+  },
+  {
+    "id": "rotating-calipers",
+    "subject": "cs",
+    "group": "geometry",
+    "level": 3,
+    "title": {
+      "vi": "Rotating calipers",
+      "en": "Rotating calipers"
+    },
+    "summary": {
+      "vi": "Đường kính tập điểm, độ rộng nhỏ nhất, hình chữ nhật bao nhỏ nhất bằng hai con trỏ quay quanh bao lồi trong O(n).",
+      "en": "Diameter of a point set, minimum width and minimum bounding rectangle with two pointers rotating around the hull in O(n)."
+    },
+    "body": "## Ý tưởng\nSau khi có bao lồi (ngược chiều kim đồng hồ), với mỗi cạnh $(p_i, p_{i+1})$ đỉnh xa cạnh đó nhất chỉ tiến về một hướng. Hai con trỏ cùng quay một vòng: $O(n)$.\n\n## Đường kính (cặp điểm xa nhất)\n```cpp\nlong long diameter2(const vector<P>& h) { // h: bao lồi CCW, không trùng\n    int n = h.size(); if (n == 1) return 0; if (n == 2) return dist2(h[0], h[1]);\n    long long best = 0;\n    for (int i = 0, j = 1; i < n; i++) {\n        int ni = (i + 1) % n;\n        while (abs(cross(h[ni] - h[i], h[(j + 1) % n] - h[i])) > abs(cross(h[ni] - h[i], h[j] - h[i]))) j = (j + 1) % n;\n        best = max({best, dist2(h[i], h[j]), dist2(h[ni], h[j])});\n    }\n    return best;\n}\n```\n\n## Bài khác\n- **Độ rộng nhỏ nhất:** khoảng cách từ đỉnh xa nhất tới mỗi cạnh, lấy min.\n- **Hình chữ nhật bao nhỏ nhất:** một cạnh hình chữ nhật trùng một cạnh bao lồi; giữ thêm hai con trỏ cho điểm xa nhất theo hai hướng vuông góc.\n- Khoảng cách nhỏ nhất giữa hai đa giác lồi.\n\n> Mọi bài đều cần bao lồi trước: $O(n \\log n)$."
+  },
+  {
+    "id": "sweep-line",
+    "subject": "cs",
+    "group": "geometry",
+    "level": 3,
+    "title": {
+      "vi": "Sweep line và cặp điểm gần nhất",
+      "en": "Sweep line and closest pair"
+    },
+    "summary": {
+      "vi": "Quét đường thẳng qua sự kiện: cặp điểm gần nhất O(n log n), hợp diện tích hình chữ nhật, giao các đoạn thẳng.",
+      "en": "Sweep through events: closest pair in O(n log n), union area of rectangles and segment intersections."
+    },
+    "body": "## Cặp điểm gần nhất\nSắp theo $x$, quét trái sang phải, giữ trong `set` (sắp theo $y$) các điểm có $x$ cách điểm hiện tại không quá $d$ (khoảng cách tốt nhất hiện có). Chỉ cần xét các điểm có $y \\in [y - d, y + d]$, tối đa vài điểm.\n\n```cpp\nsort(p.begin(), p.end());\nset<pair<long long,long long>> S; // (y, x)\nlong long d = LLONG_MAX; int j = 0;\nfor (int i = 0; i < n; i++) {\n    long long r = ceil(sqrt((long double)d));\n    while (p[i].x - p[j].x > r) S.erase({p[j].y, p[j].x}), j++;\n    for (auto it = S.lower_bound({p[i].y - r, LLONG_MIN}); it != S.end() && it->first <= p[i].y + r; it++)\n        d = min(d, sq(p[i].x - it->second) + sq(p[i].y - it->first));\n    S.insert({p[i].y, p[i].x});\n}\n```\n> $O(n \\log n)$. Cách khác: chia để trị.\n\n## Diện tích hợp các hình chữ nhật\nSự kiện: cạnh trái (+1) và cạnh phải (−1) của mỗi hình. Quét theo $x$, segment tree trên tọa độ $y$ đã nén lưu \"độ dài được phủ ít nhất một lần\". Diện tích cộng thêm $(\\text{độ dài phủ}) \\times \\Delta x$. $O(n \\log n)$.\n\n## Giao các đoạn thẳng\nThuật toán Bentley–Ottmann: quét theo $x$, giữ các đoạn đang cắt đường quét theo thứ tự $y$; chỉ cần kiểm tra các đoạn kề nhau. Kiểm tra \"có cặp nào cắt nhau không\" trong $O(n \\log n)$."
+  },
+  {
+    "id": "half-plane-intersection",
+    "subject": "cs",
+    "group": "geometry",
+    "level": 3,
+    "title": {
+      "vi": "Giao nửa mặt phẳng",
+      "en": "Half-plane intersection"
+    },
+    "summary": {
+      "vi": "Tìm vùng giao của n nửa mặt phẳng (một đa giác lồi) trong O(n log n) bằng sắp theo góc và deque.",
+      "en": "Intersect n half-planes into a convex polygon in O(n log n) by sorting by angle and using a deque."
+    },
+    "body": "## Bài toán\nMỗi nửa mặt phẳng là phía **bên trái** một đường thẳng có hướng. Giao của chúng là một đa giác lồi (có thể rỗng hoặc không bị chặn; thêm 4 nửa mặt phẳng của một hộp lớn để luôn bị chặn).\n\n## Thuật toán\n1. Sắp các đường theo góc `atan2` của vectơ chỉ phương; cùng góc chỉ giữ đường \"chặt\" nhất.\n2. Duyệt, dùng deque:\n   - Khi giao điểm của hai đường cuối deque nằm ngoài nửa mặt phẳng mới, bỏ đường cuối.\n   - Tương tự với đầu deque.\n   - Đẩy đường mới vào cuối.\n3. Cuối cùng loại các đường thừa ở cuối so với đầu, và ngược lại.\n4. Các giao điểm liên tiếp trong deque là đỉnh đa giác.\n\n```cpp\n// out(l, p): điểm p nằm bên phải đường l (ngoài nửa mặt phẳng)\nfor (auto& l : lines) {\n    while (dq.size() >= 2 && out(l, inter(dq[dq.size()-1], dq[dq.size()-2]))) dq.pop_back();\n    while (dq.size() >= 2 && out(l, inter(dq[0], dq[1]))) dq.pop_front();\n    dq.push_back(l);\n}\nwhile (dq.size() > 2 && out(dq[0], inter(dq[dq.size()-1], dq[dq.size()-2]))) dq.pop_back();\nwhile (dq.size() > 2 && out(dq.back(), inter(dq[0], dq[1]))) dq.pop_front();\n```\n> $O(n \\log n)$ do sắp xếp. Dùng `long double` và eps cẩn thận.\n\n## Ứng dụng\n- Nhân (kernel) của đa giác: vùng nhìn thấy toàn bộ đa giác.\n- Bài quy hoạch tuyến tính hai biến.\n- Kiểm tra hệ bất phương trình bậc nhất hai ẩn có nghiệm."
+  },
+  {
+    "id": "min-enclosing-circle",
+    "subject": "cs",
+    "group": "geometry",
+    "level": 3,
+    "title": {
+      "vi": "Đường tròn bao nhỏ nhất",
+      "en": "Minimum enclosing circle"
+    },
+    "summary": {
+      "vi": "Thuật toán ngẫu nhiên Welzl tìm đường tròn nhỏ nhất chứa n điểm trong O(n) kỳ vọng.",
+      "en": "Welzl’s randomised algorithm for the smallest circle containing n points in expected O(n)."
+    },
+    "body": "## Thuật toán (bản lặp)\nTrộn ngẫu nhiên các điểm, rồi:\n```cpp\nshuffle(p.begin(), p.end(), rng);\nCircle c = {p[0], 0};\nfor (int i = 1; i < n; i++) if (!inside(c, p[i])) {\n    c = {p[i], 0};\n    for (int j = 0; j < i; j++) if (!inside(c, p[j])) {\n        c = {(p[i] + p[j]) / 2, dist(p[i], p[j]) / 2};\n        for (int k = 0; k < j; k++) if (!inside(c, p[k]))\n            c = circumcircle(p[i], p[j], p[k]);\n    }\n}\n```\n> **Vì sao O(n)?** Xác suất điểm thứ $i$ nằm ngoài đường tròn của $i - 1$ điểm đầu chỉ là $3/i$, nên vòng trong hiếm khi chạy. Kỳ vọng $O(n)$.\n\n## Tâm đường tròn ngoại tiếp\nGiải hệ hai phương trình đường trung trực, hoặc công thức định thức. Cẩn thận ba điểm gần thẳng hàng.\n\n## Biến thể\n- Hình cầu bao nhỏ nhất trong 3D: cùng ý tưởng, thêm một vòng lặp.\n- Bài \"đặt trạm phủ mọi điểm với bán kính nhỏ nhất\" chính là bài này."
+  },
+  {
+    "id": "minkowski-sum",
+    "subject": "cs",
+    "group": "geometry",
+    "level": 3,
+    "title": {
+      "vi": "Tổng Minkowski và đa giác lồi",
+      "en": "Minkowski sum and convex polygons"
+    },
+    "summary": {
+      "vi": "Tổng Minkowski hai đa giác lồi O(n+m) bằng trộn cạnh theo góc, kiểm tra giao/khoảng cách và điểm trong đa giác lồi O(log n).",
+      "en": "Minkowski sum of convex polygons in O(n+m) by merging edges by angle, intersection/distance tests and O(log n) point location."
+    },
+    "body": "## Tổng Minkowski\n$A + B = \\{a + b : a \\in A, b \\in B\\}$. Với hai đa giác lồi, tổng là đa giác lồi có các cạnh là cạnh của $A$ và $B$ **trộn theo góc**.\n\n```cpp\nvector<P> minkowski(vector<P> A, vector<P> B) { // cả hai CCW\n    auto fix = [](vector<P>& v) { rotate(v.begin(), min_element(v.begin(), v.end(), [](P a, P b) { return make_pair(a.y, a.x) < make_pair(b.y, b.x); }), v.end()); };\n    fix(A); fix(B); A.push_back(A[0]); A.push_back(A[1]); B.push_back(B[0]); B.push_back(B[1]);\n    vector<P> r; size_t i = 0, j = 0;\n    while (i < A.size() - 2 || j < B.size() - 2) {\n        r.push_back(A[i] + B[j]);\n        long long c = cross(A[i + 1] - A[i], B[j + 1] - B[j]);\n        if (c >= 0 && i < A.size() - 2) i++;\n        if (c <= 0 && j < B.size() - 2) j++;\n    }\n    return r;\n}\n```\n> $O(n + m)$.\n\n## Ứng dụng\n- Hai đa giác lồi $A$, $B$ giao nhau ⟺ gốc tọa độ nằm trong $A + (-B)$.\n- Khoảng cách nhỏ nhất giữa hai đa giác lồi = khoảng cách từ gốc tới $A + (-B)$.\n- Bài lập kế hoạch chuyển động: mở rộng chướng ngại vật theo hình dạng robot.\n\n## Điểm trong đa giác lồi O(log n)\nChọn đỉnh $p_0$, chặt nhị phân tìm tam giác $(p_0, p_i, p_{i+1})$ chứa hướng của điểm, rồi kiểm tra một tích có hướng."
+  },
+  {
+    "id": "voronoi-3d",
+    "subject": "cs",
+    "group": "geometry",
+    "level": 3,
+    "title": {
+      "vi": "Voronoi, Delaunay và hình học 3D",
+      "en": "Voronoi, Delaunay and 3D geometry"
+    },
+    "summary": {
+      "vi": "Sơ đồ Voronoi, tam giác hóa Delaunay và quan hệ với MST Euclid; vectơ 3D, tích có hướng, bao lồi 3D.",
+      "en": "Voronoi diagrams, Delaunay triangulation and the Euclidean MST; 3D vectors, cross products and 3D hulls."
+    },
+    "body": "## Voronoi và Delaunay\n- **Sơ đồ Voronoi** của $n$ điểm chia mặt phẳng thành các miền, mỗi miền gồm các điểm gần một điểm gốc nhất.\n- **Tam giác hóa Delaunay** là đồ thị đối ngẫu: nối hai điểm nếu miền Voronoi của chúng kề nhau. Tính chất: đường tròn ngoại tiếp mỗi tam giác không chứa điểm nào khác.\n- Có $O(n)$ cạnh; dựng trong $O(n \\log n)$ (Fortune sweep, chia để trị, hoặc ngẫu nhiên tăng dần).\n\n> **Ứng dụng.** MST Euclid là tập con của các cạnh Delaunay, nên chạy Kruskal trên $O(n)$ cạnh thay vì $O(n^2)$. Láng giềng gần nhất của mỗi điểm cũng là một cạnh Delaunay.\n\n## Hình học 3D\n```cpp\nstruct P3 { double x, y, z;\n    P3 operator-(P3 o) const { return {x - o.x, y - o.y, z - o.z}; }\n    double dot(P3 o) const { return x * o.x + y * o.y + z * o.z; }\n    P3 cross(P3 o) const { return {y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x}; } };\n// thể tích có dấu của tứ diện abcd = (b-a).cross(c-a).dot(d-a) / 6\n```\n- Bốn điểm đồng phẳng ⟺ thể tích có dấu bằng 0.\n- Khoảng cách từ điểm tới mặt phẳng: $|\\vec n \\cdot (p - a)| / |\\vec n|$.\n- **Bao lồi 3D:** thuật toán tăng dần $O(n^2)$ (đủ cho $n \\le 2000$), hoặc $O(n \\log n)$ ngẫu nhiên. Mỗi điểm mới xoá các mặt \"nhìn thấy\" nó và nối với đường viền.\n\n## Cắt đa giác (polygon clipping)\nSutherland–Hodgman: cắt đa giác bởi từng cạnh của đa giác lồi cắt, $O(nm)$."
+  },
+  {
+    "id": "constructive",
+    "subject": "cs",
+    "group": "contest",
+    "level": 2,
+    "title": {
+      "vi": "Bài kiến thiết (constructive)",
+      "en": "Constructive problems"
+    },
+    "summary": {
+      "vi": "Cách tiếp cận bài yêu cầu dựng một đáp án: thử nhỏ, tìm bất biến, quy nạp, xây dần và các mẫu hay gặp.",
+      "en": "How to approach \"build any valid answer\" problems: small cases, invariants, induction and common patterns."
+    },
+    "body": "## Quy trình\n1. **Thử tay** với $n = 1, 2, 3, 4, 5$, hoặc viết chương trình vét cạn in đáp án cho $n$ nhỏ để tìm quy luật.\n2. Tìm **điều kiện cần** (bất biến, chẵn lẻ, tổng) để biết khi nào in $-1$.\n3. Đoán cách dựng, chứng minh điều kiện đó cũng đủ bằng **quy nạp**: từ đáp án cho $n$ dựng đáp án cho $n + 1$ hoặc $n + 2$.\n\n## Mẫu hay gặp\n- Hoán vị có tính chất: ghép cặp $(i, n + 1 - i)$, xen kẽ lớn nhỏ, xoay vòng.\n- Đồ thị: dựng cây hình sao hoặc đường thẳng, nối theo thứ tự BFS.\n- Lưới: tô bàn cờ, đi zig-zag.\n- Thao tác biến đổi: tìm phép \"đảo được\" để chuẩn hóa hai trạng thái về cùng một dạng, rồi ghép đường đi.\n- Chia trường hợp theo $n \\bmod 4$ hay $n$ chẵn/lẻ.\n\n> **Mẹo.** Luôn viết thêm hàm **kiểm tra** đáp án và stress test với $n$ nhỏ: lỗi ở bài kiến thiết thường nằm ở trường hợp biên.\n\n## Ví dụ\nDựng hoán vị $1..n$ sao cho hiệu tuyệt đối hai phần tử kề nhau đôi một khác nhau: $1, n, 2, n-1, 3, \\dots$ cho các hiệu $n-1, n-2, \\dots, 1$."
+  },
+  {
+    "id": "interactive",
+    "subject": "cs",
+    "group": "contest",
+    "level": 2,
+    "title": {
+      "vi": "Bài tương tác (interactive)",
+      "en": "Interactive problems"
+    },
+    "summary": {
+      "vi": "Cách đọc ghi và flush, đếm số câu hỏi, chặt nhị phân/tam phân qua truy vấn và lỗi thường gặp.",
+      "en": "Reading, writing and flushing, counting queries, binary/ternary search through queries and common mistakes."
+    },
+    "body": "## Nguyên tắc\nChương trình của bạn hỏi, trình chấm trả lời. Sau **mỗi** lần in câu hỏi phải **flush** bộ đệm, nếu không trình chấm không nhận được và bạn bị TLE/Idleness limit.\n```cpp\nint ask(int x) {\n    cout << \"? \" << x << endl;   // endl tự flush; hoặc cout << ... << '\\n' << flush;\n    int r; cin >> r;\n    if (r == -1) exit(0);         // trình chấm báo lỗi\n    return r;\n}\n// Python: print(..., flush=True)\n```\n\n## Kỹ thuật\n- **Chặt nhị phân:** đoán số trong $[1, n]$ với $\\lceil \\log_2 n \\rceil$ câu hỏi.\n- **Giới hạn chặt:** đếm chính xác số câu hỏi tối đa, ví dụ $n + \\log n$; tận dụng thông tin của mỗi câu trả lời.\n- **Thích nghi (adaptive):** trình chấm có thể đổi đáp án miễn còn nhất quán với các câu trả lời trước, nên chiến thuật ngẫu nhiên phải đúng với mọi trường hợp xấu nhất.\n- Tìm phần tử lớn nhất/nhỏ nhất bằng so sánh: $n - 1$ câu; cả hai cùng lúc: $\\lceil 3n/2 \\rceil - 2$ câu bằng ghép cặp.\n\n## Debug\nViết một **trình chấm giả** (local interactor) trả lời theo một đáp án bí mật, chạy hai chương trình nối ống với nhau để thử."
+  },
+  {
+    "id": "randomized-algorithms",
+    "subject": "cs",
+    "group": "contest",
+    "level": 3,
+    "title": {
+      "vi": "Thuật toán ngẫu nhiên",
+      "en": "Randomised algorithms"
+    },
+    "summary": {
+      "vi": "Sinh số ngẫu nhiên đúng cách, Las Vegas và Monte Carlo, ngẫu nhiên hóa để tránh test xấu, hash và kiểm tra ngẫu nhiên.",
+      "en": "Proper random generation, Las Vegas vs Monte Carlo, randomising against bad tests, hashing and random checks."
+    },
+    "body": "## Sinh ngẫu nhiên đúng cách\n```cpp\nmt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());\nlong long rnd(long long l, long long r) { return uniform_int_distribution<long long>(l, r)(rng); }\n```\nKhông dùng `rand()` (chỉ 15 bit trên Windows) và không dùng seed cố định khi có thể bị hack.\n\n## Hai loại thuật toán\n- **Las Vegas:** luôn đúng, thời gian là ngẫu nhiên (quicksort ngẫu nhiên, treap, đường tròn bao nhỏ nhất).\n- **Monte Carlo:** thời gian cố định, có xác suất sai nhỏ (Miller–Rabin, so sánh hash, Freivalds). Lặp lại $k$ lần để xác suất sai giảm theo hàm mũ.\n\n## Mẹo hay dùng\n- **Phần tử chiếm đa số / xuất hiện ≥ n/k lần:** chọn ngẫu nhiên vài phần tử để thử, xác suất trượt rất nhỏ.\n- **Gán trọng số ngẫu nhiên:** kiểm tra hai tập bằng nhau qua tổng hash ngẫu nhiên; XOR hash cho \"mỗi giá trị xuất hiện chẵn lần\".\n- **Trộn thứ tự xử lý** để thuật toán tăng dần đạt kỳ vọng tốt.\n- **Simulated annealing / leo đồi** cho bài tối ưu có chấm điểm (bài marathon).\n\n> **Freivalds.** Kiểm tra $AB = C$ với ma trận $n \\times n$: chọn vectơ ngẫu nhiên $v$, so sánh $A(Bv)$ với $Cv$ trong $O(n^2)$, sai với xác suất $\\le 1/2$ mỗi lần."
+  },
+  {
+    "id": "proof-techniques",
+    "subject": "cs",
+    "group": "contest",
+    "level": 3,
+    "title": {
+      "vi": "Kỹ thuật chứng minh và tư duy thuật toán",
+      "en": "Proof techniques and algorithmic thinking"
+    },
+    "summary": {
+      "vi": "Bất biến, đơn biến, nguyên lý cực hạn, exchange argument, phân tích khấu hao, thế năng, đếm hai cách, chặn.",
+      "en": "Invariants, monovariants, the extremal principle, exchange arguments, amortised and potential analysis, double counting, bounding."
+    },
+    "body": "## Bất biến và đơn biến\n- **Bất biến:** đại lượng không đổi qua mọi thao tác (tổng mod 2, XOR, màu ô bàn cờ). Dùng để chứng minh **không thể** đạt trạng thái đích.\n- **Đơn biến:** đại lượng chỉ tăng (hoặc chỉ giảm) và bị chặn, chứng minh quá trình **dừng**.\n\n## Exchange argument (đổi chỗ)\nChứng minh tham lam đúng: lấy một đáp án tối ưu khác với lựa chọn tham lam, **đổi** hai phần tử để gần tham lam hơn mà không tệ đi. Ví dụ sắp công việc theo $t_i / w_i$ để tối thiểu tổng thời gian chờ có trọng số: so sánh hai việc kề nhau.\n\n## Nguyên lý cực hạn\nXét phần tử lớn nhất/nhỏ nhất, đường đi dài nhất, cặp gần nhất… Thường cho ngay mâu thuẫn hoặc cấu trúc cần thiết.\n\n## Phân tích khấu hao và thế năng\nTổng chi phí của dãy thao tác chia đều cho số thao tác. **Thế năng** $\\Phi$: chi phí khấu hao = chi phí thật + $\\Delta\\Phi$. Ví dụ: stack đơn điệu, hai con trỏ, vector nhân đôi kích thước, splay tree, DSU.\n\n## Đếm hai cách và chặn\n- Đếm cùng một đại lượng theo hai cách để ra đẳng thức (tổng bậc = $2m$).\n- **Chặn:** chứng minh đáp án $\\ge X$ (cận dưới) rồi chỉ ra cách đạt $X$: đây là khung chuẩn của nhiều bài tham lam và kiến thiết.\n\n> **Thói quen tốt.** Trước khi code, tự hỏi: tại sao thuật toán đúng, tại sao nó dừng, và trường hợp xấu nhất tốn bao nhiêu."
+  },
+  {
+    "id": "contest-strategy",
+    "subject": "cs",
+    "group": "contest",
+    "level": 1,
+    "title": {
+      "vi": "Chiến thuật thi và luyện tập",
+      "en": "Contest strategy and training"
+    },
+    "summary": {
+      "vi": "Đọc hết đề, ước lượng độ khó, lấy điểm subtask, quản lý thời gian, upsolve và kế hoạch luyện tập hàng tuần.",
+      "en": "Read every problem, estimate difficulty, take subtask points, manage time, upsolve and plan weekly practice."
+    },
+    "body": "## Trong phòng thi\n1. **Đọc hết các bài** trong 10–15 phút đầu, ghi giới hạn và ý tưởng ban đầu.\n2. Làm bài dễ nhất trước, nộp sớm để chắc điểm.\n3. Với thi IOI/VOI (chấm subtask): luôn lấy **subtask nhỏ bằng vét cạn** trước khi nghĩ lời giải đầy đủ.\n4. Kẹt quá 30–40 phút thì chuyển bài, quay lại sau.\n5. 20 phút cuối: rà lỗi tràn số, file input/output, xoá dòng debug.\n\n## Checklist trước khi nộp\n- Đọc lại đề: giới hạn, nhiều test, đánh số từ 0 hay 1, định dạng output.\n- `long long`, mảng đủ lớn, khởi tạo lại giữa các test.\n- Thử test biên: $n = 1$, mọi phần tử bằng nhau, giá trị lớn nhất.\n\n## Sau kỳ thi: upsolve\nGiải lại mọi bài chưa làm được trong vòng 1–2 ngày, đọc lời giải chính thức và **ghi chép** ý tưởng chính vào sổ. Đây là cách tăng rating hiệu quả nhất.\n\n## Kế hoạch tuần (theo lộ trình)\n- 4–6 giờ lý thuyết (đọc chuyên đề, cài lại thuật toán).\n- 6–8 giờ giải bài theo chuyên đề, độ khó cao hơn rating hiện tại 100–300.\n- 3–5 giờ thi contest ảo (Codeforces, AtCoder) và upsolve.\n- 2–4 giờ ôn tập, làm lại bài cũ.\n\n> **Nguồn luyện:** Codeforces, AtCoder, CSES, VNOJ, LQDOJ, đề VOI và IOI các năm, ICPC regional."
   }
 ];

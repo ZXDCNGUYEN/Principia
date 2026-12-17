@@ -200,7 +200,7 @@ export const en = {
     profile: 'Points, rank, badges and activity',
     admin: 'Monitor and manage all site activity',
     practice: 'Coding problems with an auto judge',
-    'lectures-cs': '50 topics: STL, segment trees, graphs, strings, DP, FFT, flows…',
+    'lectures-cs': '96 topics: STL, segment trees, graphs, strings, DP, FFT, flows…',
     'lectures-math': 'Theorems, lemmas and formulas',
     'lectures-physics': 'Classical, theoretical and quantum',
     'lectures-chem': 'General, physical and organic chemistry (advanced)',

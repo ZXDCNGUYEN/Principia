@@ -197,7 +197,7 @@ export const zh: Dictionary = {
     profile: '积分、排名、徽章和活动',
     admin: '监控并管理网站的所有活动',
     practice: '带自动评测的编程题',
-    'lectures-cs': '50 篇：STL、线段树、图论、字符串、DP、FFT、网络流…',
+    'lectures-cs': '96 篇：STL、线段树、图论、字符串、DP、FFT、网络流…',
     'lectures-math': '定理、引理与公式',
     'lectures-physics': '经典、理论与量子物理',
     'lectures-chem': '普通化学、物理化学、有机化学（进阶）',

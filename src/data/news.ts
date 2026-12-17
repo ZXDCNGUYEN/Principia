@@ -22,6 +22,22 @@ export interface NewsPost {
 
 export const NEWS_POSTS: NewsPost[] = [
   {
+    id: 'cs-all-techniques',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'lectures-cs',
+    title: {
+      en: '96 CS lectures: every technique on the 18-month roadmap',
+      vi: '96 bài giảng Tin học: đủ mọi kỹ thuật trong lộ trình 18 tháng',
+      zh: '96 篇信息学讲义：覆盖 18 个月路线图的全部技巧',
+    },
+    summary: {
+      en: 'New: Cartesian tree, wavelet tree, link-cut tree, segment tree beats, suffix automaton, palindromic tree, Möbius, FWHT, min-cost flow, dominator tree, rotating calipers, half-plane intersection, interactive and constructive problems, and more. Each lecture has C++ code and a quiz, linked from the roadmap.',
+      vi: 'Mới: Cartesian tree, wavelet tree, link-cut tree, segment tree beats, suffix automaton, cây palindrome, Möbius, FWHT, luồng chi phí nhỏ nhất, cây dominator, rotating calipers, giao nửa mặt phẳng, bài tương tác và constructive… Mỗi bài có code C++ và quiz, gắn vào từng module lộ trình.',
+      zh: '新增：笛卡尔树、小波树、LCT、吉司机线段树、后缀自动机、回文树、莫比乌斯、FWHT、费用流、支配树、旋转卡壳、半平面交、交互题与构造题等。每篇附 C++ 代码与测验，并接入路线图。',
+    },
+  },
+  {
     id: 'cs-topics-guide',
     date: '2026-12-17',
     tag: 'feature',

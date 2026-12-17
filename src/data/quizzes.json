@@ -2656,5 +2656,1615 @@
    "a": 0,
    "e": "$4 + 3 - 1 = 6$."
   }
+ ],
+ "cartesian-tree": [
+  {
+   "q": "Gốc cây Cartesian (dạng min) của mảng là?",
+   "o": [
+    "Phần tử đầu",
+    "Vị trí có giá trị nhỏ nhất",
+    "Phần tử giữa",
+    "Phần tử lớn nhất"
+   ],
+   "a": 1,
+   "e": "Gốc là min, đệ quy hai bên."
+  },
+  {
+   "q": "Min của đoạn [l, r] bằng giá trị tại?",
+   "o": [
+    "Gốc",
+    "LCA(l, r) trên cây Cartesian",
+    "Nút l",
+    "Nút r"
+   ],
+   "a": 1,
+   "e": "RMQ quy về LCA."
+  },
+  {
+   "q": "Dựng cây Cartesian bằng stack tốn?",
+   "o": [
+    "$O(n \\log n)$",
+    "$O(n)$",
+    "$O(n^2)$",
+    "$O(\\log n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi phần tử vào/ra stack một lần."
+  }
+ ],
+ "wavelet-tree": [
+  {
+   "q": "Wavelet tree chia phần tử theo tiêu chí nào?",
+   "o": [
+    "Theo chỉ số",
+    "Theo giá trị so với mid",
+    "Ngẫu nhiên",
+    "Theo tần suất"
+   ],
+   "a": 1,
+   "e": "Mỗi tầng tách nửa giá trị nhỏ và lớn."
+  },
+  {
+   "q": "Truy vấn phần tử nhỏ thứ k trên đoạn tốn?",
+   "o": [
+    "$O(n)$",
+    "$O(\\log \\sigma)$",
+    "$O(\\sqrt n)$",
+    "$O(1)$"
+   ],
+   "a": 1,
+   "e": "Mỗi tầng một bước."
+  },
+  {
+   "q": "Mảng b[i] ở mỗi nút lưu gì?",
+   "o": [
+    "Giá trị phần tử",
+    "Số phần tử trong i phần tử đầu đi sang trái",
+    "Tổng tiền tố",
+    "Chỉ số gốc"
+   ],
+   "a": 1,
+   "e": "Dùng để ánh xạ đoạn sang con."
+  }
+ ],
+ "splay-link-cut": [
+  {
+   "q": "Splay tree đưa nút vừa truy cập tới đâu?",
+   "o": [
+    "Lá",
+    "Gốc",
+    "Giữa cây",
+    "Không di chuyển"
+   ],
+   "a": 1,
+   "e": "Nhờ vậy nút hay dùng luôn gần gốc."
+  },
+  {
+   "q": "Link-cut tree hỗ trợ thao tác nào?",
+   "o": [
+    "Chỉ truy vấn tĩnh",
+    "Nối, cắt cạnh và truy vấn đường đi trên rừng động",
+    "Sắp xếp",
+    "Tìm xâu"
+   ],
+   "a": 1,
+   "e": "Quản lý rừng thay đổi."
+  },
+  {
+   "q": "Chi phí khấu hao mỗi thao tác của link-cut tree là?",
+   "o": [
+    "$O(1)$",
+    "$O(\\log n)$",
+    "$O(\\sqrt n)$",
+    "$O(n)$"
+   ],
+   "a": 1,
+   "e": "Dựa trên phân tích splay."
+  }
+ ],
+ "segment-tree-beats": [
+  {
+   "q": "Segment tree beats cần lưu thêm gì ở mỗi nút?",
+   "o": [
+    "Chỉ tổng",
+    "Max, max thứ hai nghiêm ngặt và số lần xuất hiện của max",
+    "Min và max",
+    "Trung vị"
+   ],
+   "a": 1,
+   "e": "Để biết khi nào chỉ các phần tử bằng max bị ảnh hưởng."
+  },
+  {
+   "q": "Khi $mx2 < x < mx1$, chmin làm gì tại nút?",
+   "o": [
+    "Đi xuống con",
+    "Chỉ sửa các phần tử bằng mx1 qua nhãn",
+    "Bỏ qua",
+    "Dựng lại cây"
+   ],
+   "a": 1,
+   "e": "Có thể xử lý ngay trong O(1)."
+  },
+  {
+   "q": "Lazy propagation thường không xử lý được chmin đoạn vì?",
+   "o": [
+    "Quá chậm",
+    "Mỗi phần tử thay đổi một lượng khác nhau",
+    "Không có tính kết hợp",
+    "Tràn số"
+   ],
+   "a": 1,
+   "e": "Không có một nhãn chung."
+  }
+ ],
+ "segment-tree-variants": [
+  {
+   "q": "Merge sort tree trả lời đếm số phần tử ≤ x trên đoạn trong?",
+   "o": [
+    "$O(\\log n)$",
+    "$O(\\log^2 n)$",
+    "$O(n)$",
+    "$O(1)$"
+   ],
+   "a": 1,
+   "e": "$O(\\log n)$ nút, mỗi nút một lần chặt nhị phân."
+  },
+  {
+   "q": "Segment tree động hữu ích khi?",
+   "o": [
+    "Tọa độ rất lớn và phải xử lý online",
+    "Mảng nhỏ",
+    "Chỉ có truy vấn",
+    "Đồ thị"
+   ],
+   "a": 0,
+   "e": "Chỉ tạo nút khi cần."
+  },
+  {
+   "q": "Gộp segment tree trên cây có tổng chi phí?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n \\log n)$",
+    "$O(n \\sqrt n)$",
+    "$O(n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi nút bị gộp tối đa một lần."
+  }
+ ],
+ "pbds": [
+  {
+   "q": "`find_by_order(k)` trả về?",
+   "o": [
+    "Số phần tử nhỏ hơn k",
+    "Iterator tới phần tử thứ k (đếm từ 0)",
+    "Phần tử lớn nhất",
+    "Có tồn tại k không"
+   ],
+   "a": 1,
+   "e": "k-th theo thứ tự."
+  },
+  {
+   "q": "`order_of_key(x)` trả về?",
+   "o": [
+    "Số phần tử nhỏ hơn x",
+    "Vị trí của x",
+    "Phần tử thứ x",
+    "x có trong tập không"
+   ],
+   "a": 0,
+   "e": "Đếm phần tử < x."
+  },
+  {
+   "q": "Để ordered_set chứa phần tử trùng, cách thường dùng là?",
+   "o": [
+    "Dùng less_equal",
+    "Lưu pair(giá trị, chỉ số)",
+    "Không thể",
+    "Dùng multiset"
+   ],
+   "a": 1,
+   "e": "Cặp làm mỗi phần tử khác nhau."
+  }
+ ],
+ "rollback-dsu": [
+  {
+   "q": "Vì sao DSU rollback không dùng nén đường đi?",
+   "o": [
+    "Chậm hơn",
+    "Nén đường đi khó hoàn tác",
+    "Không cần",
+    "Tốn bộ nhớ"
+   ],
+   "a": 1,
+   "e": "Nén thay đổi nhiều con trỏ."
+  },
+  {
+   "q": "Kết nối động offline gắn mỗi cạnh vào đâu?",
+   "o": [
+    "Một lá",
+    "O(log q) nút segment tree theo thời gian",
+    "Mọi nút",
+    "Gốc"
+   ],
+   "a": 1,
+   "e": "Các nút phủ khoảng tồn tại của cạnh."
+  },
+  {
+   "q": "Độ phức tạp kết nối động offline là?",
+   "o": [
+    "$O(q)$",
+    "$O(q \\log q \\log n)$",
+    "$O(q^2)$",
+    "$O(n \\log n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi cạnh ở O(log q) nút, mỗi find O(log n)."
+  }
+ ],
+ "sparse-ds-misc": [
+  {
+   "q": "Queue có hỗ trợ lấy min trong O(1) khấu hao được làm từ?",
+   "o": [
+    "Một heap",
+    "Hai min-stack",
+    "Một set",
+    "Segment tree"
+   ],
+   "a": 1,
+   "e": "Kỹ thuật hai stack."
+  },
+  {
+   "q": "Tìm trung vị động thường dùng?",
+   "o": [
+    "Một stack",
+    "Hai heap",
+    "Trie",
+    "DSU"
+   ],
+   "a": 1,
+   "e": "Max-heap nửa dưới, min-heap nửa trên."
+  },
+  {
+   "q": "`priority_queue` mặc định của C++ là?",
+   "o": [
+    "Min-heap",
+    "Max-heap",
+    "Queue thường",
+    "Stack"
+   ],
+   "a": 1,
+   "e": "Phần tử lớn nhất ở đỉnh."
+  }
+ ],
+ "coordinate-compression": [
+  {
+   "q": "Sau khi nén, giá trị nằm trong khoảng nào?",
+   "o": [
+    "$[1, 10^9]$",
+    "$[0, k)$ với k số giá trị phân biệt",
+    "$[0, n^2)$",
+    "Không đổi"
+   ],
+   "a": 1,
+   "e": "Chỉ số trong mảng đã unique."
+  },
+  {
+   "q": "Hàm nào tìm chỉ số sau khi nén?",
+   "o": [
+    "`find`",
+    "`lower_bound`",
+    "`max_element`",
+    "`count`"
+   ],
+   "a": 1,
+   "e": "Chặt nhị phân trên mảng đã sắp xếp."
+  },
+  {
+   "q": "Truy vấn có giá trị không có trong mảng thì cần?",
+   "o": [
+    "Bỏ qua",
+    "Thêm giá trị truy vấn vào danh sách nén (offline)",
+    "Dùng mảng lớn",
+    "Không cần gì"
+   ],
+   "a": 1,
+   "e": "Để có chỉ số đúng thứ tự."
+  }
+ ],
+ "binary-search-answer": [
+  {
+   "q": "Chặt nhị phân đáp án cần hàm check có tính chất gì?",
+   "o": [
+    "Liên tục",
+    "Đơn điệu",
+    "Tuần hoàn",
+    "Tuyến tính"
+   ],
+   "a": 1,
+   "e": "Để loại được một nửa mỗi bước."
+  },
+  {
+   "q": "Chặt nhị phân trên số thực nên dừng thế nào?",
+   "o": [
+    "Khi lo == hi",
+    "Sau một số vòng lặp cố định (ví dụ 100)",
+    "Khi mid = 0",
+    "Không bao giờ"
+   ],
+   "a": 1,
+   "e": "Tránh lặp vô hạn do sai số."
+  },
+  {
+   "q": "Parallel binary search dùng khi?",
+   "o": [
+    "Có một truy vấn",
+    "Nhiều truy vấn cùng cần chặt nhị phân trên chuỗi cập nhật",
+    "Mảng nhỏ",
+    "Đồ thị không trọng số"
+   ],
+   "a": 1,
+   "e": "Gom chung các lần áp dụng cập nhật."
+  }
+ ],
+ "meet-in-the-middle": [
+  {
+   "q": "Meet-in-the-middle giảm $2^n$ xuống khoảng?",
+   "o": [
+    "$2^{n/2}$ (nhân hệ số nhỏ)",
+    "$n^2$",
+    "$n \\log n$",
+    "$\\sqrt n$"
+   ],
+   "a": 0,
+   "e": "Mỗi nửa liệt kê $2^{n/2}$ trạng thái."
+  },
+  {
+   "q": "Với n bao nhiêu thì thường dùng meet-in-the-middle?",
+   "o": [
+    "$n \\le 20$",
+    "$n \\le 40$",
+    "$n \\le 10^5$",
+    "$n \\le 10$"
+   ],
+   "a": 1,
+   "e": "$2^{20}$ mỗi nửa là chấp nhận được."
+  },
+  {
+   "q": "Bước ghép hai nửa thường dùng?",
+   "o": [
+    "Sắp xếp + chặt nhị phân hoặc hai con trỏ",
+    "DFS",
+    "Quy hoạch động",
+    "Hash xâu"
+   ],
+   "a": 0,
+   "e": "Tìm phần bù trong nửa kia."
+  }
+ ],
+ "cdq-offline": [
+  {
+   "q": "Xử lý offline nghĩa là?",
+   "o": [
+    "Không dùng mạng",
+    "Đọc hết truy vấn rồi mới trả lời theo thứ tự tùy chọn",
+    "Trả lời ngay từng truy vấn",
+    "Dùng file"
+   ],
+   "a": 1,
+   "e": "Cho phép sắp lại truy vấn."
+  },
+  {
+   "q": "CDQ giải bài đếm điểm 3 chiều với độ phức tạp?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n \\log^2 n)$",
+    "$O(n)$",
+    "$O(n^3)$"
+   ],
+   "a": 1,
+   "e": "Một log của chia để trị, một log của BIT."
+  },
+  {
+   "q": "Trong CDQ, ta tính đóng góp từ đâu sang đâu?",
+   "o": [
+    "Nửa phải sang nửa trái",
+    "Nửa trái sang nửa phải",
+    "Giữa hai lá",
+    "Không có"
+   ],
+   "a": 1,
+   "e": "Phần tử nửa trái có chiều thứ nhất nhỏ hơn."
+  }
+ ],
+ "contribution-technique": [
+  {
+   "q": "Cạnh nối v với cha nằm trên bao nhiêu đường đi giữa hai đỉnh?",
+   "o": [
+    "$sz_v$",
+    "$sz_v (n - sz_v)$",
+    "$n - 1$",
+    "$n^2$"
+   ],
+   "a": 1,
+   "e": "Một đầu trong cây con, một đầu ngoài."
+  },
+  {
+   "q": "Tổng XOR mọi cặp tính theo từng bit với đóng góp?",
+   "o": [
+    "$c \\cdot 2^b$",
+    "$c(n - c) 2^b$",
+    "$n 2^b$",
+    "$c^2$"
+   ],
+   "a": 1,
+   "e": "Cặp có đúng một số có bit b."
+  },
+  {
+   "q": "Tìm L_i, R_i cho tổng min mọi đoạn dùng?",
+   "o": [
+    "Stack đơn điệu",
+    "DSU",
+    "Trie",
+    "Dijkstra"
+   ],
+   "a": 0,
+   "e": "Phần tử nhỏ hơn gần nhất hai bên."
+  }
+ ],
+ "aliens-trick": [
+  {
+   "q": "Aliens trick đòi hỏi hàm f(k) có tính chất gì?",
+   "o": [
+    "Tăng",
+    "Lồi theo k",
+    "Tuần hoàn",
+    "Hằng"
+   ],
+   "a": 1,
+   "e": "Để số nhóm tối ưu đơn điệu theo λ."
+  },
+  {
+   "q": "Đáp án cuối cùng tính bằng?",
+   "o": [
+    "$g(\\lambda)$",
+    "$g(\\lambda) - \\lambda k$",
+    "$g(\\lambda) + \\lambda$",
+    "$\\lambda k$"
+   ],
+   "a": 1,
+   "e": "Bỏ phần phạt."
+  },
+  {
+   "q": "Tên khác của Aliens trick là?",
+   "o": [
+    "WQS binary search / Lagrangian relaxation",
+    "Mo",
+    "CDQ",
+    "Knuth"
+   ],
+   "a": 0,
+   "e": "Đặt theo bài IOI 2016 Aliens."
+  }
+ ],
+ "small-to-large": [
+  {
+   "q": "Small-to-large gộp theo hướng nào?",
+   "o": [
+    "Lớn vào nhỏ",
+    "Nhỏ vào lớn",
+    "Ngẫu nhiên",
+    "Theo chỉ số"
+   ],
+   "a": 1,
+   "e": "Mỗi phần tử chuyển O(log n) lần."
+  },
+  {
+   "q": "Trong DSU on tree, đóng góp của con nào được giữ lại?",
+   "o": [
+    "Con nhẹ",
+    "Con nặng",
+    "Không con nào",
+    "Mọi con"
+   ],
+   "a": 1,
+   "e": "Giữ con nặng để không phải tính lại."
+  },
+  {
+   "q": "Độ phức tạp DSU on tree là?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n \\log n)$",
+    "$O(n)$",
+    "$O(n \\sqrt n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi đỉnh được thêm lại O(log n) lần."
+  }
+ ],
+ "virtual-tree": [
+  {
+   "q": "Cây ảo có tối đa bao nhiêu đỉnh với k đỉnh đánh dấu?",
+   "o": [
+    "$k$",
+    "$2k - 1$",
+    "$k^2$",
+    "$n$"
+   ],
+   "a": 1,
+   "e": "Thêm tối đa k - 1 LCA."
+  },
+  {
+   "q": "Các đỉnh được sắp theo tiêu chí nào khi dựng cây ảo?",
+   "o": [
+    "Độ sâu",
+    "Thời điểm DFS (tin)",
+    "Chỉ số",
+    "Bậc"
+   ],
+   "a": 1,
+   "e": "Thứ tự DFS giữ cấu trúc cây."
+  },
+  {
+   "q": "Cây ảo hữu ích khi?",
+   "o": [
+    "Một truy vấn duy nhất",
+    "Nhiều truy vấn, tổng số đỉnh đánh dấu nhỏ",
+    "Đồ thị dày",
+    "Cây nhỏ"
+   ],
+   "a": 1,
+   "e": "Tránh DP lại trên cả cây."
+  }
+ ],
+ "dominator-tree": [
+  {
+   "q": "d trội v nghĩa là?",
+   "o": [
+    "d kề v",
+    "Mọi đường từ gốc tới v đều qua d",
+    "d có bậc lớn hơn",
+    "d đến trước v trong DFS"
+   ],
+   "a": 1,
+   "e": "Định nghĩa dominator."
+  },
+  {
+   "q": "Trên DAG, idom(v) bằng?",
+   "o": [
+    "Đỉnh cha DFS",
+    "LCA trên cây dominator của mọi đỉnh có cạnh vào v",
+    "Gốc",
+    "Đỉnh có chỉ số nhỏ nhất"
+   ],
+   "a": 1,
+   "e": "Xử lý theo thứ tự tô pô."
+  },
+  {
+   "q": "Thuật toán tổng quát tìm cây dominator là?",
+   "o": [
+    "Kruskal",
+    "Lengauer–Tarjan",
+    "Prim",
+    "Kosaraju"
+   ],
+   "a": 1,
+   "e": "Dựa trên semi-dominator."
+  }
+ ],
+ "mst-advanced": [
+  {
+   "q": "Borůvka mỗi vòng làm gì?",
+   "o": [
+    "Thêm cạnh nhẹ nhất toàn cục",
+    "Mỗi thành phần chọn cạnh nhẹ nhất đi ra ngoài",
+    "Xoá cạnh nặng nhất",
+    "Chạy Dijkstra"
+   ],
+   "a": 1,
+   "e": "Số thành phần giảm ít nhất một nửa."
+  },
+  {
+   "q": "Trên cây Kruskal tái dựng, cạnh minimax giữa u và v bằng?",
+   "o": [
+    "Giá trị tại gốc",
+    "Giá trị tại LCA(u, v)",
+    "Tổng các cạnh",
+    "Độ sâu của u"
+   ],
+   "a": 1,
+   "e": "Đỉnh mới tạo khi u và v lần đầu liên thông."
+  },
+  {
+   "q": "MST có hướng tìm bằng thuật toán nào?",
+   "o": [
+    "Kruskal",
+    "Chu–Liu/Edmonds",
+    "Prim",
+    "Floyd"
+   ],
+   "a": 1,
+   "e": "Còn gọi là arborescence nhỏ nhất."
+  }
+ ],
+ "min-cost-flow": [
+  {
+   "q": "MCMF mỗi bước tăng luồng theo đường nào?",
+   "o": [
+    "Đường dài nhất",
+    "Đường rẻ nhất về chi phí trên đồ thị thặng dư",
+    "Đường ngẫu nhiên",
+    "Đường có sức chứa lớn nhất"
+   ],
+   "a": 1,
+   "e": "Đảm bảo chi phí tối ưu cho mỗi giá trị luồng."
+  },
+  {
+   "q": "Cạnh ngược trong MCMF có chi phí?",
+   "o": [
+    "0",
+    "Âm của chi phí cạnh xuôi",
+    "Bằng cạnh xuôi",
+    "Vô cùng"
+   ],
+   "a": 1,
+   "e": "Hoàn luồng thì hoàn chi phí."
+  },
+  {
+   "q": "Thế vị Johnson cho phép dùng thuật toán nào?",
+   "o": [
+    "BFS",
+    "Dijkstra",
+    "Floyd",
+    "Kruskal"
+   ],
+   "a": 1,
+   "e": "Chi phí rút gọn không âm."
+  }
+ ],
+ "block-cut-tree": [
+  {
+   "q": "Một khối (block) là?",
+   "o": [
+    "Một cây",
+    "Thành phần không có đỉnh khớp bên trong",
+    "Một chu trình Euler",
+    "Một SCC"
+   ],
+   "a": 1,
+   "e": "Song liên thông đỉnh."
+  },
+  {
+   "q": "Block-cut tree có dạng gì?",
+   "o": [
+    "Đồ thị đầy đủ",
+    "Cây (rừng)",
+    "Chu trình",
+    "DAG bất kỳ"
+   ],
+   "a": 1,
+   "e": "Khối và đỉnh khớp xen kẽ."
+  },
+  {
+   "q": "Nén thành phần song liên thông cạnh thu được?",
+   "o": [
+    "Cây cầu",
+    "Đồ thị hai phía",
+    "Ma trận",
+    "Không có gì"
+   ],
+   "a": 0,
+   "e": "Các cạnh còn lại chính là các cầu."
+  }
+ ],
+ "matroid": [
+  {
+   "q": "Tính chất trao đổi của matroid nói gì?",
+   "o": [
+    "Mọi tập đều độc lập",
+    "Tập độc lập nhỏ hơn luôn mở rộng được bằng phần tử của tập lớn hơn",
+    "Tập rỗng không độc lập",
+    "Hai tập luôn bằng nhau"
+   ],
+   "a": 1,
+   "e": "Tiên đề thứ ba."
+  },
+  {
+   "q": "Kruskal là tham lam trên matroid nào?",
+   "o": [
+    "Matroid tuyến tính",
+    "Matroid đồ thị (rừng)",
+    "Matroid phân hoạch",
+    "Không phải matroid"
+   ],
+   "a": 1,
+   "e": "Tập cạnh không chu trình."
+  },
+  {
+   "q": "Cặp ghép hai phía là giao của hai matroid nào?",
+   "o": [
+    "Hai matroid đồ thị",
+    "Hai matroid phân hoạch",
+    "Hai matroid tuyến tính",
+    "Không phải"
+   ],
+   "a": 1,
+   "e": "Mỗi đỉnh trái/phải dùng tối đa một lần."
+  }
+ ],
+ "manacher": [
+  {
+   "q": "Vì sao chèn ký tự # vào giữa các ký tự?",
+   "o": [
+    "Cho đẹp",
+    "Để xử lý chung palindrome độ dài chẵn và lẻ",
+    "Tăng tốc",
+    "Tránh tràn số"
+   ],
+   "a": 1,
+   "e": "Mọi palindrome đều có tâm là một ký tự."
+  },
+  {
+   "q": "Manacher chạy trong?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(n^3)$"
+   ],
+   "a": 1,
+   "e": "Biên phải r chỉ tăng."
+  },
+  {
+   "q": "Với i < r, d[i] được khởi tạo từ?",
+   "o": [
+    "0",
+    "d tại vị trí đối xứng l + r - i",
+    "d[i-1]",
+    "n"
+   ],
+   "a": 1,
+   "e": "Tận dụng tính đối xứng của palindrome lớn."
+  }
+ ],
+ "suffix-automaton": [
+  {
+   "q": "Suffix automaton có tối đa bao nhiêu trạng thái?",
+   "o": [
+    "$n$",
+    "$2n - 1$",
+    "$n^2$",
+    "$26n$"
+   ],
+   "a": 1,
+   "e": "Chứng minh qua cây liên kết hậu tố."
+  },
+  {
+   "q": "Số xâu con phân biệt tính bằng?",
+   "o": [
+    "Số trạng thái",
+    "$\\sum (len_v - len_{link_v})$",
+    "$n(n+1)/2$",
+    "Số cạnh"
+   ],
+   "a": 1,
+   "e": "Mỗi trạng thái chứa các xâu có độ dài trong (len(link), len]."
+  },
+  {
+   "q": "Mỗi trạng thái SAM đại diện cho?",
+   "o": [
+    "Một ký tự",
+    "Lớp xâu con có cùng tập vị trí kết thúc",
+    "Một tiền tố",
+    "Một hậu tố cố định"
+   ],
+   "a": 1,
+   "e": "Lớp tương đương endpos."
+  }
+ ],
+ "palindromic-tree": [
+  {
+   "q": "Eertree có bao nhiêu gốc ảo?",
+   "o": [
+    "1",
+    "2 (độ dài -1 và 0)",
+    "26",
+    "0"
+   ],
+   "a": 1,
+   "e": "Để xử lý palindrome lẻ và chẵn."
+  },
+  {
+   "q": "Một xâu độ dài n có tối đa bao nhiêu palindrome phân biệt?",
+   "o": [
+    "$n$",
+    "$n^2$",
+    "$2^n$",
+    "$n/2$"
+   ],
+   "a": 0,
+   "e": "Mỗi ký tự mới tạo tối đa một palindrome mới."
+  },
+  {
+   "q": "Liên kết link trong eertree trỏ tới?",
+   "o": [
+    "Nút cha",
+    "Hậu tố đối xứng dài nhất",
+    "Gốc",
+    "Nút trước"
+   ],
+   "a": 1,
+   "e": "Giống fail link."
+  }
+ ],
+ "lyndon": [
+  {
+   "q": "Từ Lyndon là xâu?",
+   "o": [
+    "Đối xứng",
+    "Nhỏ hơn mọi hậu tố thực sự của nó",
+    "Toàn ký tự giống nhau",
+    "Có độ dài chẵn"
+   ],
+   "a": 1,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "Phân tích Lyndon có các từ theo thứ tự?",
+   "o": [
+    "Tăng dần",
+    "Không tăng",
+    "Ngẫu nhiên",
+    "Theo độ dài"
+   ],
+   "a": 1,
+   "e": "$w_1 \\ge w_2 \\ge \\dots$"
+  },
+  {
+   "q": "Thuật toán Duval chạy trong?",
+   "o": [
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(n^2)$",
+    "$O(1)$"
+   ],
+   "a": 0,
+   "e": "Tuyến tính."
+  }
+ ],
+ "mobius-dirichlet": [
+  {
+   "q": "$\\mu(12)$ bằng?",
+   "o": [
+    "1",
+    "-1",
+    "0",
+    "2"
+   ],
+   "a": 2,
+   "e": "12 chia hết cho 4 là số chính phương."
+  },
+  {
+   "q": "$\\sum_{d \\mid n} \\mu(d)$ bằng?",
+   "o": [
+    "n",
+    "$[n = 1]$",
+    "0",
+    "$\\varphi(n)$"
+   ],
+   "a": 1,
+   "e": "Tính chất nền tảng của Möbius."
+  },
+  {
+   "q": "$\\lfloor n/d \\rfloor$ có bao nhiêu giá trị khác nhau?",
+   "o": [
+    "$n$",
+    "$O(\\sqrt n)$",
+    "$O(\\log n)$",
+    "1"
+   ],
+   "a": 1,
+   "e": "Dùng để chia khối."
+  }
+ ],
+ "multiplicative-sums": [
+  {
+   "q": "Sàng Du Jiao cần chọn hàm g thỏa gì?",
+   "o": [
+    "g = f",
+    "Tổng tiền tố của f * g và g tính nhanh",
+    "g nhân tính hoàn toàn",
+    "g = 0"
+   ],
+   "a": 1,
+   "e": "Để tách được S(n)."
+  },
+  {
+   "q": "Với f = φ, tích chập φ * 1 bằng?",
+   "o": [
+    "$\\mu$",
+    "Hàm đồng nhất id(n) = n",
+    "Hằng 1",
+    "$\\varepsilon$"
+   ],
+   "a": 1,
+   "e": "$\\sum_{d \\mid n} \\varphi(d) = n$."
+  },
+  {
+   "q": "Min_25 phù hợp với n khoảng?",
+   "o": [
+    "$10^5$",
+    "$10^{10}$–$10^{11}$",
+    "$10^{100}$",
+    "$10$"
+   ],
+   "a": 1,
+   "e": "Độ phức tạp dưới tuyến tính."
+  }
+ ],
+ "p-adic-lucas": [
+  {
+   "q": "Số chữ số 0 tận cùng của 100! là?",
+   "o": [
+    "20",
+    "24",
+    "25",
+    "10"
+   ],
+   "a": 1,
+   "e": "$\\lfloor 100/5 \\rfloor + \\lfloor 100/25 \\rfloor = 24$."
+  },
+  {
+   "q": "Theo Kummer, $v_p\\binom{n}{k}$ bằng?",
+   "o": [
+    "Tổng chữ số",
+    "Số lần nhớ khi cộng k và n - k cơ số p",
+    "$v_p(n)$",
+    "0"
+   ],
+   "a": 1,
+   "e": "Định lý Kummer."
+  },
+  {
+   "q": "$\\binom{n}{k}$ lẻ khi nào?",
+   "o": [
+    "n lẻ",
+    "k & n = k",
+    "k = 1",
+    "n = k + 1"
+   ],
+   "a": 1,
+   "e": "Không có nhớ khi cộng trong cơ số 2."
+  }
+ ],
+ "interpolation-bm": [
+  {
+   "q": "Cần bao nhiêu giá trị để nội suy đa thức bậc d?",
+   "o": [
+    "$d$",
+    "$d + 1$",
+    "$2d$",
+    "$d^2$"
+   ],
+   "a": 1,
+   "e": "Đa thức bậc d xác định bởi d + 1 điểm."
+  },
+  {
+   "q": "Berlekamp–Massey tìm gì?",
+   "o": [
+    "Nghiệm đa thức",
+    "Truy hồi tuyến tính ngắn nhất sinh ra dãy",
+    "Ước chung",
+    "Ma trận nghịch đảo"
+   ],
+   "a": 1,
+   "e": "Từ các số hạng đầu."
+  },
+  {
+   "q": "Kitamasa tính số hạng thứ n trong?",
+   "o": [
+    "$O(k^3 \\log n)$",
+    "$O(k^2 \\log n)$",
+    "$O(n)$",
+    "$O(1)$"
+   ],
+   "a": 1,
+   "e": "Lũy thừa đa thức modulo đa thức đặc trưng."
+  }
+ ],
+ "fwht": [
+  {
+   "q": "Tích chập XOR có c_k bằng?",
+   "o": [
+    "$\\sum_{i + j = k} a_i b_j$",
+    "$\\sum_{i \\oplus j = k} a_i b_j$",
+    "$a_k b_k$",
+    "$\\max a_i b_j$"
+   ],
+   "a": 1,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "FWHT trên mảng độ dài $2^n$ tốn?",
+   "o": [
+    "$O(4^n)$",
+    "$O(n 2^n)$",
+    "$O(2^n)$",
+    "$O(n^2)$"
+   ],
+   "a": 1,
+   "e": "n tầng, mỗi tầng $2^n$ phép."
+  },
+  {
+   "q": "Biến đổi cho tích chập OR chính là?",
+   "o": [
+    "FFT",
+    "SOS DP (tổng trên tập con)",
+    "KMP",
+    "Dijkstra"
+   ],
+   "a": 1,
+   "e": "Cộng dồn theo tập con."
+  }
+ ],
+ "fps": [
+  {
+   "q": "Lặp Newton cho nghịch đảo nhân đôi điều gì mỗi bước?",
+   "o": [
+    "Bậc đa thức A",
+    "Số hệ số chính xác của B",
+    "Modulo",
+    "Thời gian"
+   ],
+   "a": 1,
+   "e": "Từ m lên 2m hệ số."
+  },
+  {
+   "q": "Tính ln A cần điều kiện gì?",
+   "o": [
+    "$a_0 = 0$",
+    "$a_0 = 1$",
+    "A có bậc chẵn",
+    "Không cần"
+   ],
+   "a": 1,
+   "e": "Để log có hệ số tự do 0."
+  },
+  {
+   "q": "Số đồ thị liên thông có nhãn liên hệ với mọi đồ thị qua?",
+   "o": [
+    "exp/ln của EGF",
+    "Tích chập XOR",
+    "Ma trận kề",
+    "Nội suy"
+   ],
+   "a": 0,
+   "e": "$G = \\exp C$."
+  }
+ ],
+ "gauss-xor-basis": [
+  {
+   "q": "Khử Gauss trên ma trận n × n tốn?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n^3)$",
+    "$O(n \\log n)$",
+    "$O(2^n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi cột khử n hàng, mỗi hàng n phần tử."
+  },
+  {
+   "q": "Cơ sở XOR với r phần tử tạo được bao nhiêu giá trị XOR khác nhau?",
+   "o": [
+    "$r$",
+    "$2^r$",
+    "$r^2$",
+    "$64$"
+   ],
+   "a": 1,
+   "e": "Mỗi phần tử cơ sở chọn hoặc không."
+  },
+  {
+   "q": "Định thức ma trận Laplace rút gọn cho biết?",
+   "o": [
+    "Số đỉnh",
+    "Số cây khung",
+    "Số chu trình",
+    "Đường kính"
+   ],
+   "a": 1,
+   "e": "Định lý Kirchhoff."
+  }
+ ],
+ "burnside-polya": [
+  {
+   "q": "Burnside: số lớp tương đương bằng?",
+   "o": [
+    "$|G|$",
+    "Trung bình số điểm bất động của các phép biến đổi",
+    "Tổng số cấu hình",
+    "Số chu trình"
+   ],
+   "a": 1,
+   "e": "Bổ đề Burnside."
+  },
+  {
+   "q": "Phép quay i bước của vòng n hạt có bao nhiêu chu trình?",
+   "o": [
+    "$i$",
+    "$\\gcd(i, n)$",
+    "$n/i$",
+    "$n$"
+   ],
+   "a": 1,
+   "e": "Mỗi chu trình độ dài $n / \\gcd(i, n)$."
+  },
+  {
+   "q": "Số vòng cổ 4 hạt, 2 màu (chỉ quay) là?",
+   "o": [
+    "4",
+    "6",
+    "8",
+    "16"
+   ],
+   "a": 1,
+   "e": "$(16 + 2 + 4 + 2)/4 = 6$."
+  }
+ ],
+ "generating-functions": [
+  {
+   "q": "S(n, k) loại 2 đếm gì?",
+   "o": [
+    "Số hoán vị có k chu trình",
+    "Số cách chia n phần tử thành k tập không rỗng",
+    "Số tổ hợp",
+    "Số phân hoạch nguyên"
+   ],
+   "a": 1,
+   "e": "Stirling loại 2."
+  },
+  {
+   "q": "Số Bell $B_3$ bằng?",
+   "o": [
+    "3",
+    "5",
+    "6",
+    "15"
+   ],
+   "a": 1,
+   "e": "$S(3,1) + S(3,2) + S(3,3) = 1 + 3 + 1$."
+  },
+  {
+   "q": "Đồ vật có nhãn thường dùng loại hàm sinh nào?",
+   "o": [
+    "Hàm sinh thường",
+    "Hàm sinh mũ",
+    "Hàm sinh Dirichlet",
+    "Không dùng"
+   ],
+   "a": 1,
+   "e": "EGF xử lý việc chia nhãn."
+  }
+ ],
+ "diophantine-pell": [
+  {
+   "q": "ax + by = c có nghiệm nguyên khi?",
+   "o": [
+    "c chẵn",
+    "gcd(a, b) chia hết c",
+    "a = b",
+    "Luôn luôn"
+   ],
+   "a": 1,
+   "e": "Định lý Bézout."
+  },
+  {
+   "q": "Nghiệm nhỏ nhất của Pell tìm bằng?",
+   "o": [
+    "Sàng",
+    "Liên phân số của √D",
+    "FFT",
+    "Quy hoạch động"
+   ],
+   "a": 1,
+   "e": "Các xấp xỉ liên phân số."
+  },
+  {
+   "q": "Với a = 3, b = 5, số lớn nhất không biểu diễn được dạng 3x + 5y (x, y ≥ 0) là?",
+   "o": [
+    "7",
+    "8",
+    "15",
+    "1"
+   ],
+   "a": 0,
+   "e": "$3 \\cdot 5 - 3 - 5 = 7$."
+  }
+ ],
+ "rotating-calipers": [
+  {
+   "q": "Rotating calipers chạy trên đối tượng nào?",
+   "o": [
+    "Mọi tập điểm thô",
+    "Bao lồi của tập điểm",
+    "Cây",
+    "Đồ thị"
+   ],
+   "a": 1,
+   "e": "Cần tính đơn điệu của bao lồi."
+  },
+  {
+   "q": "Sau khi có bao lồi, tìm đường kính tốn?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(1)$"
+   ],
+   "a": 1,
+   "e": "Hai con trỏ quay một vòng."
+  },
+  {
+   "q": "Hình chữ nhật bao nhỏ nhất có tính chất?",
+   "o": [
+    "Có cạnh trùng một cạnh bao lồi",
+    "Luôn là hình vuông",
+    "Song song trục tọa độ",
+    "Chứa gốc tọa độ"
+   ],
+   "a": 0,
+   "e": "Định lý Freeman–Shapira."
+  }
+ ],
+ "sweep-line": [
+  {
+   "q": "Thuật toán quét tìm cặp điểm gần nhất sắp các điểm theo?",
+   "o": [
+    "y",
+    "x",
+    "Khoảng cách tới gốc",
+    "Góc"
+   ],
+   "a": 1,
+   "e": "Rồi giữ cửa sổ theo x."
+  },
+  {
+   "q": "Diện tích hợp hình chữ nhật dùng cấu trúc nào trên trục y?",
+   "o": [
+    "Stack",
+    "Segment tree đếm độ dài được phủ",
+    "Trie",
+    "DSU"
+   ],
+   "a": 1,
+   "e": "Cập nhật khi gặp cạnh trái/phải."
+  },
+  {
+   "q": "Bentley–Ottmann giải bài gì?",
+   "o": [
+    "Bao lồi",
+    "Giao các đoạn thẳng",
+    "Đường tròn bao",
+    "Diện tích"
+   ],
+   "a": 1,
+   "e": "Quét và kiểm tra các đoạn kề nhau."
+  }
+ ],
+ "half-plane-intersection": [
+  {
+   "q": "Giao của các nửa mặt phẳng là?",
+   "o": [
+    "Một đa giác bất kỳ",
+    "Một đa giác lồi (có thể rỗng)",
+    "Một đường tròn",
+    "Một đoạn thẳng"
+   ],
+   "a": 1,
+   "e": "Giao các tập lồi là lồi."
+  },
+  {
+   "q": "Thuật toán sắp các đường theo?",
+   "o": [
+    "Độ dài",
+    "Góc của vectơ chỉ phương",
+    "Hệ số tự do",
+    "Chỉ số"
+   ],
+   "a": 1,
+   "e": "Để xử lý theo thứ tự quay."
+  },
+  {
+   "q": "Cấu trúc dữ liệu chính của thuật toán là?",
+   "o": [
+    "Stack",
+    "Deque",
+    "Heap",
+    "Trie"
+   ],
+   "a": 1,
+   "e": "Loại đường thừa ở cả hai đầu."
+  }
+ ],
+ "min-enclosing-circle": [
+  {
+   "q": "Bước đầu tiên của thuật toán Welzl là?",
+   "o": [
+    "Sắp theo x",
+    "Trộn ngẫu nhiên các điểm",
+    "Tìm bao lồi",
+    "Chia đôi"
+   ],
+   "a": 1,
+   "e": "Ngẫu nhiên hóa đảm bảo kỳ vọng tuyến tính."
+  },
+  {
+   "q": "Độ phức tạp kỳ vọng là?",
+   "o": [
+    "$O(n)$",
+    "$O(n \\log n)$",
+    "$O(n^2)$",
+    "$O(n^3)$"
+   ],
+   "a": 0,
+   "e": "Phân tích ngược."
+  },
+  {
+   "q": "Đường tròn bao nhỏ nhất được xác định bởi tối đa bao nhiêu điểm trên biên?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "n"
+   ],
+   "a": 1,
+   "e": "Hai điểm (đường kính) hoặc ba điểm."
+  }
+ ],
+ "minkowski-sum": [
+  {
+   "q": "Tổng Minkowski hai đa giác lồi được tạo bằng cách?",
+   "o": [
+    "Nối mọi cặp đỉnh",
+    "Trộn các cạnh theo góc",
+    "Lấy giao",
+    "Lấy bao lồi của hợp"
+   ],
+   "a": 1,
+   "e": "Giống trộn hai dãy đã sắp."
+  },
+  {
+   "q": "A và B lồi giao nhau khi?",
+   "o": [
+    "Gốc nằm trong A + (-B)",
+    "A + B chứa gốc",
+    "Diện tích bằng nhau",
+    "Có cùng số đỉnh"
+   ],
+   "a": 0,
+   "e": "Tồn tại a = b ⟺ a - b = 0."
+  },
+  {
+   "q": "Kiểm tra điểm trong đa giác lồi nhanh nhất tốn?",
+   "o": [
+    "$O(n)$",
+    "$O(\\log n)$",
+    "$O(1)$",
+    "$O(n^2)$"
+   ],
+   "a": 1,
+   "e": "Chặt nhị phân theo góc."
+  }
+ ],
+ "voronoi-3d": [
+  {
+   "q": "Tam giác hóa Delaunay có tính chất gì?",
+   "o": [
+    "Mọi tam giác đều",
+    "Đường tròn ngoại tiếp mỗi tam giác không chứa điểm khác",
+    "Có $n^2$ cạnh",
+    "Là cây"
+   ],
+   "a": 1,
+   "e": "Tính chất đường tròn rỗng."
+  },
+  {
+   "q": "MST Euclid là tập con của?",
+   "o": [
+    "Bao lồi",
+    "Các cạnh Delaunay",
+    "Sơ đồ Voronoi",
+    "Đồ thị đầy đủ không có cạnh nào"
+   ],
+   "a": 1,
+   "e": "Nên chỉ cần O(n) cạnh."
+  },
+  {
+   "q": "Bốn điểm 3D đồng phẳng khi?",
+   "o": [
+    "Tích vô hướng bằng 0",
+    "Thể tích có dấu của tứ diện bằng 0",
+    "Có hai điểm trùng",
+    "Luôn luôn"
+   ],
+   "a": 1,
+   "e": "Tích hỗn tạp bằng 0."
+  }
+ ],
+ "constructive": [
+  {
+   "q": "Bước đầu tiên tốt nhất với bài kiến thiết là?",
+   "o": [
+    "Code ngay",
+    "Thử tay hoặc vét cạn với n nhỏ để tìm quy luật",
+    "Đọc đề khác",
+    "Dùng FFT"
+   ],
+   "a": 1,
+   "e": "Quan sát trước khi đoán."
+  },
+  {
+   "q": "Để biết khi nào in -1, ta tìm?",
+   "o": [
+    "Điều kiện cần như bất biến, chẵn lẻ",
+    "Đáp án lớn nhất",
+    "Thời gian chạy",
+    "Bộ nhớ"
+   ],
+   "a": 0,
+   "e": "Rồi chứng minh nó cũng đủ."
+  },
+  {
+   "q": "Hoán vị 1, n, 2, n-1, ... cho các hiệu kề nhau?",
+   "o": [
+    "Đều bằng 1",
+    "Đôi một khác nhau: n-1, n-2, ..., 1",
+    "Đều bằng n",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Hiệu giảm dần từng đơn vị."
+  }
+ ],
+ "interactive": [
+  {
+   "q": "Sau mỗi câu hỏi trong bài tương tác phải làm gì?",
+   "o": [
+    "Xuống dòng hai lần",
+    "Flush bộ đệm output",
+    "Đóng chương trình",
+    "Sleep"
+   ],
+   "a": 1,
+   "e": "Để trình chấm nhận được câu hỏi."
+  },
+  {
+   "q": "Đoán số trong [1, 1000] cần tối đa bao nhiêu câu hỏi lớn/nhỏ?",
+   "o": [
+    "10",
+    "100",
+    "500",
+    "1000"
+   ],
+   "a": 0,
+   "e": "$\\lceil \\log_2 1000 \\rceil = 10$."
+  },
+  {
+   "q": "Trình chấm thích nghi (adaptive) nghĩa là?",
+   "o": [
+    "Trả lời ngẫu nhiên",
+    "Có thể đổi đáp án miễn nhất quán với các câu đã trả lời",
+    "Luôn trả lời đúng",
+    "Không trả lời"
+   ],
+   "a": 1,
+   "e": "Phải đúng với trường hợp xấu nhất."
+  }
+ ],
+ "randomized-algorithms": [
+  {
+   "q": "Thuật toán Las Vegas có đặc điểm?",
+   "o": [
+    "Có thể sai",
+    "Luôn đúng, thời gian ngẫu nhiên",
+    "Luôn chạy O(1)",
+    "Không dùng số ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Ví dụ quicksort ngẫu nhiên."
+  },
+  {
+   "q": "Vì sao không nên dùng seed cố định trên Codeforces?",
+   "o": [
+    "Chậm",
+    "Người khác có thể tạo test chống lại",
+    "Không biên dịch được",
+    "Tốn bộ nhớ"
+   ],
+   "a": 1,
+   "e": "Test hack nhắm vào chuỗi số cố định."
+  },
+  {
+   "q": "Freivalds kiểm tra AB = C trong?",
+   "o": [
+    "$O(n^3)$",
+    "$O(n^2)$ mỗi lần thử",
+    "$O(n)$",
+    "$O(n \\log n)$"
+   ],
+   "a": 1,
+   "e": "Nhân ma trận với vectơ."
+  }
+ ],
+ "proof-techniques": [
+  {
+   "q": "Bất biến thường dùng để chứng minh điều gì?",
+   "o": [
+    "Thuật toán nhanh",
+    "Không thể đạt được trạng thái đích",
+    "Bộ nhớ đủ",
+    "Đáp án duy nhất"
+   ],
+   "a": 1,
+   "e": "Đại lượng không đổi khác giữa đầu và đích."
+  },
+  {
+   "q": "Exchange argument dùng để chứng minh?",
+   "o": [
+    "Tham lam đúng",
+    "DP sai",
+    "Đồ thị liên thông",
+    "Số nguyên tố"
+   ],
+   "a": 0,
+   "e": "Đổi chỗ không làm đáp án tệ đi."
+  },
+  {
+   "q": "Tổng bậc các đỉnh của đồ thị bằng?",
+   "o": [
+    "$m$",
+    "$2m$",
+    "$n$",
+    "$n^2$"
+   ],
+   "a": 1,
+   "e": "Mỗi cạnh được đếm hai lần."
+  }
+ ],
+ "contest-strategy": [
+  {
+   "q": "Với kỳ thi chấm theo subtask, nên làm gì đầu tiên ở mỗi bài?",
+   "o": [
+    "Bỏ qua",
+    "Lấy subtask nhỏ bằng vét cạn",
+    "Chỉ làm lời giải đầy đủ",
+    "Nộp code rỗng"
+   ],
+   "a": 1,
+   "e": "Chắc điểm trước."
+  },
+  {
+   "q": "Upsolve nghĩa là?",
+   "o": [
+    "Thi lại",
+    "Giải lại các bài chưa làm được sau kỳ thi",
+    "Nộp nhiều lần",
+    "Tăng tốc code"
+   ],
+   "a": 1,
+   "e": "Cách học hiệu quả nhất sau contest."
+  },
+  {
+   "q": "Nên luyện bài có độ khó thế nào so với rating hiện tại?",
+   "o": [
+    "Thấp hơn nhiều",
+    "Cao hơn khoảng 100–300",
+    "Cao hơn 1000",
+    "Bằng đúng"
+   ],
+   "a": 1,
+   "e": "Vừa sức để tiến bộ."
+  }
  ]
 }

@@ -29,6 +29,7 @@ export const LECTURE_GROUPS: Record<LectureSubject, Array<{ id: string; vi: stri
     { id: 'dp-adv', vi: 'Quy hoạch động nâng cao', en: 'Advanced dynamic programming', zh: '高级动态规划' },
     { id: 'math-cp', vi: 'Toán cho lập trình thi đấu', en: 'Math for competitive programming', zh: '竞赛数学' },
     { id: 'geometry', vi: 'Hình học tính toán', en: 'Computational geometry', zh: '计算几何' },
+    { id: 'contest', vi: 'Thi đấu & tư duy', en: 'Contest skills & thinking', zh: '竞赛技巧与思维' },
   ],
   math: [
     { id: 'algebra', vi: 'Đại số', en: 'Algebra', zh: '代数' },

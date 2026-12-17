@@ -197,7 +197,7 @@ export const vi: Dictionary = {
     profile: 'Điểm, hạng, huy hiệu và lịch hoạt động',
     admin: 'Theo dõi và quản lý toàn bộ hoạt động của web',
     practice: 'Bài tập lập trình có chấm tự động',
-    'lectures-cs': '50 bài: STL, segment tree, đồ thị, xâu, DP, FFT, flow…',
+    'lectures-cs': '96 bài: STL, segment tree, đồ thị, xâu, DP, FFT, flow…',
     'lectures-math': 'Định lý, bổ đề và công thức',
     'lectures-physics': 'Cổ điển, lý thuyết và lượng tử',
     'lectures-chem': 'Hóa đại cương, hóa lý, hữu cơ (chuyên)',

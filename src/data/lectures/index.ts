@@ -1,11 +1,11 @@
-import { CS_LECTURES } from './cs';
-import { CS_ADVANCED_LECTURES } from './cs2';
-import { MATH_LECTURES } from './math';
-import { PHYSICS_LECTURES } from './physics';
-import { CHEMISTRY_LECTURES } from './chemistry';
+import { CS_LECTURES } from './cs.ts';
+import { CS_ADVANCED_LECTURES } from './cs2.ts';
+import { MATH_LECTURES } from './math.ts';
+import { PHYSICS_LECTURES } from './physics.ts';
+import { CHEMISTRY_LECTURES } from './chemistry.ts';
 import type { Lecture, LectureSubject } from './types';
 
-export * from './types';
+export * from './types.ts';
 
 export const LECTURES: Lecture[] = [...CS_LECTURES, ...CS_ADVANCED_LECTURES, ...MATH_LECTURES, ...PHYSICS_LECTURES, ...CHEMISTRY_LECTURES];
 

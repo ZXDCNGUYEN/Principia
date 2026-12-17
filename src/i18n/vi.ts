@@ -278,6 +278,8 @@ export const vi: Dictionary = {
     attachLabel: 'Đính kèm ảnh đề bài hoặc bài làm viết tay (không bắt buộc)',
     removeImage: 'Xóa ảnh',
     uploadPrompt: 'Tải lên ảnh chụp màn hình hoặc ảnh sách giáo khoa / bài viết tay',
+    camera: 'Chụp ảnh đề',
+    pasteHint: 'hoặc dán ảnh chụp màn hình bằng Ctrl+V. AI sẽ đọc đề và hướng dẫn giải từng bước.',
     uploadedAlt: 'Đề bài STEM đã tải lên',
     guidanceStyle: 'Phong cách hướng dẫn',
     socratic: 'Socrates',

@@ -277,6 +277,8 @@ export const zh: Dictionary = {
     attachLabel: '附上题目照片或手写过程（可选）',
     removeImage: '移除图片',
     uploadPrompt: '上传课本或手写题目的截图 / 照片',
+    camera: '拍照',
+    pasteHint: '或用 Ctrl+V 粘贴截图，AI 会读题并逐步引导。',
     uploadedAlt: '已上传的 STEM 题目',
     guidanceStyle: '引导风格',
     socratic: '苏格拉底式',

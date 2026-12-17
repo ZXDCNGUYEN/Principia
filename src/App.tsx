@@ -38,6 +38,7 @@ const CurriculumView = lazy(() => import('./components/CurriculumView'));
 const ExercisesView = lazy(() => import('./components/ExercisesView').then((m) => ({ default: m.ExercisesView })));
 const TestGenView = lazy(() => import('./components/TestGenView'));
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
+const InstallBanner = lazy(() => import('./components/InstallBanner'));
 const GuideView = lazy(() => import('./components/GuideView'));
 const WelcomeCard = lazy(() => import('./components/GuideView').then((m) => ({ default: m.WelcomeCard })));
 
@@ -907,6 +908,7 @@ export default function App() {
 
       <Suspense fallback={null}>
         <ChatWidget />
+        <InstallBanner />
         {!localStorage.getItem('principia_welcome_seen_v1') && <WelcomeCard onOpenGuide={() => navigate('guide')} />}
       </Suspense>
       <AuthModal />

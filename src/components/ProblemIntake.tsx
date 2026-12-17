@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Code2, Compass, Flame, ImagePlus, RefreshCw, Target, Upload, X } from 'lucide-react';
+import { ArrowRight, Camera, Code2, Compass, Flame, ImagePlus, RefreshCw, Target, Upload, X } from 'lucide-react';
 import { MATH_SYMBOLS, MATH_TOPICS, STEM_SAMPLES, type MathTopic, type StemSampleProblem } from '../data/stemSamples';
 import { localizeSample, localizeSymbolTitle } from '../i18n/content';
 import { useI18n } from '../i18n/core';
@@ -79,6 +79,7 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
 }) => {
   const { t, lang } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -90,14 +91,45 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
   const handleFileSelected = (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onImageChange(reader.result);
+    // Phone photos can be 5–10 MB: scale down to 1600 px and re-encode as JPEG.
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        onImageChange(canvas.toDataURL('image/jpeg', 0.88));
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === 'string' && onImageChange(reader.result);
+      reader.readAsDataURL(file);
+    };
+    img.src = url;
+  };
+
+  // Paste a screenshot of the problem with Ctrl+V anywhere on the page.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'));
+      const file = item?.getAsFile();
+      if (file) {
+        e.preventDefault();
+        handleFileSelected(file);
       }
     };
-    reader.readAsDataURL(file);
-  };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  });
 
   const handleInsertSymbol = (snippet: string) => {
     const el = textareaRef.current;
@@ -297,6 +329,14 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
                 className="sr-only"
                 onChange={(e) => handleFileSelected(e.target.files?.[0])}
               />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="sr-only"
+                onChange={(e) => handleFileSelected(e.target.files?.[0])}
+              />
 
               {imageDataUrl ? (
                 <div className="relative overflow-hidden rounded-lg bg-slate-50 p-3">
@@ -321,6 +361,19 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
                   <Upload className="h-4 w-4 text-slate-500" aria-hidden="true" />
                   <span>{t('intake.uploadPrompt')}</span>
                 </button>
+              )}
+              {!imageDataUrl && (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:border-blue-500 hover:text-blue-700"
+                  >
+                    <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('intake.camera')}
+                  </button>
+                  <span>{t('intake.pasteHint')}</span>
+                </div>
               )}
             </div>
 

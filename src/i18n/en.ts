@@ -281,6 +281,8 @@ export const en = {
     attachLabel: 'Attach problem photo or handwritten work (optional)',
     removeImage: 'Remove image',
     uploadPrompt: 'Upload screenshot or photo of textbook / handwritten problem',
+    camera: 'Take a photo',
+    pasteHint: 'or paste a screenshot with Ctrl+V. The AI reads the problem and guides you step by step.',
     uploadedAlt: 'Uploaded STEM problem',
     guidanceStyle: 'Guidance style',
     socratic: 'Socratic',

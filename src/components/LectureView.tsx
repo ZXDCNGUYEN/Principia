@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Check, CheckCircle2, ChevronRight, Circle, Code2, Lightbulb, MessageCircleQuestion } from 'lucide-react';
 import { useLecturesDone } from '../data/lectures/progress';
 import { LectureQuiz } from './LectureQuiz';
+import { AiTutorPanel } from './AiTutorPanel';
 import { useI18n } from '../i18n/core';
 import { MathText } from './MathText';
 import { LECTURE_GROUPS, findLecture, lecturesOf, type Lecture, type LectureSubject } from '../data/lectures';
@@ -309,6 +310,8 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
             </section>
           ))}
         </div>
+
+        <div className="mt-6"><AiTutorPanel lectureId={current.id} storageKey={current.id} /></div>
 
         <LectureQuiz lectureId={current.id} best={quiz[current.id]} />
 

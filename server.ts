@@ -16,6 +16,7 @@ import { ExerciseHub } from './server/exerciseHub.ts';
 import { ChatHub } from './server/chatHub.ts';
 import { initCloudSync, cloudSyncStatus } from './server/cloudSync.ts';
 import fs from 'node:fs';
+import { registerAiAsk } from './server/aiAsk.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -165,6 +166,22 @@ const exerciseHub = new ExerciseHub(
   }
 );
 exerciseHub.register(app);
+
+registerAiAsk(
+  app,
+  sharedKeyPool.hasKeys()
+    ? async (system, turns) => {
+        const response = await sharedKeyPool.executeWithFailover((apiKey) =>
+          createGeminiClientForKey(apiKey).models.generateContent({
+            model: GEMINI_FLASH_MODEL,
+            contents: turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
+            config: { systemInstruction: system, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
+          })
+        );
+        return response.text ?? '';
+      }
+    : null
+);
 
 const TUTOR_RESPONSE_SCHEMA = {
   type: Type.OBJECT,

@@ -1,9 +1,14 @@
-import { BarChart3, BookOpen, Code2, Compass, FlaskConical, GraduationCap, History, LineChart, Settings, Sigma, UserCircle2, Wrench } from 'lucide-react';
+import { Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
-export type PageKey = 'home' | 'studio' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler' | 'progress' | 'settings';
-export type GroupId = 'learn' | 'library' | 'tools' | 'account';
+export type PageKey =
+  | 'home' | 'studio' | 'practice' | 'history'
+  | 'lectures-cs' | 'lectures-math' | 'lectures-physics'
+  | 'samples' | 'formulas'
+  | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
+  | 'progress' | 'settings';
+export type GroupId = 'learn' | 'lectures' | 'library' | 'tools' | 'account';
 type Icon = ComponentType<{ className?: string }>;
 
 export interface NavGroup {
@@ -21,7 +26,18 @@ export const NAV_GROUPS: NavGroup[] = [
     inMenu: true,
     pages: [
       { key: 'studio', icon: Compass },
+      { key: 'practice', icon: FileCode2 },
       { key: 'history', icon: History },
+    ],
+  },
+  {
+    id: 'lectures',
+    icon: LibraryBig,
+    inMenu: true,
+    pages: [
+      { key: 'lectures-cs', icon: Cpu },
+      { key: 'lectures-math', icon: Pi },
+      { key: 'lectures-physics', icon: Atom },
     ],
   },
   {
@@ -38,6 +54,9 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Wrench,
     inMenu: true,
     pages: [
+      { key: 'geometry', icon: PenTool },
+      { key: 'numeric', icon: Calculator },
+      { key: 'latex', icon: SquareFunction },
       { key: 'graph', icon: LineChart },
       { key: 'compiler', icon: Code2 },
     ],
@@ -55,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
 export const GROUP_LABEL_KEY = {
   learn: 'nav.groupLearn',
+  lectures: 'nav.groupLectures',
   library: 'nav.groupLibrary',
   tools: 'nav.groupTools',
   account: 'nav.groupAccount',
@@ -62,6 +82,13 @@ export const GROUP_LABEL_KEY = {
 
 export const PAGE_LABEL_KEY = {
   studio: 'nav.studio',
+  practice: 'nav.practice',
+  'lectures-cs': 'nav.lecturesCs',
+  'lectures-math': 'nav.lecturesMath',
+  'lectures-physics': 'nav.lecturesPhysics',
+  geometry: 'nav.geometry',
+  numeric: 'nav.numeric',
+  latex: 'nav.latex',
   history: 'nav.history',
   samples: 'nav.samples',
   formulas: 'nav.formulas',

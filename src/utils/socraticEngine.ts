@@ -405,7 +405,7 @@ export function upsertSessionInHistory(
 export function formatSubjectLabel(subject: Subject): string {
   switch (subject) {
     case 'calculus':
-      return 'Calculus';
+      return 'Mathematics';
     case 'physics':
       return 'Physics';
     case 'chemistry':

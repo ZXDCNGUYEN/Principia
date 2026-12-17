@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowRight, Compass, Flame, ImagePlus, RefreshCw, Target, Upload, X } from 'lucide-react';
-import { MATH_SYMBOLS, STEM_SAMPLES, type StemSampleProblem } from '../data/stemSamples';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Code2, Compass, Flame, ImagePlus, RefreshCw, Target, Upload, X } from 'lucide-react';
+import { MATH_SYMBOLS, MATH_TOPICS, STEM_SAMPLES, type MathTopic, type StemSampleProblem } from '../data/stemSamples';
 import { localizeSample, localizeSymbolTitle } from '../i18n/content';
 import { useI18n } from '../i18n/core';
 import {
@@ -44,6 +44,8 @@ interface ProblemIntakeProps {
   streak?: number;
   /** Incremented by the New Problem button to focus the problem box. */
   focusSignal?: number;
+  /** Opens the code practice area (shown when the IT subject is selected). */
+  onOpenPractice?: () => void;
 }
 
 const SUBJECTS: Subject[] = ['calculus', 'physics', 'chemistry', 'it'];
@@ -73,6 +75,7 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
   dailyGoal = 10,
   streak = 0,
   focusSignal = 0,
+  onOpenPractice,
 }) => {
   const { t, lang } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +116,10 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
     });
   };
 
-  const filteredSamples = STEM_SAMPLES.filter((s) => s.subject === subject).map((s) => localizeSample(s, lang));
+  const [mathTopic, setMathTopic] = useState<MathTopic | 'all'>('all');
+  const filteredSamples = STEM_SAMPLES.filter(
+    (s) => s.subject === subject && (subject !== 'calculus' || mathTopic === 'all' || (s.mathTopic ?? 'analysis') === mathTopic)
+  ).map((s) => localizeSample(s, lang));
   const showPreview = hasMathNotation(problemText);
 
   return (
@@ -176,6 +182,42 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
                 {t('intake.oneStep')}
               </span>
             </div>
+
+            {subject === 'calculus' && (
+              <div role="radiogroup" aria-label={t('mathTopics.aria')} className="-mt-2 flex flex-wrap gap-1.5">
+                {(['all', ...MATH_TOPICS] as const).map((topic) => {
+                  const active = mathTopic === topic;
+                  return (
+                    <button
+                      key={topic}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setMathTopic(topic)}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        active ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {t(`mathTopics.${topic}`)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {subject === 'it' && onOpenPractice && (
+              <div className="-mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3">
+                <Code2 className="h-5 w-5 shrink-0 text-blue-600" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-950">{t('practice.inStudioTitle')}</p>
+                  <p className="text-xs text-slate-600">{t('practice.inStudioDesc')}</p>
+                </div>
+                <button type="button" onClick={onOpenPractice} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
+                  {t('practice.openPractice')}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
 
             <div className="space-y-2">
               <label
@@ -426,7 +468,7 @@ export const ProblemIntake: React.FC<ProblemIntakeProps> = ({
               type="button"
               disabled={isLoading || isGeneratingProblem}
               onClick={() =>
-                onGeneratePractice({ subject, difficulty: 'standard' })
+                onGeneratePractice({ subject, difficulty: 'standard', topic: subject === 'calculus' && mathTopic !== 'all' ? mathTopic : undefined })
               }
               className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:text-blue-800 disabled:opacity-50 whitespace-nowrap shrink-0"
             >

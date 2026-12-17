@@ -1,8 +1,14 @@
 import type { Subject } from '../utils/socraticEngine';
 
+/** Branches inside the Mathematics subject (stored as subject 'calculus' for compatibility). */
+export type MathTopic = 'analysis' | 'geometry' | 'arithmetic' | 'algebra';
+export const MATH_TOPICS: MathTopic[] = ['analysis', 'geometry', 'arithmetic', 'algebra'];
+
 export interface StemSampleProblem {
   id: string;
   subject: Subject;
+  /** Only for mathematics problems. Missing means 'analysis'. */
+  mathTopic?: MathTopic;
   title: string;
   level: string;
   problemText: string;
@@ -35,6 +41,54 @@ export const STEM_SAMPLES: StemSampleProblem[] = [
     problemText:
       'Evaluate the definite integral $\\int_0^1 x e^{2x} \\, dx$ without using a calculator, showing each transformation clearly.',
     previewFormula: '\\int_0^1 x e^{2x}\\,dx',
+  },
+  {
+    id: 'math-geo-triangle-area',
+    subject: 'calculus',
+    mathTopic: 'geometry',
+    title: 'Triangle Area from Three Sides',
+    level: 'Plane Geometry · Triangles',
+    problemText:
+      'A triangle has sides $a = 13$, $b = 14$ and $c = 15$. Find its area, the radius $R$ of its circumscribed circle and the radius $r$ of its inscribed circle.',
+    previewFormula: 'S = \\sqrt{p(p-a)(p-b)(p-c)},\\; R = \\frac{abc}{4S}',
+  },
+  {
+    id: 'math-geo-circle-tangent',
+    subject: 'calculus',
+    mathTopic: 'geometry',
+    title: 'Tangent Line to a Circle',
+    level: 'Analytic Geometry · Circles',
+    problemText:
+      'Find the equations of the tangent lines to the circle $(x-1)^2 + (y+2)^2 = 25$ that pass through the point $M(8, -1)$.',
+    previewFormula: '(x-1)^2 + (y+2)^2 = 25,\\; M(8,-1)',
+  },
+  {
+    id: 'math-num-gcd-diophantine',
+    subject: 'calculus',
+    mathTopic: 'arithmetic',
+    title: 'Linear Diophantine Equation',
+    level: 'Number Theory · GCD & Bézout',
+    problemText:
+      'Find all integer solutions of $21x + 35y = 14$. Then find the solution with the smallest positive $x$.',
+    previewFormula: '21x + 35y = 14,\\; \\gcd(21, 35) = 7',
+  },
+  {
+    id: 'math-num-modular',
+    subject: 'calculus',
+    mathTopic: 'arithmetic',
+    title: 'Last Two Digits of a Power',
+    level: 'Number Theory · Modular Arithmetic',
+    problemText: 'Find the last two digits of $7^{2026}$, i.e. compute $7^{2026} \\bmod 100$.',
+    previewFormula: '7^{2026} \\bmod 100',
+  },
+  {
+    id: 'math-alg-quadratic-system',
+    subject: 'calculus',
+    mathTopic: 'algebra',
+    title: 'Symmetric System of Equations',
+    level: 'Algebra · Systems & Vieta',
+    problemText: 'Solve the system $x + y = 5$, $x^2 + y^2 = 13$ over the real numbers.',
+    previewFormula: 'x + y = 5,\\; x^2 + y^2 = 13',
   },
   {
     id: 'phys-inclined-plane',

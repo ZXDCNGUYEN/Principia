@@ -6,7 +6,9 @@
 import type { Lang } from '../i18n/core';
 
 export type NewsTag = 'feature' | 'update' | 'tip';
-export type NewsAction = 'studio' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler' | 'account';
+export type NewsAction =
+  | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
+  | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account';
 
 export interface NewsPost {
   id: string;
@@ -18,6 +20,54 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'lectures',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'lectures-cs',
+    title: {
+      en: 'New: Lectures for computer science, mathematics and physics',
+      vi: 'Mới: khu Bài giảng Tin học, Toán học và Vật lý',
+      zh: '新增：信息学、数学与物理讲义',
+    },
+    summary: {
+      en: '32 lectures: STL, prefix and suffix sums, backtracking, DP, graphs and convex hulls; key theorems and lemmas; classical, theoretical and quantum physics. Content is in Vietnamese for now.',
+      vi: '32 bài giảng: STL, prefix/suffix, quay lui, quy hoạch động, đồ thị, bao lồi; các định lý, bổ đề, công thức Toán; Vật lý cổ điển, lý thuyết và lượng tử.',
+      zh: '32 篇讲义：STL、前后缀和、回溯、动态规划、图论、凸包；数学定理与公式；经典、理论与量子物理。内容目前为越南语。',
+    },
+  },
+  {
+    id: 'code-practice',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'practice',
+    title: {
+      en: 'Code practice with an automatic judge',
+      vi: 'Luyện code có chấm bài tự động',
+      zh: '带自动评测的编程练习',
+    },
+    summary: {
+      en: 'Solve 12 programming problems checked against hidden tests. Write your code first; you choose the language (C++, Python, C or JavaScript) when you submit.',
+      vi: 'Giải 12 bài lập trình được chấm bằng bộ test ẩn. Viết code trước, khi nộp bài mới chọn ngôn ngữ (C++, Python, C hoặc JavaScript).',
+      zh: '完成 12 道编程题，由隐藏测试自动评测。先写代码，提交时再选择语言（C++、Python、C 或 JavaScript）。',
+    },
+  },
+  {
+    id: 'math-tools',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'geometry',
+    title: {
+      en: 'Three new math tools: geometry board, numeric solver, LaTeX calculus',
+      vi: 'Ba công cụ Toán mới: Vẽ hình, Giải số, Giải tích LaTeX',
+      zh: '三个新数学工具：几何画板、数值求解、LaTeX 微积分',
+    },
+    summary: {
+      en: 'Build GeoGebra-style constructions, solve equations and systems numerically, and type LaTeX to get derivatives, antiderivatives, limits and Taylor series.',
+      vi: 'Dựng hình như GeoGebra, giải phương trình và hệ phương trình bằng số, gõ LaTeX để tính đạo hàm, nguyên hàm, giới hạn và khai triển Taylor.',
+      zh: '像 GeoGebra 一样作图，数值求解方程与方程组，输入 LaTeX 求导数、原函数、极限和泰勒展开。',
+    },
+  },
   {
     id: 'home-and-areas',
     date: '2026-12-17',

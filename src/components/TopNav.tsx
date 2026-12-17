@@ -9,7 +9,9 @@ import { PrincipiaLogo } from './PrincipiaLogo';
 import { PALETTES, useTheme } from '../theme/ThemeContext';
 import { GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type GroupId, type NavGroup, type PageKey } from '../navigation';
 
-export type ActiveView = 'home' | 'studio' | 'library' | 'graph' | 'compiler' | 'history' | 'progress' | 'settings';
+export type ActiveView =
+  | 'home' | 'studio' | 'practice' | 'library' | 'graph' | 'compiler' | 'geometry' | 'numeric' | 'latex'
+  | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings';
 
 interface TopNavProps {
   activePage: PageKey;
@@ -497,17 +499,17 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
       </div>
 
       {/* Mobile / tablet: home + areas */}
-      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-4 border-t border-slate-100 px-1 lg:hidden">
+      <nav aria-label={t('nav.mobileNav')} className="grid grid-cols-5 border-t border-slate-100 px-1 lg:hidden">
         <button
           type="button"
           onClick={() => onOpenPage('home')}
           aria-current={activePage === 'home' ? 'page' : undefined}
-          className={`inline-flex items-center justify-center gap-1 truncate border-b-2 px-0.5 py-2.5 text-[12px] font-medium sm:text-xs ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-2 text-[11px] font-medium sm:flex-row sm:gap-1 sm:text-xs ${
             activePage === 'home' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600'
           }`}
         >
           <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {t('nav.home')}
+          <span className="max-w-full truncate">{t('nav.home')}</span>
         </button>
         {menuGroups.map((g) => {
           const Icon = g.icon;
@@ -518,12 +520,12 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
               type="button"
               onClick={() => openGroup(g.id)}
               aria-current={active ? 'true' : undefined}
-              className={`inline-flex items-center justify-center gap-1 truncate border-b-2 px-0.5 py-2.5 text-[12px] font-medium sm:text-xs ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-0.5 border-b-2 px-0.5 py-2 text-[11px] font-medium sm:flex-row sm:gap-1 sm:text-xs ${
                 active ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {t(GROUP_LABEL_KEY[g.id])}
+              <span className="max-w-full truncate">{t(GROUP_LABEL_KEY[g.id])}</span>
             </button>
           );
         })}

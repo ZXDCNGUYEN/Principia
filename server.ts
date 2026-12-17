@@ -61,7 +61,7 @@ const TUTOR_RESPONSE_SCHEMA = {
   properties: {
     subject: {
       type: Type.STRING,
-      description: 'Detected STEM subject: calculus, physics, chemistry, or it.',
+      description: 'Detected STEM subject: calculus (= any mathematics: calculus, geometry, arithmetic/number theory, algebra), physics, chemistry, or it.',
     },
     topicTitle: {
       type: Type.STRING,
@@ -140,7 +140,7 @@ const GENERATED_PROBLEM_SCHEMA = {
   properties: {
     subject: {
       type: Type.STRING,
-      description: 'One of: calculus, physics, chemistry, or it.',
+      description: 'One of: calculus (= any mathematics: calculus, geometry, arithmetic/number theory, algebra), physics, chemistry, or it.',
     },
     title: {
       type: Type.STRING,
@@ -254,7 +254,7 @@ app.post('/api/tutor/step', async (req, res) => {
     );
 
     const contextSummaryLines = [
-      `Subject selected by student: ${subject}`,
+      `Subject selected by student: ${subject === 'calculus' ? 'mathematics (calculus, geometry, arithmetic/number theory or algebra)' : subject}`,
       `Action requested: ${actionIntent}`,
       `Problem statement: ${body.problemText?.trim() || '(See attached problem image)'}`,
     ];
@@ -392,7 +392,12 @@ app.post('/api/tutor/generate-problem', async (req, res) => {
         ? body.difficulty
         : 'standard';
 
-    const subjectPromptLabel = subject === 'it' ? 'Information Technology & Computer Science' : subject;
+    const subjectPromptLabel =
+      subject === 'it'
+        ? 'Information Technology & Computer Science'
+        : subject === 'calculus'
+          ? 'mathematics (calculus, geometry, arithmetic/number theory or algebra)'
+          : subject;
     const promptLines = [
       `Create one original ${subjectPromptLabel} homework problem at the ${difficulty} level.`,
       body.topic?.trim() ? `Focus on topic: ${body.topic.trim()}.` : '',

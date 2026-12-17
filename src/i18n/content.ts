@@ -18,6 +18,33 @@ const SAMPLE_TEXT: Record<Exclude<Lang, 'en'>, Record<string, SampleText>> = {
       problemText:
         'Nước được bơm vào một bể hình nón đặt ngược có chiều cao $12\\text{ m}$ và bán kính đáy $4\\text{ m}$ với tốc độ $3\\text{ m}^3/\\text{min}$. Mực nước dâng lên nhanh như thế nào khi nước sâu $6\\text{ m}$?',
     },
+    'math-geo-triangle-area': {
+      title: 'Diện tích tam giác biết ba cạnh',
+      level: 'Hình học phẳng · Tam giác',
+      problemText:
+        'Tam giác có ba cạnh $a = 13$, $b = 14$, $c = 15$. Tính diện tích, bán kính $R$ đường tròn ngoại tiếp và bán kính $r$ đường tròn nội tiếp.',
+    },
+    'math-geo-circle-tangent': {
+      title: 'Tiếp tuyến của đường tròn',
+      level: 'Hình học giải tích · Đường tròn',
+      problemText:
+        'Viết phương trình các tiếp tuyến của đường tròn $(x-1)^2 + (y+2)^2 = 25$ đi qua điểm $M(8, -1)$.',
+    },
+    'math-num-gcd-diophantine': {
+      title: 'Phương trình Diophantine bậc nhất',
+      level: 'Số học · ƯCLN & Bézout',
+      problemText: 'Tìm mọi nghiệm nguyên của $21x + 35y = 14$. Sau đó tìm nghiệm có $x$ dương nhỏ nhất.',
+    },
+    'math-num-modular': {
+      title: 'Hai chữ số tận cùng của một lũy thừa',
+      level: 'Số học · Đồng dư',
+      problemText: 'Tìm hai chữ số tận cùng của $7^{2026}$, tức là tính $7^{2026} \\bmod 100$.',
+    },
+    'math-alg-quadratic-system': {
+      title: 'Hệ phương trình đối xứng',
+      level: 'Đại số · Hệ phương trình & Vi-ét',
+      problemText: 'Giải hệ $x + y = 5$, $x^2 + y^2 = 13$ trên tập số thực.',
+    },
     'calc-int-by-parts': {
       title: 'Tích phân xác định bằng đổi biến & từng phần',
       level: 'Giải tích II · Tích phân',
@@ -67,6 +94,31 @@ const SAMPLE_TEXT: Record<Exclude<Lang, 'en'>, Record<string, SampleText>> = {
       level: 'AP 微积分 BC · 导数',
       problemText:
         '水以 $3\\text{ m}^3/\\text{min}$ 的速率注入一个高 $12\\text{ m}$、底面半径 $4\\text{ m}$ 的倒圆锥形水箱。当水深为 $6\\text{ m}$ 时，水面上升的速度是多少？',
+    },
+    'math-geo-triangle-area': {
+      title: '已知三边求三角形面积',
+      level: '平面几何 · 三角形',
+      problemText: '三角形三边为 $a = 13$、$b = 14$、$c = 15$。求其面积、外接圆半径 $R$ 和内切圆半径 $r$。',
+    },
+    'math-geo-circle-tangent': {
+      title: '圆的切线',
+      level: '解析几何 · 圆',
+      problemText: '求过点 $M(8, -1)$ 且与圆 $(x-1)^2 + (y+2)^2 = 25$ 相切的直线方程。',
+    },
+    'math-num-gcd-diophantine': {
+      title: '一次不定方程',
+      level: '数论 · 最大公约数与裴蜀定理',
+      problemText: '求 $21x + 35y = 14$ 的所有整数解，并求出 $x$ 为最小正数的解。',
+    },
+    'math-num-modular': {
+      title: '幂的末两位',
+      level: '数论 · 同余',
+      problemText: '求 $7^{2026}$ 的末两位数字，即计算 $7^{2026} \\bmod 100$。',
+    },
+    'math-alg-quadratic-system': {
+      title: '对称方程组',
+      level: '代数 · 方程组与韦达定理',
+      problemText: '在实数范围内解方程组 $x + y = 5$，$x^2 + y^2 = 13$。',
     },
     'calc-int-by-parts': {
       title: '用换元与分部积分求定积分',

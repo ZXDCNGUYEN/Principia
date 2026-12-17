@@ -30,7 +30,7 @@ const TAG_STYLE: Record<NewsTag, { icon: React.ComponentType<{ className?: strin
   tip: { icon: Lightbulb, cls: 'bg-amber-50 text-amber-800 ring-amber-200', key: 'home.tagTip' },
 };
 
-const GROUP_DESC = { learn: 'home.learnDesc', library: 'home.libraryDesc', tools: 'home.toolsDesc' } as const;
+const GROUP_DESC = { learn: 'home.learnDesc', lectures: 'home.lecturesDesc', library: 'home.libraryDesc', tools: 'home.toolsDesc' } as const;
 
 const SectionHeading: React.FC<{ title: string; subtitle?: string; aside?: React.ReactNode }> = ({ title, subtitle, aside }) => (
   <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -203,7 +203,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* ------------------------------ Areas ------------------------------ */}
         <section>
           <SectionHeading title={t('home.areasTitle')} subtitle={t('home.areasSubtitle')} />
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {NAV_GROUPS.filter((g) => g.inMenu).map((g) => {
               const Icon = g.icon;
               return (

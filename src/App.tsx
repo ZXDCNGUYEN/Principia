@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from './auth/AuthContext';
 import { friendlyName } from './auth/api';
 import { AuthModal } from './components/AuthModal';
@@ -19,6 +19,17 @@ import { SocraticWorkbench } from './components/SocraticWorkbench';
 import { useToast } from './components/Toasts';
 import { SiteFooter } from './components/SiteFooter';
 import { TopNav, type ActiveView } from './components/TopNav';
+import type { LectureSubject } from './data/lectures/types';
+
+const CodePracticeView = lazy(() => import('./components/CodePracticeView').then((m) => ({ default: m.CodePracticeView })));
+const GeometryView = lazy(() => import('./components/GeometryView').then((m) => ({ default: m.GeometryView })));
+const NumericSolverView = lazy(() => import('./components/NumericSolverView'));
+const LatexSolverView = lazy(() => import('./components/LatexSolverView'));
+const LectureView = lazy(() => import('./components/LectureView'));
+
+const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics' };
+const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics' };
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -45,12 +56,16 @@ const GUEST_ACTIVE_KEY = 'principia_socratic_active_id_v1';
 const GUEST_GOAL_KEY = 'principia_daily_goal_v1';
 const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : `principia_u_${owner}_active_v1`);
 
-const VIEWS: ActiveView[] = ['home', 'studio', 'library', 'graph', 'compiler', 'history', 'progress', 'settings'];
+const VIEWS: ActiveView[] = [
+  'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
+  'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings',
+];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
-function readHash(): { view: ActiveView; section: SettingsSection; libraryTab: LibraryTab } {
+function readHash(): { view: ActiveView; section: SettingsSection; libraryTab: LibraryTab; sub?: string } {
   const [view, section] = window.location.hash.replace(/^#\/?/, '').split('/');
   return {
+    sub: section ? decodeURIComponent(section) : undefined,
     view: VIEWS.includes(view as ActiveView) ? (view as ActiveView) : 'home',
     section: SETTINGS_SECTIONS.includes(section as SettingsSection) ? (section as SettingsSection) : 'basic',
     libraryTab: section === 'formulas' ? 'formulas' : 'samples',
@@ -78,6 +93,9 @@ export default function App() {
   const [reasoningMode, setReasoningMode] = useState<ReasoningMode>('standard');
   const [graphSeedExpression, setGraphSeedExpression] = useState<string>('x^3 - 3x');
   const [libraryTab, setLibraryTab] = useState<LibraryTab>(initialRoute.libraryTab);
+  const [subRoute, setSubRoute] = useState<string | undefined>(
+    SUB_ROUTE_VIEWS.includes(initialRoute.view) ? initialRoute.sub : undefined
+  );
   const [compilerSeed, setCompilerSeed] = useState<CompilerSeedRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ProblemSession | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -105,8 +123,9 @@ export default function App() {
 
   /* ----------------------------- routing ----------------------------- */
 
-  const navigate = useCallback((view: ActiveView) => {
+  const navigate = useCallback((view: ActiveView, sub?: string) => {
     setActiveView(view);
+    setSubRoute(sub);
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -132,17 +151,20 @@ export default function App() {
           ? `#library/${libraryTab}`
           : activeView === 'home'
             ? ''
-            : `#${activeView}`;
+            : SUB_ROUTE_VIEWS.includes(activeView) && subRoute
+              ? `#${activeView}/${encodeURIComponent(subRoute)}`
+              : `#${activeView}`;
     if (window.location.hash !== hash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
     }
-  }, [activeView, settingsSection, libraryTab]);
+  }, [activeView, settingsSection, libraryTab, subRoute]);
 
   useEffect(() => {
     const onHash = () => {
       const route = readHash();
       setActiveView(route.view);
       setSettingsSection(route.section);
+      setSubRoute(SUB_ROUTE_VIEWS.includes(route.view) ? route.sub : undefined);
       if (route.view === 'library') setLibraryTab(route.libraryTab);
     };
     window.addEventListener('hashchange', onHash);
@@ -487,6 +509,17 @@ export default function App() {
 
   const [intakeFocusSignal, setIntakeFocusSignal] = useState(0);
 
+  const askTutorWith = (subj: Subject, prompt: string) => {
+    setSubject(subj);
+    setProblemText(prompt);
+    setImageDataUrl(undefined);
+    setActiveSession(null);
+    navigate('studio');
+    void startSessionWith({ subj, text: prompt });
+  };
+  const LECTURE_TUTOR_SUBJECT: Record<LectureSubject, Subject> = { cs: 'it', math: 'calculus', physics: 'physics' };
+  const lectureSubject = LECTURE_SUBJECT[activeView];
+
   const handleNewProblem = () => {
     setActiveSession(null);
     setErrorMessage(null);
@@ -549,6 +582,7 @@ export default function App() {
         {activeView === 'studio' && !activeSession && (
           <ProblemIntake
             focusSignal={intakeFocusSignal}
+            onOpenPractice={() => navigate('practice')}
             subject={subject}
             onSubjectChange={setSubject}
             problemText={problemText}
@@ -663,6 +697,28 @@ export default function App() {
             }}
           />
         )}
+
+        <Suspense fallback={<div className="mx-auto max-w-5xl px-6 py-16 text-center text-sm text-slate-500">…</div>}>
+          {activeView === 'practice' && (
+            <CodePracticeView
+              initialProblemId={subRoute}
+              onOpenLecture={(id) => navigate('lectures-cs', id)}
+              onAskTutor={(prompt) => askTutorWith('it', prompt)}
+            />
+          )}
+          {activeView === 'geometry' && <GeometryView />}
+          {activeView === 'numeric' && <NumericSolverView />}
+          {activeView === 'latex' && <LatexSolverView onAskTutor={(prompt) => askTutorWith('calculus', prompt)} />}
+          {lectureSubject && (
+            <LectureView
+              subject={lectureSubject}
+              lectureId={subRoute}
+              onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)}
+              onOpenPractice={(id) => navigate('practice', id)}
+              onAskTutor={(subj, prompt) => askTutorWith(LECTURE_TUTOR_SUBJECT[subj], prompt)}
+            />
+          )}
+        </Suspense>
 
         {activeView === 'history' && (
           <SessionHistoryView

@@ -12,7 +12,8 @@ import { ADMIN_PAGES, GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type
 export type ActiveView =
   | 'home' | 'studio' | 'practice' | 'library' | 'graph' | 'compiler' | 'geometry' | 'numeric' | 'latex'
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
-  | 'roadmap' | 'leaderboard' | 'submissions' | 'profile';
+  | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
+  | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen';
 
 interface TopNavProps {
   activePage: PageKey;

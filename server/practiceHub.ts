@@ -61,9 +61,17 @@ interface QuizRecord {
   attempts: number;
 }
 
+interface ExerciseRecord {
+  best: number;
+  at: string;
+  subject: string;
+  attempts: number;
+}
+
 interface UserProgress {
   lectures: Record<string, string>;
   quizzes: Record<string, QuizRecord>;
+  exercises?: Record<string, ExerciseRecord>;
   days: string[];
 }
 
@@ -200,6 +208,29 @@ export class PracticeHub {
     return this.store.resolveToken(bearer(req))?.user ?? null;
   }
 
+  /** Saves an AI-graded exercise score; points = best score (0–10) per exercise. */
+  recordExercise(userId: string, exerciseId: string, subject: string, score: number): { gained: number; best: number } {
+    const p = this.prog(userId);
+    p.exercises ??= {};
+    const prev = p.exercises[exerciseId];
+    const at = new Date().toISOString();
+    let gained = 0;
+    if (!prev) {
+      p.exercises[exerciseId] = { best: score, at, subject, attempts: 1 };
+      gained = Math.round(score);
+    } else {
+      prev.attempts++;
+      if (score > prev.best) {
+        gained = Math.round(score) - Math.round(prev.best);
+        prev.best = score;
+        prev.at = at;
+      }
+    }
+    this.touchDay(userId);
+    this.save();
+    return { gained, best: p.exercises[exerciseId].best };
+  }
+
   /** Removes everything about a deleted account. */
   forgetUser(userId: string) {
     delete this.data.users[userId];
@@ -228,6 +259,7 @@ export class PracticeHub {
     if (p) {
       for (const at of Object.values(p.lectures)) if (Date.parse(at) >= since) pts += LECTURE_POINTS;
       for (const q of Object.values(p.quizzes)) if (Date.parse(q.at) >= since) pts += q.best * QUIZ_POINTS_PER_CORRECT;
+      for (const e of Object.values(p.exercises ?? {})) if (Date.parse(e.at) >= since) pts += Math.round(e.best);
     }
     return pts;
   }
@@ -243,6 +275,7 @@ export class PracticeHub {
     const quizzes = Object.values(p.quizzes);
     const langs = new Set(mine.filter((s) => s.verdict === 'AC').map((s) => s.language));
     const hardSolved = [...solved.keys()].filter((id) => this.difficulty.get(id) === 'hard').length;
+    const exercises = Object.values(p.exercises ?? {});
     return {
       points: this.pointsOf(userId, 0, solved),
       solved: solved.size,
@@ -257,6 +290,8 @@ export class PracticeHub {
       quizzes: quizzes.length,
       quizPerfect: quizzes.filter((q) => q.best === q.total).length,
       languages: langs.size,
+      exercises: exercises.length,
+      exercisesGood: exercises.filter((e) => e.best >= 8).length,
       hardSolved,
       days,
     };
@@ -278,6 +313,7 @@ export class PracticeHub {
       ['reader-all', stats.lectures, totalLectures],
       ['quiz-5', stats.quizzes, 5],
       ['quiz-perfect-10', stats.quizPerfect, 10],
+      ['exercise-10', stats.exercisesGood, 10],
     ];
     return defs.map(([id, progress, goal]) => ({ id, earned: progress >= goal, progress: Math.min(progress, goal), goal }));
   }
@@ -422,6 +458,49 @@ export class PracticeHub {
         res.json({ submission, gained, ...outcome });
       } catch (err) {
         res.status(500).json({ error: 'judge_failed', detail: err instanceof Error ? err.message.slice(0, 300) : '' });
+      }
+    });
+
+    /* Test generator / stress tester: run one program on many inputs. */
+    app.post('/api/testgen/run', json, async (req: Request, res: Response) => {
+      const body = (req.body ?? {}) as { language?: unknown; code?: unknown; inputs?: unknown };
+      const language = body.language as JudgeLanguage;
+      const code = typeof body.code === 'string' ? body.code : '';
+      const inputs = Array.isArray(body.inputs) ? body.inputs.filter((x): x is string => typeof x === 'string') : [];
+      if (!LANGS.includes(language)) return void res.status(400).json({ error: 'bad_language' });
+      if (!code.trim() || Buffer.byteLength(code, 'utf-8') > MAX_CODE_BYTES) return void res.status(400).json({ error: 'bad_code' });
+      if (!inputs.length || inputs.length > 50) return void res.status(400).json({ error: 'bad_inputs' });
+      if (inputs.reduce((n, x) => n + x.length, 0) > 6 * 1024 * 1024) return void res.status(413).json({ error: 'too_large' });
+      const user = this.userOf(req);
+      const who = `tg|${user?.id ?? String(res.locals.adminVisitorId ?? req.ip ?? 'anon')}`;
+      const last = this.lastSubmit.get(who) ?? 0;
+      if (Date.now() - last < 2500) return void res.status(429).json({ error: 'rate_limited', retryAfterMs: 2500 - (Date.now() - last) });
+      if (this.queued >= MAX_QUEUE) return void res.status(503).json({ error: 'judge_busy' });
+      this.lastSubmit.set(who, Date.now());
+      try {
+        const result = await this.enqueue(() =>
+          compileAndExecuteCode({
+            language,
+            code,
+            maxOutputBytes: 2 * 1024 * 1024,
+            testCases: inputs.map((stdin, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}`, stdin, expectedOutput: '' })),
+          })
+        );
+        if (result.phase === 'compile' && !result.ok) {
+          return void res.json({ compileError: (result.compileOutput || result.stderr).slice(0, 4000), outputs: [] });
+        }
+        res.json({
+          compileError: '',
+          outputs: (result.testResults ?? []).map((r) => ({
+            stdout: r.actualOutput,
+            stderr: r.stderr.slice(0, 2000),
+            exitCode: r.exitCode,
+            timedOut: r.timedOut,
+            ms: Math.round(r.durationMs),
+          })),
+        });
+      } catch (err) {
+        res.status(500).json({ error: 'run_failed', detail: err instanceof Error ? err.message.slice(0, 300) : '' });
       }
     });
 

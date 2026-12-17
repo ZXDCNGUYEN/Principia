@@ -60,8 +60,10 @@ function runSubprocess(
     env: NodeJS.ProcessEnv;
     stdin?: string;
     timeoutMs: number;
+    maxOutputBytes?: number;
   }
 ): Promise<SpawnOutcome> {
+  const MAX_OUT = options.maxOutputBytes ?? MAX_OUTPUT_BYTES;
   return new Promise((resolve, reject) => {
     const start = Date.now();
     const child = spawn(command, args, {
@@ -85,8 +87,8 @@ function runSubprocess(
     }, options.timeoutMs);
 
     child.stdout.on('data', (chunk: Buffer) => {
-      if (stdoutBytes < MAX_OUTPUT_BYTES) {
-        const remaining = MAX_OUTPUT_BYTES - stdoutBytes;
+      if (stdoutBytes < MAX_OUT) {
+        const remaining = MAX_OUT - stdoutBytes;
         const slice = chunk.length > remaining ? chunk.subarray(0, remaining) : chunk;
         stdoutChunks.push(slice);
         stdoutBytes += slice.length;
@@ -97,8 +99,8 @@ function runSubprocess(
     });
 
     child.stderr.on('data', (chunk: Buffer) => {
-      if (stderrBytes < MAX_OUTPUT_BYTES) {
-        const remaining = MAX_OUTPUT_BYTES - stderrBytes;
+      if (stderrBytes < MAX_OUT) {
+        const remaining = MAX_OUT - stderrBytes;
         const slice = chunk.length > remaining ? chunk.subarray(0, remaining) : chunk;
         stderrChunks.push(slice);
         stderrBytes += slice.length;
@@ -226,6 +228,8 @@ export async function compileAndExecuteCode(input: {
   testCases?: CompilerTestCase[];
   /** Stop at the first failing test (online-judge style). */
   stopOnFirstFailure?: boolean;
+  /** Output cap per run (default 64 KB); the test generator needs more. */
+  maxOutputBytes?: number;
 }): Promise<CompilerRunResult> {
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'principia-compile-'));
   const childEnv = buildSanitizedChildEnv(workDir);
@@ -297,6 +301,7 @@ export async function compileAndExecuteCode(input: {
           env: childEnv,
           stdin: tc.stdin,
           timeoutMs: RUN_TIMEOUT_MS,
+          maxOutputBytes: input.maxOutputBytes,
         });
         totalDuration += res.durationMs;
         const evaluated = evaluateTestCaseResult(tc, res);

@@ -60,7 +60,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void; onAc
       const hint = t(`navDesc.${p.key}`);
       out.push({ key: `p-${p.key}`, group: 'pages', title, hint, haystack: fold(`${title} ${hint} ${p.key}`), action: { kind: 'page', page: p.key } });
     }
-    const subjLabel: Record<LectureSubject, string> = { cs: t('nav.lecturesCs'), math: t('nav.lecturesMath'), physics: t('nav.lecturesPhysics') };
+    const subjLabel: Record<LectureSubject, string> = { cs: t('nav.lecturesCs'), math: t('nav.lecturesMath'), physics: t('nav.lecturesPhysics'), chemistry: t('nav.lecturesChem') };
     for (const l of lectures) {
       const title = lang === 'vi' ? l.title.vi : l.title.en;
       out.push({ key: `l-${l.id}`, group: 'lectures', title, hint: subjLabel[l.subject], haystack: fold(`${l.title.vi} ${l.title.en} ${l.summary.vi} ${l.summary.en} ${l.id}`), action: { kind: 'lecture', subject: l.subject, id: l.id } });

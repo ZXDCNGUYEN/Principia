@@ -12,6 +12,7 @@ import { AccountStore } from './server/accountStore.ts';
 import { registerAccountRoutes } from './server/accountRoutes.ts';
 import { AdminHub } from './server/adminHub.ts';
 import { PracticeHub } from './server/practiceHub.ts';
+import { ExerciseHub } from './server/exerciseHub.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -86,6 +87,71 @@ function getKeyPool(): GeminiKeyPool {
 }
 
 const sharedKeyPool = getKeyPool();
+
+const EXERCISE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING, description: 'Short title of the exercise (3 to 8 words).' },
+    topic: { type: Type.STRING, description: 'Topic / chapter name.' },
+    statement: { type: Type.STRING, description: 'Full problem statement; math in $...$ LaTeX.' },
+    answer: { type: Type.STRING, description: 'Final answer(s) only, short; math in $...$.' },
+    solution: { type: Type.STRING, description: 'Complete step-by-step reference solution; math in $...$.' },
+  },
+  required: ['title', 'topic', 'statement', 'answer', 'solution'],
+};
+
+const GRADE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    score: { type: Type.NUMBER, description: 'Score from 0 to 10 (steps of 0.5).' },
+    verdict: { type: Type.STRING, description: 'One of: correct, partial, incorrect.' },
+    finalAnswerCorrect: { type: Type.BOOLEAN },
+    summary: { type: Type.STRING, description: 'Two or three sentence overall comment.' },
+    steps: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: { ok: { type: Type.BOOLEAN }, comment: { type: Type.STRING } },
+        required: ['ok', 'comment'],
+      },
+      description: 'Comments on the main steps of the student work, in order.',
+    },
+    advice: { type: Type.STRING, description: 'What to review or practise next.' },
+  },
+  required: ['score', 'verdict', 'finalAnswerCorrect', 'summary', 'steps', 'advice'],
+};
+
+const exerciseHub = new ExerciseHub(
+  path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')),
+  accountStore,
+  {
+    ai: sharedKeyPool.hasKeys()
+      ? async ({ system, prompt, schema, image, deep }) => {
+          const response = await sharedKeyPool.executeWithFailover((apiKey) =>
+            createGeminiClientForKey(apiKey).models.generateContent({
+              model: GEMINI_FLASH_MODEL,
+              contents: [
+                {
+                  role: 'user',
+                  parts: [{ text: prompt }, ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.data } }] : [])],
+                },
+              ],
+              config: {
+                systemInstruction: system,
+                responseMimeType: 'application/json',
+                responseSchema: schema as typeof GRADE_SCHEMA,
+                thinkingConfig: { thinkingLevel: deep ? ThinkingLevel.HIGH : ThinkingLevel.LOW },
+              },
+            })
+          );
+          return response.text ?? '';
+        }
+      : null,
+    schemas: { exercise: EXERCISE_SCHEMA, grade: GRADE_SCHEMA },
+    recordScore: (userId, id, subject, score) => practiceHub.recordExercise(userId, id, subject, score),
+  }
+);
+exerciseHub.register(app);
 
 const TUTOR_RESPONSE_SCHEMA = {
   type: Type.OBJECT,

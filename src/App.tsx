@@ -34,10 +34,17 @@ const SubmissionsView = lazy(() => import('./components/CommunityViews').then((m
 const ProfileView = lazy(() => import('./components/CommunityViews').then((m) => ({ default: m.ProfileView })));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const FeedbackDialog = lazy(() => import('./components/FeedbackDialog'));
+const CurriculumView = lazy(() => import('./components/CurriculumView'));
+const ExercisesView = lazy(() => import('./components/ExercisesView').then((m) => ({ default: m.ExercisesView })));
+const TestGenView = lazy(() => import('./components/TestGenView'));
 
-const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics' };
-const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics' };
-const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'submissions', 'profile'];
+import type { ExercisePreset } from './components/ExercisesView';
+import type { CurSubject } from './data/curriculum';
+
+const CUR_TUTOR_SUBJECT: Record<CurSubject, Subject> = { math: 'calculus', cs: 'it', science: 'physics', physics: 'physics', chemistry: 'chemistry' };
+const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics', chemistry: 'lectures-chem' };
+const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics', 'lectures-chem': 'chemistry' };
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'submissions', 'profile'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -67,7 +74,7 @@ const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : 
 const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
-  'roadmap', 'leaderboard', 'submissions', 'profile',
+  'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -96,6 +103,7 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(initialRoute.section);
   const [subject, setSubject] = useState<Subject>('calculus');
+  const [exercisePreset, setExercisePreset] = useState<ExercisePreset | undefined>(undefined);
   const [problemText, setProblemText] = useState('');
   const [imageDataUrl, setImageDataUrl] = useState<string | undefined>(undefined);
   const [hintStyle, setHintStyle] = useState<HintStyle>('socratic');
@@ -575,7 +583,7 @@ export default function App() {
     navigate('studio');
     void startSessionWith({ subj, text: prompt });
   };
-  const LECTURE_TUTOR_SUBJECT: Record<LectureSubject, Subject> = { cs: 'it', math: 'calculus', physics: 'physics' };
+  const LECTURE_TUTOR_SUBJECT: Record<LectureSubject, Subject> = { cs: 'it', math: 'calculus', physics: 'physics', chemistry: 'chemistry' };
   const lectureSubject = LECTURE_SUBJECT[activeView];
 
   const handleNewProblem = () => {
@@ -780,7 +788,19 @@ export default function App() {
             />
           )}
           {activeView === 'roadmap' && (
-            <RoadmapView onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)} onOpenPractice={(id) => navigate('practice', id)} />
+            <RoadmapView
+              onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)}
+              onOpenPractice={(id) => navigate('practice', id)}
+              onOpenCurriculum={(grade, subj) => {
+                localStorage.setItem('principia_cur_grade_v1', String(grade));
+                localStorage.setItem('principia_cur_subject_v1', subj);
+                navigate('curriculum');
+              }}
+              onOpenExercises={(subj, track) => {
+                setExercisePreset({ subject: subj, track, nonce: Date.now() });
+                navigate('exercises');
+              }}
+            />
           )}
           {activeView === 'leaderboard' && (
             <LeaderboardView onOpenProfile={(u) => navigate('profile', u)} onOpenPractice={() => navigate('practice')} />
@@ -800,6 +820,18 @@ export default function App() {
           {activeView === 'numeric' && <NumericSolverView />}
           {activeView === 'latex' && <LatexSolverView onAskTutor={(prompt) => askTutorWith('calculus', prompt)} />}
           {activeView === 'admin' && <AdminView />}
+          {activeView === 'curriculum' && (
+            <CurriculumView
+              onAskTutor={(subj, prompt) => askTutorWith(CUR_TUTOR_SUBJECT[subj], prompt)}
+              onPractice={(subj, grade, topic) => {
+                setExercisePreset({ subject: subj === 'chemistry' ? 'chemistry' : subj === 'math' ? 'math' : 'physics', grade, topic, nonce: Date.now() });
+                navigate('exercises');
+              }}
+              onOpenCodePractice={() => navigate('practice')}
+            />
+          )}
+          {activeView === 'exercises' && <ExercisesView preset={exercisePreset} />}
+          {activeView === 'testgen' && <TestGenView />}
           {lectureSubject && (
             <LectureView
               subject={lectureSubject}

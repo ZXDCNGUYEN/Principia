@@ -9,11 +9,12 @@ import { CODE_PROBLEMS } from '../data/codeProblems';
 
 const S = {
   vi: {
-    heading: { cs: 'Bài giảng Tin học', math: 'Bài giảng Toán học', physics: 'Bài giảng Vật lý' },
+    heading: { cs: 'Bài giảng Tin học', math: 'Bài giảng Toán học', physics: 'Bài giảng Vật lý', chemistry: 'Chuyên đề Hóa học' },
     intro: {
       cs: 'Các kỹ thuật cài đặt và chiến lược thuật toán hay gặp trong lập trình thi đấu, kèm code C++ mẫu.',
       math: 'Định lý, bổ đề và công thức quan trọng, có chứng minh ngắn và ví dụ.',
       physics: 'Từ vật lý cổ điển đến vật lý lý thuyết và lượng tử, đi qua các định luật nền tảng.',
+      chemistry: 'Chuyên đề Hóa học cho học sinh chuyên: hóa đại cương, hóa lý và cơ chế hữu cơ.',
     },
     level: ['Cơ bản', 'Trung bình', 'Nâng cao'],
     contents: 'Mục lục', allLectures: 'Tất cả bài giảng', prev: 'Bài trước', next: 'Bài tiếp',
@@ -23,11 +24,12 @@ const S = {
     markDone: 'Đánh dấu đã học', doneLabel: 'Đã học xong', progress: 'Đã học {d}/{n} bài',
   },
   en: {
-    heading: { cs: 'Computer science lectures', math: 'Mathematics lectures', physics: 'Physics lectures' },
+    heading: { cs: 'Computer science lectures', math: 'Mathematics lectures', physics: 'Physics lectures', chemistry: 'Chemistry topics' },
     intro: {
       cs: 'Implementation techniques and algorithm paradigms from competitive programming, with C++ code.',
       math: 'Key theorems, lemmas and formulas with short proofs and examples.',
       physics: 'From classical physics to theoretical and quantum physics, through the fundamental laws.',
+      chemistry: 'Advanced chemistry: general, physical and organic mechanisms.',
     },
     level: ['Beginner', 'Intermediate', 'Advanced'],
     contents: 'Contents', allLectures: 'All lectures', prev: 'Previous', next: 'Next',
@@ -37,11 +39,12 @@ const S = {
     markDone: 'Mark as studied', doneLabel: 'Studied', progress: '{d} of {n} lectures studied',
   },
   zh: {
-    heading: { cs: '信息学讲义', math: '数学讲义', physics: '物理讲义' },
+    heading: { cs: '信息学讲义', math: '数学讲义', physics: '物理讲义', chemistry: '化学专题' },
     intro: {
       cs: '竞赛编程中常见的实现技巧与算法范式，附 C++ 代码。',
       math: '重要的定理、引理和公式，附简短证明与例题。',
       physics: '从经典物理到理论物理与量子物理的基本定律。',
+      chemistry: '面向竞赛的化学专题：普通化学、物理化学与有机反应机理。',
     },
     level: ['基础', '中级', '进阶'],
     contents: '目录', allLectures: '全部讲义', prev: '上一篇', next: '下一篇',
@@ -55,7 +58,10 @@ const S = {
 type Block =
   | { kind: 'text'; text: string }
   | { kind: 'callout'; text: string }
-  | { kind: 'list'; ordered: boolean; items: string[] };
+  | { kind: 'list'; ordered: boolean; items: string[] }
+  | { kind: 'table'; head: string[]; rows: string[][] };
+
+const splitRow = (line: string) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
 
 interface Section {
   heading: string;
@@ -92,6 +98,14 @@ export function parseLectureBody(body: string): Section[] {
       const buf: string[] = [];
       while (i < lines.length && lines[i].startsWith('>')) buf.push(lines[i++].replace(/^>\s?/, ''));
       cur.blocks.push({ kind: 'callout', text: buf.join('\n') });
+      continue;
+    }
+    if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?\s*$/.test(lines[i + 1])) {
+      const head = splitRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(splitRow(lines[i++]));
+      cur.blocks.push({ kind: 'table', head, rows });
       continue;
     }
     const li = /^(- |\d+\. )/.exec(line);
@@ -269,6 +283,24 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
                       <Tag key={j} className={`space-y-1.5 pl-5 ${b.ordered ? 'list-decimal' : 'list-disc'} marker:text-slate-400`}>
                         {b.items.map((it, k) => <li key={k}><MathText text={it} /></li>)}
                       </Tag>
+                    );
+                  }
+                  if (b.kind === 'table') {
+                    return (
+                      <div key={j} className="overflow-x-auto rounded-xl border border-slate-200">
+                        <table className="w-full min-w-[480px] border-collapse text-sm">
+                          <thead className="bg-slate-50 text-left">
+                            <tr>{b.head.map((h, k) => <th key={k} className="border-b border-slate-200 px-3 py-2 font-semibold text-slate-700"><MathText text={h} /></th>)}</tr>
+                          </thead>
+                          <tbody>
+                            {b.rows.map((r, k) => (
+                              <tr key={k} className="odd:bg-white even:bg-slate-50/60">
+                                {r.map((c, m) => <td key={m} className="border-b border-slate-100 px-3 py-2 align-top"><MathText text={c} /></td>)}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     );
                   }
                   return <MathText key={j} text={b.text} />;

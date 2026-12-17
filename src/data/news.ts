@@ -9,7 +9,7 @@ export type NewsTag = 'feature' | 'update' | 'tip';
 export type NewsAction =
   | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
   | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account'
-  | 'leaderboard' | 'roadmap' | 'submissions';
+  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen';
 
 export interface NewsPost {
   id: string;
@@ -21,6 +21,22 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'curriculum-exercises',
+    date: '2026-12-17',
+    tag: 'feature',
+    action: 'curriculum',
+    title: {
+      en: 'School curriculum 1–12, graded exercises and a test generator',
+      vi: 'Kiến thức phổ thông lớp 1–12, bài tập có chấm và công cụ sinh test',
+      zh: '1–12 年级基础课程、批改习题与数据生成器',
+    },
+    summary: {
+      en: 'Browse every grade of the 2018 curriculum, then practise math, physics and chemistry: submit your working (typed or a photo) and the tutor grades it step by step. Advanced topics now include chemistry, the CS roadmap goes from basics to world class, and a new tool generates test data.',
+      vi: 'Xem kiến thức từng khối lớp theo chương trình GDPT 2018, rồi luyện bài Toán, Lý, Hóa: nộp lời giải (gõ hoặc chụp ảnh) để gia sư chấm từng bước. Chuyên đề nâng cao có thêm Hóa học, lộ trình Tin học đi từ cơ bản đến đẳng cấp thế giới, và có thêm công cụ sinh test.',
+      zh: '按 2018 课程浏览各年级知识，然后练习数理化：提交解答（文字或照片），导师逐步批改。进阶专题新增化学，信息学路线从入门到世界级，并新增测试数据生成工具。',
+    },
+  },
   {
     id: 'leaderboard',
     date: '2026-12-17',

@@ -1116,5 +1116,250 @@
    "a": 0,
    "e": "Tổng xác suất tìm thấy hạt ở đâu đó bằng 1."
   }
+ ],
+ "chem-atomic-structure": [
+  {
+   "q": "Cấu hình electron của Cr ($Z=24$) là?",
+   "o": [
+    "$[Ar]3d^4 4s^2$",
+    "$[Ar]3d^5 4s^1$",
+    "$[Ar]3d^6$",
+    "$[Ar]4s^2 4p^4$"
+   ],
+   "a": 1,
+   "e": "Phân lớp 3d bán bão hòa bền hơn nên một electron 4s chuyển sang 3d."
+  },
+  {
+   "q": "Phân lớp có $l = 2$ chứa tối đa bao nhiêu electron?",
+   "o": [
+    "6",
+    "10",
+    "14",
+    "2"
+   ],
+   "a": 1,
+   "e": "Có $2l+1 = 5$ orbital, mỗi orbital 2 electron, tổng 10."
+  },
+  {
+   "q": "Vì sao $I_1(\\text{N}) > I_1(\\text{O})$?",
+   "o": [
+    "N có bán kính lớn hơn",
+    "N có phân lớp 2p bán bão hòa bền",
+    "O có ít electron hơn",
+    "N là kim loại"
+   ],
+   "a": 1,
+   "e": "Cấu hình $2p^3$ bán bão hòa bền; O có $2p^4$ với một cặp electron đẩy nhau nên dễ mất electron hơn."
+  }
+ ],
+ "chem-bonding-vsepr": [
+  {
+   "q": "Phân tử $\\mathrm{SF_4}$ có dạng hình học nào?",
+   "o": [
+    "Tứ diện",
+    "Vuông phẳng",
+    "Bập bênh",
+    "Chóp tam giác"
+   ],
+   "a": 2,
+   "e": "$\\mathrm{SF_4}$ là $\\mathrm{AX_4E}$: lưỡng chóp tam giác có 1 cặp tự do ở mặt phẳng xích đạo, tạo hình bập bênh."
+  },
+  {
+   "q": "Phân tử nào **không** phân cực?",
+   "o": [
+    "$\\mathrm{H_2O}$",
+    "$\\mathrm{NH_3}$",
+    "$\\mathrm{CO_2}$",
+    "$\\mathrm{SO_2}$"
+   ],
+   "a": 2,
+   "e": "$\\mathrm{CO_2}$ thẳng, hai mô men lưỡng cực C=O triệt tiêu nhau."
+  },
+  {
+   "q": "Bậc liên kết của $\\mathrm{O_2}$ theo thuyết MO là?",
+   "o": [
+    "1",
+    "1,5",
+    "2",
+    "3"
+   ],
+   "a": 2,
+   "e": "Xét electron hóa trị: 8 ở orbital liên kết và 4 ở orbital phản liên kết, nên bậc $= (8-4)/2 = 2$."
+  }
+ ],
+ "chem-thermodynamics": [
+  {
+   "q": "Phản ứng có $\\Delta H < 0$ và $\\Delta S < 0$ tự diễn biến khi?",
+   "o": [
+    "Mọi nhiệt độ",
+    "Nhiệt độ thấp",
+    "Nhiệt độ cao",
+    "Không bao giờ"
+   ],
+   "a": 1,
+   "e": "$\\Delta G = \\Delta H - T\\Delta S < 0$ khi $T < \\Delta H / \\Delta S$, tức ở nhiệt độ thấp."
+  },
+  {
+   "q": "Nếu $\\Delta G^\\circ < 0$ thì hằng số cân bằng $K$?",
+   "o": [
+    "$K < 1$",
+    "$K = 1$",
+    "$K > 1$",
+    "$K = 0$"
+   ],
+   "a": 2,
+   "e": "$\\Delta G^\\circ = -RT\\ln K < 0$ nên $\\ln K > 0$."
+  },
+  {
+   "q": "Định luật Hess khẳng định $\\Delta H$ phản ứng?",
+   "o": [
+    "Phụ thuộc xúc tác",
+    "Chỉ phụ thuộc trạng thái đầu và cuối",
+    "Phụ thuộc tốc độ phản ứng",
+    "Luôn âm"
+   ],
+   "a": 1,
+   "e": "Enthalpy là hàm trạng thái."
+  }
+ ],
+ "chem-kinetics": [
+  {
+   "q": "Phản ứng bậc 1 có $k = 0{,}0693\\ \\text{phút}^{-1}$. Chu kì bán hủy là?",
+   "o": [
+    "1 phút",
+    "10 phút",
+    "6,93 phút",
+    "0,1 phút"
+   ],
+   "a": 1,
+   "e": "$t_{1/2} = \\ln 2 / k = 0{,}693 / 0{,}0693 = 10$ phút."
+  },
+  {
+   "q": "Xúc tác làm tăng tốc độ phản ứng vì?",
+   "o": [
+    "Tăng $\\Delta H$",
+    "Giảm năng lượng hoạt hóa $E_a$",
+    "Tăng hằng số cân bằng",
+    "Tăng nồng độ chất đầu"
+   ],
+   "a": 1,
+   "e": "Xúc tác mở ra đường phản ứng có $E_a$ thấp hơn, không đổi $K$."
+  },
+  {
+   "q": "Bậc riêng phần trong định luật tốc độ được xác định bằng?",
+   "o": [
+    "Hệ số cân bằng",
+    "Thực nghiệm",
+    "Số nguyên tử",
+    "Năng lượng liên kết"
+   ],
+   "a": 1,
+   "e": "Chỉ với phản ứng sơ cấp bậc mới trùng hệ số; nói chung phải đo thực nghiệm."
+  }
+ ],
+ "chem-equilibrium-acid-base": [
+  {
+   "q": "pH của dung dịch $\\mathrm{CH_3COOH}$ 0,1 M ($\\text{p}K_a = 4{,}76$) gần bằng?",
+   "o": [
+    "1",
+    "2,88",
+    "4,76",
+    "3,5"
+   ],
+   "a": 1,
+   "e": "$\\text{pH} = \\tfrac12(4{,}76 + 1) = 2{,}88$."
+  },
+  {
+   "q": "Dung dịch đệm có $[A^-] = [HA]$ thì pH bằng?",
+   "o": [
+    "7",
+    "$\\text{p}K_a$",
+    "$\\text{p}K_b$",
+    "14"
+   ],
+   "a": 1,
+   "e": "Theo Henderson–Hasselbalch, $\\lg 1 = 0$."
+  },
+  {
+   "q": "Tăng áp suất với $N_2 + 3H_2 \\rightleftharpoons 2NH_3$ làm cân bằng?",
+   "o": [
+    "Chuyển sang trái",
+    "Không đổi",
+    "Chuyển sang phải",
+    "Dừng lại"
+   ],
+   "a": 2,
+   "e": "Chiều thuận giảm số mol khí (4 → 2), nên tăng áp suất đẩy cân bằng sang phải."
+  }
+ ],
+ "chem-electrochemistry": [
+  {
+   "q": "Sức điện động chuẩn của pin Daniell Zn–Cu ($E^\\circ_{Zn} = -0{,}76$ V, $E^\\circ_{Cu} = 0{,}34$ V) là?",
+   "o": [
+    "0,42 V",
+    "1,10 V",
+    "-1,10 V",
+    "0,76 V"
+   ],
+   "a": 1,
+   "e": "$E^\\circ = 0{,}34 - (-0{,}76) = 1{,}10$ V."
+  },
+  {
+   "q": "Quá trình xảy ra ở anode của pin điện hóa là?",
+   "o": [
+    "Khử",
+    "Oxi hóa",
+    "Trung hòa",
+    "Kết tủa"
+   ],
+   "a": 1,
+   "e": "Anode luôn là nơi oxi hóa."
+  },
+  {
+   "q": "Điện phân với $I = 9{,}65$ A trong 1000 s thì thu được bao nhiêu mol Cu?",
+   "o": [
+    "0,05",
+    "0,1",
+    "0,025",
+    "0,5"
+   ],
+   "a": 0,
+   "e": "$n_e = It/F = 0{,}1$ mol, Cu²⁺ nhận 2e nên $n_{Cu} = 0{,}05$ mol."
+  }
+ ],
+ "chem-organic-mechanisms": [
+  {
+   "q": "Phản ứng SN2 gây ra hiện tượng lập thể nào?",
+   "o": [
+    "Racemic hóa",
+    "Nghịch đảo cấu hình",
+    "Giữ nguyên cấu hình",
+    "Tạo đồng phân cis-trans"
+   ],
+   "a": 1,
+   "e": "Nucleophin tấn công từ phía sau nhóm rời (Walden inversion)."
+  },
+  {
+   "q": "Nhóm $-NO_2$ trên vòng benzen định hướng nhóm thế mới vào vị trí?",
+   "o": [
+    "ortho/para",
+    "meta",
+    "Chỉ para",
+    "Không định hướng"
+   ],
+   "a": 1,
+   "e": "$-NO_2$ là nhóm hút electron mạnh, phản hoạt hóa và định hướng meta."
+  },
+  {
+   "q": "Cộng HBr vào propen (không có peroxide) cho sản phẩm chính là?",
+   "o": [
+    "1-bromopropan",
+    "2-bromopropan",
+    "1,2-dibromopropan",
+    "propan"
+   ],
+   "a": 1,
+   "e": "Theo Markovnikov, qua carbocation bậc 2 bền hơn."
+  }
  ]
 }

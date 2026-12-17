@@ -1,10 +1,11 @@
-import { IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
+import { Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
 export type PageKey =
   | 'home' | 'studio' | 'practice' | 'history'
-  | 'lectures-cs' | 'lectures-math' | 'lectures-physics'
+  | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'lectures-chem'
+  | 'curriculum' | 'exercises' | 'testgen'
   | 'samples' | 'formulas'
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
@@ -27,6 +28,8 @@ export const NAV_GROUPS: NavGroup[] = [
     inMenu: true,
     pages: [
       { key: 'studio', icon: Compass },
+      { key: 'curriculum', icon: School },
+      { key: 'exercises', icon: ClipboardCheck },
       { key: 'practice', icon: FileCode2 },
       { key: 'roadmap', icon: MapIcon },
       { key: 'history', icon: History },
@@ -40,6 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'lectures-cs', icon: Cpu },
       { key: 'lectures-math', icon: Pi },
       { key: 'lectures-physics', icon: Atom },
+      { key: 'lectures-chem', icon: FlaskConical },
     ],
   },
   {
@@ -70,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'latex', icon: SquareFunction },
       { key: 'graph', icon: LineChart },
       { key: 'compiler', icon: Code2 },
+      { key: 'testgen', icon: Binary },
     ],
   },
   {
@@ -104,6 +109,10 @@ export const PAGE_LABEL_KEY = {
   'lectures-cs': 'nav.lecturesCs',
   'lectures-math': 'nav.lecturesMath',
   'lectures-physics': 'nav.lecturesPhysics',
+  'lectures-chem': 'nav.lecturesChem',
+  curriculum: 'nav.curriculum',
+  exercises: 'nav.exercises',
+  testgen: 'nav.testgen',
   geometry: 'nav.geometry',
   numeric: 'nav.numeric',
   latex: 'nav.latex',

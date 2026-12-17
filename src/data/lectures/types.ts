@@ -1,4 +1,4 @@
-export type LectureSubject = 'cs' | 'math' | 'physics';
+export type LectureSubject = 'cs' | 'math' | 'physics' | 'chemistry';
 
 export interface Lecture {
   id: string;
@@ -35,5 +35,10 @@ export const LECTURE_GROUPS: Record<LectureSubject, Array<{ id: string; vi: stri
     { id: 'classical', vi: 'Vật lý cổ điển', en: 'Classical physics', zh: '经典物理' },
     { id: 'theoretical', vi: 'Vật lý lý thuyết (trừu tượng)', en: 'Theoretical physics', zh: '理论物理' },
     { id: 'quantum', vi: 'Vật lý lượng tử', en: 'Quantum physics', zh: '量子物理' },
+  ],
+  chemistry: [
+    { id: 'general', vi: 'Hóa đại cương', en: 'General chemistry', zh: '普通化学' },
+    { id: 'physical', vi: 'Hóa lý', en: 'Physical chemistry', zh: '物理化学' },
+    { id: 'organic', vi: 'Hóa hữu cơ', en: 'Organic chemistry', zh: '有机化学' },
   ],
 };

@@ -140,6 +140,7 @@ export const VERDICT_CLS: Record<Verdict, string> = {
 
 /** Badge names and descriptions (vi / en / zh). */
 export const BADGE_TEXT: Record<string, { icon: string; vi: [string, string]; en: [string, string]; zh: [string, string] }> = {
+  'exercise-10': { icon: '✍️', vi: ['Chăm làm bài', 'Đạt từ 8 điểm ở 10 bài tập Toán, Lý, Hóa'], en: ['Hard worker', 'Score 8+ on 10 math, physics or chemistry exercises'], zh: ['勤奋做题', '在 10 道数理化习题中得到 8 分以上'] },
   'first-ac': { icon: '🎯', vi: ['AC đầu tiên', 'Giải đúng bài code đầu tiên'], en: ['First AC', 'Solve your first coding problem'], zh: ['首次 AC', '解出第一道编程题'] },
   'solver-5': { icon: '🧩', vi: ['Giải 5 bài', 'Giải đúng 5 bài code'], en: ['5 solved', 'Solve 5 coding problems'], zh: ['解出 5 题', '解出 5 道编程题'] },
   'solver-10': { icon: '🏅', vi: ['Giải 10 bài', 'Giải đúng 10 bài code'], en: ['10 solved', 'Solve 10 coding problems'], zh: ['解出 10 题', '解出 10 道编程题'] },
@@ -170,3 +171,53 @@ export function timeAgo(iso: string, lang: string): string {
   }
   return L === 'vi' ? 'vừa xong' : L === 'zh' ? '刚刚' : 'just now';
 }
+
+/* ------------------------------ Exercises ------------------------------ */
+
+export type ExSubject = 'math' | 'physics' | 'chemistry';
+export type ExTrack = 'pt' | 'chuyen';
+
+export interface ExerciseItem {
+  id: string;
+  subject: ExSubject;
+  track: ExTrack;
+  grade?: number;
+  topic: string;
+  level: 1 | 2 | 3;
+  title: string;
+  statement: string;
+  source: 'bank' | 'ai';
+}
+
+export interface ExerciseGrade {
+  score: number;
+  verdict: 'correct' | 'partial' | 'incorrect';
+  summary: string;
+  finalAnswerCorrect: boolean;
+  steps: Array<{ ok: boolean; comment: string }>;
+  advice: string;
+}
+
+export const exerciseApi = {
+  bank: (q: { subject?: ExSubject; track?: ExTrack; grade?: number } = {}) => {
+    const p = new URLSearchParams();
+    if (q.subject) p.set('subject', q.subject);
+    if (q.track) p.set('track', q.track);
+    if (q.grade) p.set('grade', String(q.grade));
+    return call<{ items: ExerciseItem[] }>(`/api/exercise/bank?${p}`);
+  },
+  generate: (body: { subject: ExSubject; track: ExTrack; grade?: number; topic?: string; level?: number; lang?: string }) =>
+    call<{ exercise: ExerciseItem }>('/api/exercise/generate', { method: 'POST', body }),
+  grade: (body: { id: string; answer: string; imageDataUrl?: string; lang?: string }) =>
+    call<{ grade: ExerciseGrade; gained: number; best: number; answer: string; solution: string }>('/api/exercise/grade', { method: 'POST', body }),
+};
+
+/* ---------------------------- Test generator ---------------------------- */
+
+export const testgenApi = {
+  run: (language: CompilerLanguage, code: string, inputs: string[]) =>
+    call<{ compileError: string; outputs: Array<{ stdout: string; stderr: string; exitCode: number | null; timedOut: boolean; ms: number }> }>(
+      '/api/testgen/run',
+      { method: 'POST', body: { language, code, inputs } }
+    ),
+};

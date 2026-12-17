@@ -22,7 +22,7 @@ import { Avatar } from './Avatar';
 const S = {
   vi: {
     lbTitle: 'Bảng xếp hạng',
-    lbSub: 'Điểm từ bài code giải đúng (Dễ 10, Vừa 20, Khó 30), bài giảng đã học (2) và quiz (2 điểm mỗi câu đúng).',
+    lbSub: 'Điểm từ bài code giải đúng (Dễ 10, Vừa 20, Khó 30), bài giảng đã học (2) quiz (2 điểm mỗi câu đúng) và bài tập Toán, Lý, Hóa được chấm (tối đa 10 điểm mỗi bài).',
     week: '7 ngày',
     month: '30 ngày',
     all: 'Mọi lúc',
@@ -82,7 +82,7 @@ const S = {
   },
   en: {
     lbTitle: 'Leaderboard',
-    lbSub: 'Points from solved coding problems (easy 10, medium 20, hard 30), studied lectures (2) and quizzes (2 per correct answer).',
+    lbSub: 'Points from solved coding problems (easy 10, medium 20, hard 30), studied lectures (2) quizzes (2 per correct answer) and graded math, physics and chemistry exercises (up to 10 each).',
     week: '7 days',
     month: '30 days',
     all: 'All time',
@@ -142,7 +142,7 @@ const S = {
   },
   zh: {
     lbTitle: '排行榜',
-    lbSub: '积分来自解出的编程题（简单 10、中等 20、困难 30）、已学课程（2）和测验（每题 2 分）。',
+    lbSub: '积分来自解出的编程题（简单 10、中等 20、困难 30）、已学课程（2）测验（每题 2 分）以及数理化批改习题（每题最多 10 分）。',
     week: '7 天',
     month: '30 天',
     all: '总榜',

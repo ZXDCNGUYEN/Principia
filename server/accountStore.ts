@@ -7,6 +7,7 @@
  *   one userdata/<userId>.json file per account (synced study history + progress).
  * - All writes are atomic (write temp file, then rename).
  */
+import { notifyWrite } from './cloudSync.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -290,6 +291,7 @@ export function writeJsonAtomic(file: string, data: unknown): void {
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(data), 'utf8');
   fs.renameSync(tmp, file);
+  notifyWrite(file);
 }
 
 export function readJson<T>(file: string, fallback: T): T {

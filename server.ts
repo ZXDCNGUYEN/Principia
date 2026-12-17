@@ -14,6 +14,8 @@ import { AdminHub } from './server/adminHub.ts';
 import { PracticeHub } from './server/practiceHub.ts';
 import { ExerciseHub } from './server/exerciseHub.ts';
 import { ChatHub } from './server/chatHub.ts';
+import { initCloudSync, cloudSyncStatus } from './server/cloudSync.ts';
+import fs from 'node:fs';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -40,6 +42,9 @@ const defaultJsonParser = express.json({ limit: '12mb' });
 // The synced study-data endpoint registers its own, larger JSON parser.
 app.use((req, res, next) => (req.path === '/api/account/data' ? next() : defaultJsonParser(req, res, next)));
 
+const DATA_ROOT = path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'));
+fs.mkdirSync(DATA_ROOT, { recursive: true });
+await initCloudSync(DATA_ROOT);
 const accountStore = new AccountStore(
   path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data'))
 );

@@ -21,6 +21,22 @@ export interface NewsPost {
 
 export const NEWS_POSTS: NewsPost[] = [
   {
+    id: 'search-daily',
+    date: '2026-12-17',
+    tag: 'tip',
+    action: 'lectures-math',
+    title: {
+      en: 'Quick search, daily challenge and lecture progress',
+      vi: 'Tìm kiếm nhanh, thử thách mỗi ngày và tiến độ bài giảng',
+      zh: '快速搜索、每日挑战与讲义进度',
+    },
+    summary: {
+      en: 'Press Ctrl + K to jump to any lecture, problem, tool or formula. Mark lectures as studied to fill your progress bar, and try three new tasks every day on the home page.',
+      vi: 'Nhấn Ctrl + K để tìm ngay bài giảng, bài code, công cụ hay công thức. Đánh dấu bài giảng đã học để xem tiến độ, và làm ba thử thách mới mỗi ngày ở trang chủ.',
+      zh: '按 Ctrl + K 即可搜索讲义、编程题、工具或公式。将讲义标记为已学来查看进度，并在首页完成每天三个新任务。',
+    },
+  },
+  {
     id: 'lectures',
     date: '2026-12-17',
     tag: 'feature',

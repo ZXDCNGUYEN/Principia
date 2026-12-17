@@ -135,6 +135,8 @@ export const zh: Dictionary = {
     undefined: '未定义',
   },
   nav: {
+    search: '搜索',
+    feedback: '反馈与报错',
     admin: '管理',
     groupLectures: '课程讲义',
     practice: '编程练习',

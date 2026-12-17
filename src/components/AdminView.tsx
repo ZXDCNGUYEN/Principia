@@ -10,6 +10,7 @@ import {
   Eye,
   Globe2,
   LogOut,
+  MessageSquare,
   RefreshCw,
   Search,
   Server,
@@ -52,7 +53,8 @@ interface Visitor {
 }
 interface AuditEntry { ts: string; by: string; action: string; target: string; detail: string }
 
-type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'system';
+type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'feedback' | 'system';
+interface Feedback { id: string; ts: string; category: 'bug' | 'idea' | 'content' | 'other'; message: string; page: string; contact: string; userId: string | null; username: string | null; visitorId: string; ip: string; status: 'new' | 'done' }
 
 /* ------------------------------------------------------------------ */
 /* Strings (admin pages are Vietnamese first, English fallback)        */
@@ -61,13 +63,14 @@ type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'system';
 const VI = {
   title: 'Trung tâm quản trị',
   subtitle: 'Theo dõi ai đang dùng web, họ làm gì, và các sự cố có ảnh hưởng đến web.',
-  tabs: { overview: 'Tổng quan', activity: 'Hoạt động', users: 'Người dùng', visitors: 'Khách truy cập', system: 'Hệ thống' },
+  tabs: { overview: 'Tổng quan', activity: 'Hoạt động', users: 'Người dùng', visitors: 'Khách truy cập', feedback: 'Góp ý', system: 'Hệ thống' },
+  fb: { new: 'Mới', done: 'Đã xử lý', markDone: 'Đánh dấu đã xử lý', reopen: 'Mở lại', del: 'Xoá', page: 'Trang', contact: 'Liên hệ', cats: { bug: 'Báo lỗi', idea: 'Ý tưởng', content: 'Sai nội dung', other: 'Khác' } as Record<string, string>, empty: 'Chưa có góp ý nào.' },
   refresh: 'Làm mới', auto: 'Tự làm mới 15 giây', updated: 'Cập nhật lúc {t}',
   kpi: {
     online: 'Đang online', visitors24: 'Khách 24 giờ', pageViews24: 'Lượt xem trang 24 giờ', usersTotal: 'Tài khoản',
     newUsers24: 'Đăng ký mới 24 giờ', logins24: 'Đăng nhập 24 giờ', loginFailed24: 'Đăng nhập sai 24 giờ',
     aiCalls24: 'Lượt gọi AI 24 giờ', aiErrors24: 'Lỗi AI 24 giờ', codeRuns24: 'Lượt chạy code 24 giờ',
-    serverErrors24: 'Sự cố nghiêm trọng 24 giờ', p95ms: 'Thời gian phản hồi p95 (ms)', blocked: 'Đang bị chặn',
+    serverErrors24: 'Sự cố nghiêm trọng 24 giờ', p95ms: 'Thời gian phản hồi p95 (ms)', blocked: 'Đang bị chặn', feedbackNew: 'Góp ý chưa xử lý',
   } as Record<string, string>,
   traffic: 'Lưu lượng 24 giờ qua', requests: 'Yêu cầu', views: 'Xem trang', ai: 'Gọi AI', errors5xx: 'Lỗi 5xx',
   topPages: 'Trang được xem nhiều nhất', noData: 'Chưa có dữ liệu.',
@@ -89,7 +92,7 @@ const VI = {
     recover_failed: 'Khôi phục thất bại', password_changed: 'Đổi mật khẩu', password_change_failed: 'Đổi mật khẩu lỗi',
     profile_updated: 'Sửa hồ sơ', account_deleted: 'Xoá tài khoản', data_sync: 'Đồng bộ dữ liệu', ai_tutor: 'Hỏi gia sư AI',
     ai_generate: 'Tạo bài bằng AI', ai_error: 'Lỗi AI', code_run: 'Chạy code', server_error: 'Lỗi máy chủ',
-    blocked_request: 'Bị chặn truy cập', maintenance_block: 'Bị chặn do bảo trì',
+    blocked_request: 'Bị chặn truy cập', maintenance_block: 'Bị chặn do bảo trì', feedback: 'Gửi góp ý',
   } as Record<string, string>,
   u: {
     user: 'Tài khoản', email: 'Email', created: 'Ngày tạo', lastSeen: 'Hoạt động gần nhất', activity: 'Hoạt động',
@@ -123,12 +126,13 @@ const EN: Str = {
   ...VI,
   title: 'Admin center',
   subtitle: 'See who is using the site, what they do, and any incident that affects the site.',
-  tabs: { overview: 'Overview', activity: 'Activity', users: 'Users', visitors: 'Visitors', system: 'System' },
+  tabs: { overview: 'Overview', activity: 'Activity', users: 'Users', visitors: 'Visitors', feedback: 'Feedback', system: 'System' },
+  fb: { new: 'New', done: 'Resolved', markDone: 'Mark resolved', reopen: 'Reopen', del: 'Delete', page: 'Page', contact: 'Contact', cats: { bug: 'Bug', idea: 'Idea', content: 'Wrong content', other: 'Other' }, empty: 'No feedback yet.' },
   refresh: 'Refresh', auto: 'Auto-refresh every 15 s', updated: 'Updated {t}',
   kpi: {
     online: 'Online now', visitors24: 'Visitors 24h', pageViews24: 'Page views 24h', usersTotal: 'Accounts', newUsers24: 'New sign-ups 24h',
     logins24: 'Logins 24h', loginFailed24: 'Failed logins 24h', aiCalls24: 'AI calls 24h', aiErrors24: 'AI errors 24h', codeRuns24: 'Code runs 24h',
-    serverErrors24: 'Critical events 24h', p95ms: 'p95 response (ms)', blocked: 'Blocked',
+    serverErrors24: 'Critical events 24h', p95ms: 'p95 response (ms)', blocked: 'Blocked', feedbackNew: 'Open feedback',
   },
   traffic: 'Traffic, last 24 hours', requests: 'Requests', views: 'Page views', ai: 'AI calls', errors5xx: '5xx errors',
   topPages: 'Most viewed pages', noData: 'No data yet.', alerts: 'Alerts affecting the site', noAlerts: 'No incidents. The site is healthy.',
@@ -147,7 +151,7 @@ const EN: Str = {
     logout: 'Logout', logout_all: 'Logout everywhere', account_recovered: 'Account recovered', recover_failed: 'Recovery failed', password_changed: 'Password changed',
     password_change_failed: 'Password change failed', profile_updated: 'Profile edited', account_deleted: 'Account deleted', data_sync: 'Data sync',
     ai_tutor: 'AI tutor', ai_generate: 'AI problem', ai_error: 'AI error', code_run: 'Code run', server_error: 'Server error',
-    blocked_request: 'Blocked request', maintenance_block: 'Blocked by maintenance',
+    blocked_request: 'Blocked request', maintenance_block: 'Blocked by maintenance', feedback: 'Feedback sent',
   },
   u: {
     user: 'Account', email: 'Email', created: 'Created', lastSeen: 'Last active', activity: 'Activity', sessions: '{n} sessions', online: 'Online',
@@ -285,9 +289,9 @@ function TrafficChart({ hours, s }: { hours: Overview['hours']; s: Str }) {
 
 const KPI_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   online: Activity, visitors24: Globe2, pageViews24: Eye, usersTotal: Users, newUsers24: UserCheck, logins24: CheckCircle2,
-  loginFailed24: ShieldAlert, aiCalls24: Bot, aiErrors24: AlertTriangle, codeRuns24: Code2, serverErrors24: ShieldAlert, p95ms: Clock, blocked: Ban,
+  loginFailed24: ShieldAlert, feedbackNew: MessageSquare, aiCalls24: Bot, aiErrors24: AlertTriangle, codeRuns24: Code2, serverErrors24: ShieldAlert, p95ms: Clock, blocked: Ban,
 };
-const KPI_BAD = new Set(['loginFailed24', 'aiErrors24', 'serverErrors24', 'blocked']);
+const KPI_BAD = new Set(['loginFailed24', 'aiErrors24', 'serverErrors24', 'blocked', 'feedbackNew']);
 
 export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () => {
   const { user, authRequest } = useAuth();
@@ -299,6 +303,7 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
   const [events, setEvents] = useState<{ events: ActivityEvent[]; total: number } | null>(null);
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [visitors, setVisitors] = useState<Visitor[] | null>(null);
+  const [feedback, setFeedback] = useState<Feedback[] | null>(null);
   const [sys, setSys] = useState<{ settings: Overview['settings']; audit: AuditEntry[]; blockedIps: Record<string, { at: string; by: string; reason: string }> } | null>(null);
   const [filter, setFilter] = useState('all');
   const [severity, setSeverity] = useState('');
@@ -332,6 +337,7 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
         setEvents(await authRequest(`/api/admin/events?${p}`));
       }
       if (tab === 'users') setUsers((await authRequest<{ users: AdminUser[] }>('/api/admin/users')).users);
+      if (tab === 'feedback') setFeedback((await authRequest<{ feedback: Feedback[] }>('/api/admin/feedback')).feedback);
       if (tab === 'visitors') setVisitors((await authRequest<{ visitors: Visitor[] }>('/api/admin/visitors')).visitors);
       if (tab === 'system') {
         const [o, st] = await Promise.all([authRequest<Overview>('/api/admin/overview'), authRequest<NonNullable<typeof sys>>('/api/admin/settings')]);
@@ -386,7 +392,7 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
   }
 
   const tabs: Array<[Tab, React.ComponentType<{ className?: string }>]> = [
-    ['overview', Activity], ['activity', Clock], ['users', Users], ['visitors', Globe2], ['system', Server],
+    ['overview', Activity], ['activity', Clock], ['users', Users], ['visitors', Globe2], ['feedback', MessageSquare], ['system', Server],
   ];
 
   const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40';
@@ -584,6 +590,32 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
               </tbody>
             </table>
           </div>
+        </Card>
+      )}
+
+      {tab === 'feedback' && feedback && (
+        <Card title={`${s.tabs.feedback} (${feedback.filter((f) => f.status === 'new').length} ${s.fb.new.toLowerCase()})`} icon={MessageSquare}>
+          {feedback.length === 0 ? <p className="text-sm text-slate-500">{s.fb.empty}</p> : (
+            <ul className="divide-y divide-slate-100">
+              {feedback.map((f) => (
+                <li key={f.id} className={`py-3 ${f.status === 'done' ? 'opacity-60' : ''}`}>
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className={`rounded-full px-2 py-0.5 font-semibold ${f.category === 'bug' ? 'bg-rose-100 text-rose-700' : f.category === 'idea' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700'}`}>{s.fb.cats[f.category]}</span>
+                    <span className={`rounded-full px-2 py-0.5 font-semibold ${f.status === 'new' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>{f.status === 'new' ? s.fb.new : s.fb.done}</span>
+                    <span className="font-semibold text-slate-900">{f.username ? `@${f.username}` : `${s.guest} · ${f.visitorId.slice(0, 6)}`}</span>
+                    <span className="text-slate-500">{fmt.date(f.ts)}</span>
+                    {f.page && <span className="font-mono text-slate-500">{s.fb.page}: {f.page}</span>}
+                    {f.contact && <span className="text-slate-600">{s.fb.contact}: {f.contact}</span>}
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm text-slate-800">{f.message}</p>
+                  <div className="mt-2 flex gap-1.5">
+                    <button type="button" className={btn} onClick={() => void act(`/api/admin/feedback/${f.id}`, { status: f.status === 'new' ? 'done' : 'new' })}><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />{f.status === 'new' ? s.fb.markDone : s.fb.reopen}</button>
+                    <button type="button" className={btnDanger} onClick={() => void act(`/api/admin/feedback/${f.id}`, { delete: true })}><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{s.fb.del}</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       )}
 

@@ -138,6 +138,8 @@ export const en = {
     undefined: 'undefined',
   },
   nav: {
+    search: 'Search',
+    feedback: 'Feedback & bug report',
     admin: 'Admin',
     groupLectures: 'Lectures',
     practice: 'Code practice',

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BarChart3, Check, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
+import { BarChart3, Check, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
@@ -20,6 +20,7 @@ interface TopNavProps {
   streak: number;
   points: number;
   syncState: SyncState;
+  onOpenSearch?: () => void;
 }
 
 
@@ -424,7 +425,7 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
   );
 };
 
-export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewProblem, streak, points, syncState }) => {
+export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewProblem, streak, points, syncState, onOpenSearch }) => {
   const { t } = useI18n();
   const auth = useAuth();
   const currentGroup = groupOf(activePage);
@@ -476,6 +477,18 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
             >
               <Flame className="h-4 w-4" aria-hidden="true" />
               <span className="font-mono tabular-nums">{streak}</span>
+            </button>
+          )}
+
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={t('nav.search')}
+              title={`${t('nav.search')} (Ctrl + K)`}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
 

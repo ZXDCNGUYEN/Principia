@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/core';
 import { GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, type PageKey } from '../navigation';
 import { PrincipiaLogo } from './PrincipiaLogo';
 
-export const SiteFooter: React.FC<{ onOpenPage: (page: PageKey) => void }> = ({ onOpenPage }) => {
+export const SiteFooter: React.FC<{ onOpenPage: (page: PageKey) => void; onFeedback?: () => void; onSearch?: () => void }> = ({ onOpenPage, onFeedback, onSearch }) => {
   const { t } = useI18n();
   return (
     <footer className="mt-12 border-t border-slate-200 bg-white">
@@ -35,9 +35,19 @@ export const SiteFooter: React.FC<{ onOpenPage: (page: PageKey) => void }> = ({ 
         ))}
       </div>
       <div className="border-t border-slate-100">
-        <p className="mx-auto max-w-[1240px] px-4 py-4 text-xs text-slate-500 sm:px-6">
-          © {new Date().getFullYear()} Principia · {t('home.footerRights')}
-        </p>
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500 sm:px-6">
+          <p>© {new Date().getFullYear()} Principia · {t('home.footerRights')}</p>
+          <div className="flex items-center gap-4">
+            {onSearch && (
+              <button type="button" onClick={onSearch} className="font-semibold text-slate-600 hover:text-blue-700">
+                {t('nav.search')} <kbd className="ml-1 rounded border border-slate-200 px-1 font-mono text-[10px]">Ctrl K</kbd>
+              </button>
+            )}
+            {onFeedback && (
+              <button type="button" onClick={onFeedback} className="font-semibold text-blue-700 hover:underline">{t('nav.feedback')}</button>
+            )}
+          </div>
+        </div>
       </div>
     </footer>
   );

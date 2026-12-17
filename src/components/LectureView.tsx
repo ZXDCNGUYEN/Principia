@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, ChevronRight, Code2, Lightbulb, MessageCircleQuestion } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Check, CheckCircle2, ChevronRight, Circle, Code2, Lightbulb, MessageCircleQuestion } from 'lucide-react';
+import { useLecturesDone } from '../data/lectures/progress';
 import { useI18n } from '../i18n/core';
 import { MathText } from './MathText';
 import { LECTURE_GROUPS, findLecture, lecturesOf, type Lecture, type LectureSubject } from '../data/lectures';
@@ -18,6 +19,7 @@ const S = {
     practice: 'Luyện tập với bài này', ask: 'Hỏi gia sư về bài giảng này', lessons: '{n} bài',
     askPrompt: 'Mình đang học bài giảng "{t}". Hãy kiểm tra mức hiểu của mình bằng một câu hỏi gợi mở về nội dung chính, rồi dẫn dắt từng bước.',
     langNote: 'Nội dung bài giảng hiện viết bằng tiếng Việt.',
+    markDone: 'Đánh dấu đã học', doneLabel: 'Đã học xong', progress: 'Đã học {d}/{n} bài',
   },
   en: {
     heading: { cs: 'Computer science lectures', math: 'Mathematics lectures', physics: 'Physics lectures' },
@@ -31,6 +33,7 @@ const S = {
     practice: 'Practice this topic', ask: 'Ask the tutor about this lecture', lessons: '{n} lectures',
     askPrompt: 'I am studying the lecture "{t}". Check my understanding with one guiding question about its main idea, then lead me step by step.',
     langNote: 'Lecture content is currently written in Vietnamese.',
+    markDone: 'Mark as studied', doneLabel: 'Studied', progress: '{d} of {n} lectures studied',
   },
   zh: {
     heading: { cs: '信息学讲义', math: '数学讲义', physics: '物理讲义' },
@@ -44,6 +47,7 @@ const S = {
     practice: '练习本主题', ask: '向导师提问本讲内容', lessons: '{n} 篇',
     askPrompt: '我正在学习讲义"{t}"。请用一个引导性问题检查我对核心内容的理解，然后一步步带我学习。',
     langNote: '讲义内容目前为越南语。',
+    markDone: '标记为已学', doneLabel: '已学完', progress: '已学 {d}/{n} 篇',
   },
 };
 
@@ -122,11 +126,14 @@ interface Props {
   onAskTutor: (subject: LectureSubject, prompt: string) => void;
 }
 
-function LectureCard({ l, onOpen, levels }: { l: Lecture; onOpen: () => void; levels: string[] }) {
+function LectureCard({ l, onOpen, levels, done }: { l: Lecture; onOpen: () => void; levels: string[]; done: boolean }) {
   const { lang } = useI18n();
   return (
-    <button type="button" onClick={onOpen} className="group flex w-full flex-col rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm">
-      <span className="mb-2 inline-flex w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{levels[l.level - 1]}</span>
+    <button type="button" onClick={onOpen} className={`group flex w-full flex-col rounded-2xl border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm ${done ? 'border-emerald-200' : 'border-slate-200'}`}>
+      <span className="mb-2 flex items-center justify-between gap-2">
+        <span className="inline-flex w-fit rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{levels[l.level - 1]}</span>
+        {done && <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />}
+      </span>
       <span className="text-sm font-semibold text-slate-950 group-hover:text-blue-700">{lang === 'vi' ? l.title.vi : l.title.en}</span>
       <span className="mt-1 line-clamp-2 text-xs text-slate-600">{lang === 'vi' ? l.summary.vi : l.summary.en}</span>
     </button>
@@ -144,6 +151,14 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
   const groupLabel = (g: (typeof groups)[number]) => (lang === 'vi' ? g.vi : lang === 'zh' ? g.zh : g.en);
   const title = (l: Lecture) => (lang === 'vi' ? l.title.vi : l.title.en);
   const idx = current ? all.findIndex((l) => l.id === current.id) : -1;
+  const { done, toggle } = useLecturesDone();
+  const doneCount = all.filter((l) => done.has(l.id)).length;
+  const progressBar = (
+    <div className="mt-3 max-w-sm">
+      <div className="flex justify-between text-xs text-slate-600"><span>{s.progress.replace('{d}', String(doneCount)).replace('{n}', String(all.length))}</span><span className="font-mono">{Math.round((doneCount / Math.max(1, all.length)) * 100)}%</span></div>
+      <div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-emerald-500 transition-all" style={{ width: `${(doneCount / Math.max(1, all.length)) * 100}%` }} /></div>
+    </div>
+  );
 
   const sidebar = (
     <nav aria-label={s.allLectures} className="space-y-4 lg:sticky lg:top-24">
@@ -158,7 +173,10 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
                 <li key={l.id}>
                   <button type="button" onClick={() => onOpenLecture(subject, l.id)} aria-current={current?.id === l.id ? 'page' : undefined}
                     className={`w-full rounded-lg px-2.5 py-1.5 text-left text-sm transition ${current?.id === l.id ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-700 hover:bg-slate-100'}`}>
-                    {title(l)}
+                    <span className="flex items-start gap-2">
+                      {done.has(l.id) ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" /> : <span className="w-3.5 shrink-0" />}
+                      <span>{title(l)}</span>
+                    </span>
                   </button>
                 </li>
               ))}
@@ -176,6 +194,7 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
           <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">{s.heading[subject]}</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">{s.intro[subject]}</p>
           {lang !== 'vi' && <p className="mt-2 text-xs text-slate-500">{s.langNote}</p>}
+          {progressBar}
         </div>
         <div className="space-y-8">
           {groups.map((g) => {
@@ -188,7 +207,7 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
                   <span className="text-xs text-slate-500">{s.lessons.replace('{n}', String(items.length))}</span>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((l) => <LectureCard key={l.id} l={l} levels={s.level} onOpen={() => onOpenLecture(subject, l.id)} />)}
+                  {items.map((l) => <LectureCard key={l.id} l={l} levels={s.level} done={done.has(l.id)} onOpen={() => onOpenLecture(subject, l.id)} />)}
                 </div>
               </section>
             );
@@ -258,7 +277,16 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
           ))}
         </div>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+        <div className="mt-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+          <button type="button" onClick={() => toggle(current.id)} aria-pressed={done.has(current.id)}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${done.has(current.id) ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`}>
+            {done.has(current.id) ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <Circle className="h-4 w-4" aria-hidden="true" />}
+            {done.has(current.id) ? s.doneLabel : s.markDone}
+          </button>
+          <div className="min-w-[200px] flex-1">{progressBar}</div>
+        </div>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {practice.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-950"><Code2 className="h-4 w-4 text-blue-600" aria-hidden="true" />{s.practice}</p>

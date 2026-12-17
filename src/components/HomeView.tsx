@@ -12,6 +12,8 @@ import type { ProblemSession, Subject } from '../utils/socraticEngine';
 import { Mascot } from './Mascot';
 import { FormulaBlock } from './MathText';
 
+import { DailyChallenge } from './DailyChallenge';
+import type { LectureSubject } from '../data/lectures/types';
 interface HomeViewProps {
   onOpenPage: (page: PageKey) => void;
   onSelectSample: (sample: StemSampleProblem) => void;
@@ -20,6 +22,8 @@ interface HomeViewProps {
   streak: number;
   todaySteps: number;
   dailyGoal: number;
+  onOpenPractice?: (id: string) => void;
+  onOpenLecture?: (subject: LectureSubject, id: string) => void;
 }
 
 const SUBJECT_ORDER: Subject[] = ['calculus', 'physics', 'chemistry', 'it'];
@@ -50,6 +54,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   streak,
   todaySteps,
   dailyGoal,
+  onOpenPractice,
+  onOpenLecture,
 }) => {
   const { t, lang, formatNumber } = useI18n();
   const auth = useAuth();
@@ -199,6 +205,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </button>
           </section>
         ) : null}
+
+        {onOpenPractice && onOpenLecture && (
+          <DailyChallenge onOpenPractice={onOpenPractice} onOpenLecture={onOpenLecture} onSelectSample={onSelectSample} />
+        )}
 
         {/* ------------------------------ Areas ------------------------------ */}
         <section>

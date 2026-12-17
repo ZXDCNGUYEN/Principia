@@ -135,6 +135,8 @@ export const vi: Dictionary = {
     undefined: 'không xác định',
   },
   nav: {
+    search: 'Tìm kiếm',
+    feedback: 'Góp ý & báo lỗi',
     admin: 'Quản trị',
     groupLectures: 'Bài giảng',
     practice: 'Luyện code',

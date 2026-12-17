@@ -70,6 +70,21 @@ interface AdminState {
   blockedIps: Record<string, { at: string; by: string; reason: string }>;
   settings: { maintenance: boolean; notice: string; noticeLevel: 'info' | 'warn' };
   audit: Array<{ ts: string; by: string; action: string; target: string; detail: string }>;
+  feedback: FeedbackEntry[];
+}
+
+export interface FeedbackEntry {
+  id: string;
+  ts: string;
+  category: 'bug' | 'idea' | 'content' | 'other';
+  message: string;
+  page: string;
+  contact: string;
+  userId: string | null;
+  username: string | null;
+  visitorId: string;
+  ip: string;
+  status: 'new' | 'done';
 }
 
 const MAX_EVENTS = 5000;
@@ -152,6 +167,7 @@ export class AdminHub {
   private minute = { start: 0, buckets: [] as Array<{ t: number; req: number; err: number; ai: number; aiErr: number; views: number; logins: number }> };
   private durations: number[] = [];
   private readonly startedAt = Date.now();
+  private lastFeedback = new Map<string, number>();
   private readonly eventsFile: string;
   private readonly visitorsFile: string;
   private readonly stateFile: string;
@@ -176,6 +192,7 @@ export class AdminHub {
       blockedIps: {},
       settings: { maintenance: false, notice: '', noticeLevel: 'info' },
       audit: [],
+      feedback: [],
       ...readJson<Partial<AdminState>>(this.stateFile, {}),
     };
     this.ownerHashes = new Set(OWNER_EMAIL_HASHES);
@@ -368,7 +385,7 @@ export class AdminHub {
             return;
           }
         }
-        const writes = req.method !== 'GET' && !['/api/auth/login', '/api/auth/logout', '/api/track', '/api/auth/google'].includes(req.path);
+        const writes = req.method !== 'GET' && !['/api/auth/login', '/api/auth/logout', '/api/track', '/api/auth/google', '/api/feedback'].includes(req.path);
         if (this.state.settings.maintenance && writes) {
           res.setHeader('Retry-After', '60');
           res.status(503).json({ error: 'maintenance' });
@@ -447,6 +464,7 @@ export class AdminHub {
         codeRuns24: count('code_run'),
         serverErrors24: count((e) => e.severity === 'critical'),
         p95ms: Math.round(p95),
+        feedbackNew: this.state.feedback.filter((f) => f.status === 'new').length,
         blocked: Object.keys(this.state.blockedUsers).length + Object.keys(this.state.blockedVisitors).length + Object.keys(this.state.blockedIps).length,
       },
       hours,
@@ -493,6 +511,46 @@ export class AdminHub {
       this.bucket().views++;
       this.record({ type: 'page_view', severity: 'info', visitorId, ip: clientIp(req), userId: user?.id ?? null, username: user?.username ?? null, method: 'GET', path: '/', status: 200, ms: 0, detail: page });
       res.status(204).end();
+    });
+
+    app.post('/api/feedback', (req, res) => {
+      const b = req.body ?? {};
+      const message = typeof b.message === 'string' ? b.message.trim().slice(0, 2000) : '';
+      if (message.length < 3) return void res.status(400).json({ error: 'bad_request' });
+      const visitorId = String(res.locals.adminVisitorId ?? '');
+      const last = this.lastFeedback.get(visitorId) ?? 0;
+      if (Date.now() - last < 30_000) return void res.status(429).json({ error: 'rate_limited', retryAfter: 30 });
+      this.lastFeedback.set(visitorId, Date.now());
+      const user = (res.locals.adminUser as StoredUser | null) ?? null;
+      const category = ['bug', 'idea', 'content', 'other'].includes(b.category) ? b.category : 'other';
+      this.state.feedback.unshift({
+        id: crypto.randomBytes(6).toString('base64url'),
+        ts: now(),
+        category,
+        message,
+        page: typeof b.page === 'string' ? b.page.slice(0, 80) : '',
+        contact: typeof b.contact === 'string' ? b.contact.slice(0, 120) : '',
+        userId: user?.id ?? null,
+        username: user?.username ?? null,
+        visitorId,
+        ip: clientIp(req),
+        status: 'new',
+      });
+      this.state.feedback = this.state.feedback.slice(0, 500);
+      this.saveState();
+      this.record({ type: 'feedback', severity: category === 'bug' ? 'warn' : 'info', visitorId, ip: clientIp(req), userId: user?.id ?? null, username: user?.username ?? null, method: 'POST', path: '/api/feedback', status: 201, ms: 0, detail: `${category}: ${message.slice(0, 80)}` });
+      res.status(201).json({ ok: true });
+    });
+
+    app.get('/api/admin/feedback', requireAdmin, (_req, res) => res.json({ feedback: this.state.feedback }));
+
+    app.post('/api/admin/feedback/:id', requireAdmin, (req, res) => {
+      const f = this.state.feedback.find((x) => x.id === req.params.id);
+      if (!f) return void res.status(404).json({ error: 'not_found' });
+      if (req.body?.delete) this.state.feedback = this.state.feedback.filter((x) => x.id !== f.id);
+      else f.status = req.body?.status === 'done' ? 'done' : 'new';
+      this.saveState();
+      res.json({ ok: true });
     });
 
     app.get('/api/admin/overview', requireAdmin, (_req, res) => res.json(this.overview()));

@@ -27,6 +27,8 @@ const NumericSolverView = lazy(() => import('./components/NumericSolverView'));
 const LatexSolverView = lazy(() => import('./components/LatexSolverView'));
 const LectureView = lazy(() => import('./components/LectureView'));
 const AdminView = lazy(() => import('./components/AdminView'));
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const FeedbackDialog = lazy(() => import('./components/FeedbackDialog'));
 
 const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics' };
 const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics' };
@@ -99,6 +101,19 @@ export default function App() {
   );
   const [siteStatus, setSiteStatus] = useState<{ maintenance: boolean; notice: string; noticeLevel: 'info' | 'warn' } | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [compilerSeed, setCompilerSeed] = useState<CompilerSeedRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ProblemSession | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -596,6 +611,7 @@ export default function App() {
         streak={summary.streak}
         points={summary.points}
         syncState={study.syncState}
+        onOpenSearch={() => setPaletteOpen(true)}
       />
 
       {siteStatus && (siteStatus.maintenance || (siteStatus.notice && noticeDismissed !== siteStatus.notice)) && (
@@ -618,6 +634,8 @@ export default function App() {
             streak={summary.streak}
             todaySteps={summary.todaySteps}
             dailyGoal={dailyGoal}
+            onOpenPractice={(id) => navigate('practice', id)}
+            onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)}
           />
         )}
 
@@ -802,7 +820,24 @@ export default function App() {
         )}
       </main>
 
-      <SiteFooter onOpenPage={openPage} />
+      <SiteFooter onOpenPage={openPage} onFeedback={() => setFeedbackOpen(true)} onSearch={() => setPaletteOpen(true)} />
+
+      <Suspense fallback={null}>
+        {paletteOpen && (
+          <CommandPalette
+            open={paletteOpen}
+            isAdmin={!!auth.user?.isAdmin}
+            onClose={() => setPaletteOpen(false)}
+            onAction={(a) => {
+              if (a.kind === 'page') openPage(a.page);
+              else if (a.kind === 'lecture') navigate(LECTURE_VIEW[a.subject], a.id);
+              else if (a.kind === 'practice') navigate('practice', a.id);
+              else handleSelectSample(a.sample);
+            }}
+          />
+        )}
+        {feedbackOpen && <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} page={trackedPage} />}
+      </Suspense>
 
       <AuthModal />
     </div>

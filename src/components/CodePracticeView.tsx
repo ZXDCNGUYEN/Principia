@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Circle, Copy, Lightbulb, Loader2, Send, Trash2, X, XCircle } from 'lucide-react';
-import { CODE_PROBLEMS, CODE_TESTS, type CodeDifficulty, type CodeProblem } from '../data/codeProblems';
+import { CODE_PROBLEMS, type CodeDifficulty, type CodeProblem } from '../data/codeProblems';
+import { CODE_TESTS } from '../data/codeTests';
 import { useI18n } from '../i18n/core';
 import { LANGUAGE_SPECS, type CompilerLanguage, type CompilerRunResult, type CompilerTestCase } from '../utils/compilerTypes';
 import { runJavaScriptInSandbox } from '../utils/jsWorkerRunner';

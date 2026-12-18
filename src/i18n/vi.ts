@@ -138,6 +138,8 @@ export const vi: Dictionary = {
     simulations: 'Mô phỏng',
     classes: 'Lớp học',
     contests: 'Kỳ thi',
+    exams: 'Đề thi',
+    rooms: 'Học nhóm',
     forum: 'Hỏi đáp',
     lecturesAi: 'AI',
     flashcards: 'Flashcard',
@@ -199,6 +201,8 @@ export const vi: Dictionary = {
   navDesc: {
     'simulations': 'Vật lý và thuật toán chạy từng bước',
     'classes': 'Giáo viên giao bài, theo dõi tiến độ học sinh',
+    'exams': 'Kho đề Toán, Lý, Hóa, Tin; thi thử có giờ; kỳ thi kiến thức',
+    'rooms': 'Phòng học nhóm: cùng giải bài, trò chuyện, ghi chú chung',
     'contests': 'Thi có giờ, bảng điểm trực tiếp, rating, đấu 1–1',
     'forum': 'Đặt câu hỏi, viết lời giải, bình chọn',
     'lectures-ai': 'Học máy, học sâu, thi VOAI/IOAI',

@@ -43,6 +43,8 @@ const FlashcardsView = lazy(() => import('./components/FlashcardsView'));
 const SimulationsView = lazy(() => import('./components/SimulationsView'));
 const ForumView = lazy(() => import('./components/ForumView'));
 const ContestsView = lazy(() => import('./components/ContestsView'));
+const ExamsView = lazy(() => import('./components/ExamsView'));
+const StudyRoomsView = lazy(() => import('./components/StudyRoomsView'));
 const ClassesView = lazy(() => import('./components/ClassesView'));
 const GuideView = lazy(() => import('./components/GuideView'));
 const WelcomeCard = lazy(() => import('./components/GuideView').then((m) => ({ default: m.WelcomeCard })));
@@ -53,7 +55,7 @@ import type { CurSubject } from './data/curriculum';
 const CUR_TUTOR_SUBJECT: Record<CurSubject, Subject> = { math: 'calculus', cs: 'it', science: 'physics', physics: 'physics', chemistry: 'chemistry' };
 const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics', chemistry: 'lectures-chem', ai: 'lectures-ai' };
 const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics', 'lectures-chem': 'chemistry', 'lectures-ai': 'ai' };
-const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes'];
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes', 'exams', 'rooms'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -84,7 +86,7 @@ const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
   'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen', 'guide',
-  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations',
+  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations', 'exams', 'rooms',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -856,6 +858,8 @@ export default function App() {
           {activeView === 'flashcards' && <FlashcardsView />}
           {activeView === 'simulations' && <SimulationsView />}
           {activeView === 'forum' && <ForumView postId={subRoute} onOpen={(id) => navigate('forum', id)} onOpenProfile={(u) => navigate('profile', u)} />}
+          {activeView === 'exams' && <ExamsView sub={subRoute ?? null} onNavigate={(sub) => navigate('exams', sub ?? undefined)} onOpenPractice={() => navigate('practice')} onOpenProfile={(u) => navigate('profile', u)} />}
+          {activeView === 'rooms' && <StudyRoomsView roomId={subRoute ?? null} onOpen={(id) => navigate('rooms', id ?? undefined)} onOpenProblem={(id) => navigate('practice', id)} />}
           {activeView === 'contests' && <ContestsView contestId={subRoute} onOpen={(id) => navigate('contests', id)} onOpenProblem={(id) => navigate('practice', id)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'classes' && <ClassesView classId={subRoute} onOpen={(id) => navigate('classes', id)} onGo={(v, sub) => navigate(v as ActiveView, sub)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'guide' && <GuideView onOpenPage={openPage} />}

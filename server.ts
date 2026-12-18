@@ -18,6 +18,9 @@ import { CommunityHub } from './server/communityHub.ts';
 import { initCloudSync, cloudSyncStatus } from './server/cloudSync.ts';
 import fs from 'node:fs';
 import { registerAiAsk } from './server/aiAsk.ts';
+import { ExamHub } from './server/examHub.ts';
+import { RoomHub } from './server/roomHub.ts';
+import { registerAiRoadmap } from './server/aiRoadmap.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -80,6 +83,8 @@ for (const sig of ['SIGTERM', 'SIGINT'] as const) {
     try {
       practiceHub.flush();
       chatHub.flush();
+      examHub.flush();
+      roomHub.flush();
     } finally {
       process.exit(0);
     }
@@ -141,37 +146,90 @@ const GRADE_SCHEMA = {
   required: ['score', 'verdict', 'finalAnswerCorrect', 'summary', 'steps', 'advice'],
 };
 
+const MCQ_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    questions: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          q: { type: Type.STRING, description: 'Question text; math in $...$.' },
+          o: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Exactly 4 options.' },
+          a: { type: Type.INTEGER, description: 'Index (0-3) of the correct option.' },
+          e: { type: Type.STRING, description: 'Short explanation of the answer.' },
+        },
+        required: ['q', 'o', 'a', 'e'],
+      },
+    },
+  },
+  required: ['questions'],
+};
+const ROADMAP_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    summary: { type: Type.STRING, description: 'Two or three sentences: where the student is and what to focus on.' },
+    weeks: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING },
+          goal: { type: Type.STRING },
+          lectures: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Lecture ids from the catalog only.' },
+          problems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Code problem ids from the catalog only.' },
+          tasks: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Other concrete tasks (exercises, mock exams).' },
+        },
+        required: ['title', 'goal', 'lectures', 'problems', 'tasks'],
+      },
+    },
+  },
+  required: ['summary', 'weeks'],
+};
+
+type AiJsonArgs = { system: string; prompt: string; schema: unknown; image?: { mimeType: string; data: string }; deep?: boolean };
+const aiJson = sharedKeyPool.hasKeys()
+  ? async ({ system, prompt, schema, image, deep }: AiJsonArgs) => {
+      const response = await sharedKeyPool.executeWithFailover((apiKey) =>
+        createGeminiClientForKey(apiKey).models.generateContent({
+          model: GEMINI_FLASH_MODEL,
+          contents: [{ role: 'user', parts: [{ text: prompt }, ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.data } }] : [])] }],
+          config: {
+            systemInstruction: system,
+            responseMimeType: 'application/json',
+            responseSchema: schema as typeof GRADE_SCHEMA,
+            thinkingConfig: { thinkingLevel: deep ? ThinkingLevel.HIGH : ThinkingLevel.LOW },
+          },
+        })
+      );
+      return response.text ?? '';
+    }
+  : null;
+
 const exerciseHub = new ExerciseHub(
   path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')),
   accountStore,
   {
-    ai: sharedKeyPool.hasKeys()
-      ? async ({ system, prompt, schema, image, deep }) => {
-          const response = await sharedKeyPool.executeWithFailover((apiKey) =>
-            createGeminiClientForKey(apiKey).models.generateContent({
-              model: GEMINI_FLASH_MODEL,
-              contents: [
-                {
-                  role: 'user',
-                  parts: [{ text: prompt }, ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.data } }] : [])],
-                },
-              ],
-              config: {
-                systemInstruction: system,
-                responseMimeType: 'application/json',
-                responseSchema: schema as typeof GRADE_SCHEMA,
-                thinkingConfig: { thinkingLevel: deep ? ThinkingLevel.HIGH : ThinkingLevel.LOW },
-              },
-            })
-          );
-          return response.text ?? '';
-        }
-      : null,
+    ai: aiJson,
     schemas: { exercise: EXERCISE_SCHEMA, grade: GRADE_SCHEMA },
     recordScore: (userId, id, subject, score, correct) => practiceHub.recordExercise(userId, id, subject, score, correct),
   }
 );
 exerciseHub.register(app);
+const examHub = new ExamHub(DATA_ROOT, accountStore, {
+  ai: aiJson,
+  schema: MCQ_SCHEMA,
+  isAdmin: (u) => adminHub.isAdmin(u),
+  record: (userId, id, subject, score10, correct) => practiceHub.recordExercise(userId, id, subject, score10, correct),
+});
+examHub.register(app);
+const roomHub = new RoomHub(DATA_ROOT, accountStore, {
+  isAdmin: (u) => adminHub.isAdmin(u),
+  isBlocked: (id) => adminHub.isUserBlocked(id),
+  hasProblem: (id) => practiceHub.hasProblem(id),
+});
+roomHub.register(app);
+registerAiRoadmap(app, aiJson, ROADMAP_SCHEMA, accountStore, practiceHub);
 
 registerAiAsk(
   app,

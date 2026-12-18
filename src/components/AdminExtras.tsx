@@ -1,0 +1,225 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
+import { MathText } from './MathText';
+
+const box = 'rounded-2xl border border-slate-200 bg-white p-5';
+const input = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm';
+const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40';
+
+function useReq() {
+  const { authRequest } = useAuth();
+  return authRequest;
+}
+const errOf = (e: unknown) => (e as { code?: string })?.code ?? 'error';
+
+/* ------------------------------------------------------------------ */
+/* Custom code problems                                                */
+/* ------------------------------------------------------------------ */
+interface Row { id: string; title: { vi: string }; difficulty: string; tests: number; createdAt: string; by: string }
+const EMPTY = { id: '', difficulty: 'easy', titleVi: '', titleEn: '', statementVi: '', inputVi: '', outputVi: '', limits: '', tags: '', lecture: '', editorialVi: '', tests: '' };
+
+/** Tests are written as blocks separated by a line "===", each block "input" then a line "---" then "output". */
+function parseTests(raw: string) {
+  return raw.split(/^===\s*$/m).map((b) => b.split(/^---\s*$/m)).filter((p) => p.length === 2)
+    .map(([i, o]) => ({ stdin: i.replace(/^\n/, ''), expectedOutput: o.replace(/^\n/, '') }));
+}
+function formatTests(tests: Array<{ stdin: string; expectedOutput: string }>) {
+  return tests.map((t) => `${t.stdin}---\n${t.expectedOutput}`).join('===\n');
+}
+
+export const AdminProblems: React.FC<{ vi: boolean }> = ({ vi }) => {
+  const req = useReq();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [f, setF] = useState(EMPTY);
+  const [msg, setMsg] = useState('');
+  const [editing, setEditing] = useState(false);
+  const load = useCallback(() => {
+    req<{ problems: Row[] }>('/api/admin/code-problems').then((r) => setRows(r.problems)).catch(() => undefined);
+  }, [req]);
+  useEffect(load, [load]);
+  const tests = parseTests(f.tests);
+  const save = async () => {
+    setMsg('');
+    try {
+      await req('/api/admin/code-problems', {
+        method: 'POST',
+        body: {
+          id: f.id, difficulty: f.difficulty, title: { vi: f.titleVi, en: f.titleEn }, statement: { vi: f.statementVi }, input: { vi: f.inputVi }, output: { vi: f.outputVi },
+          limits: f.limits, tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean), lecture: f.lecture, editorial: { vi: f.editorialVi }, tests,
+        },
+      });
+      setMsg(vi ? 'Đã lưu. Bài đã xuất hiện trong Luyện code.' : 'Saved.');
+      setF(EMPTY); setEditing(false); load();
+    } catch (e) {
+      const c = errOf(e);
+      setMsg(({ bad_id: 'Mã bài chỉ gồm chữ thường, số và dấu gạch (ví dụ: tong-hai-so).', id_taken: 'Mã bài trùng với bài có sẵn.', missing_text: 'Cần tên bài và đề bài.', no_tests: 'Cần ít nhất một test.' } as Record<string, string>)[c] ?? c);
+    }
+  };
+  const edit = async (id: string) => {
+    const r = await req<{ problem: { id: string; difficulty: string; title: { vi: string; en: string }; statement: { vi: string }; input: { vi: string }; output: { vi: string }; limits: string; tags: string[]; lecture?: string; editorial?: { vi: string } }; tests: Array<{ stdin: string; expectedOutput: string }> }>(`/api/admin/code-problems/${id}`);
+    const p = r.problem;
+    setF({ id: p.id, difficulty: p.difficulty, titleVi: p.title.vi, titleEn: p.title.en, statementVi: p.statement.vi, inputVi: p.input.vi, outputVi: p.output.vi, limits: p.limits, tags: p.tags.join(', '), lecture: p.lecture ?? '', editorialVi: p.editorial?.vi ?? '', tests: formatTests(r.tests) });
+    setEditing(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const del = async (id: string) => {
+    if (!window.confirm(vi ? `Xoá bài ${id}?` : `Delete ${id}?`)) return;
+    await req(`/api/admin/code-problems/${id}`, { method: 'DELETE' }).catch(() => undefined);
+    load();
+  };
+  const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+
+  return (
+    <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
+      <section className={box}>
+        <h3 className="font-semibold text-slate-950">{editing ? (vi ? `Sửa bài ${f.id}` : `Edit ${f.id}`) : vi ? 'Thêm bài code mới' : 'Add a code problem'}</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <input className={input} placeholder={vi ? 'Mã bài (vd: tong-hai-so)' : 'id'} value={f.id} onChange={set('id')} disabled={editing} />
+          <select className={input} value={f.difficulty} onChange={set('difficulty')}><option value="easy">easy</option><option value="medium">medium</option><option value="hard">hard</option></select>
+          <input className={input} placeholder={vi ? 'Tên bài (tiếng Việt)' : 'Title (vi)'} value={f.titleVi} onChange={set('titleVi')} />
+          <input className={input} placeholder={vi ? 'Tên bài (tiếng Anh, không bắt buộc)' : 'Title (en)'} value={f.titleEn} onChange={set('titleEn')} />
+        </div>
+        <textarea className={`${input} mt-2`} rows={5} placeholder={vi ? 'Đề bài (hỗ trợ $toán$)' : 'Statement'} value={f.statementVi} onChange={set('statementVi')} />
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <textarea className={input} rows={2} placeholder={vi ? 'Dữ liệu vào' : 'Input'} value={f.inputVi} onChange={set('inputVi')} />
+          <textarea className={input} rows={2} placeholder={vi ? 'Kết quả ra' : 'Output'} value={f.outputVi} onChange={set('outputVi')} />
+          <input className={input} placeholder={vi ? 'Giới hạn, vd: n ≤ 10^5' : 'Limits'} value={f.limits} onChange={set('limits')} />
+          <input className={input} placeholder={vi ? 'Thẻ, cách nhau dấu phẩy' : 'Tags'} value={f.tags} onChange={set('tags')} />
+        </div>
+        <textarea className={`${input} mt-2`} rows={3} placeholder={vi ? 'Lời giải tham khảo (editorial)' : 'Editorial'} value={f.editorialVi} onChange={set('editorialVi')} />
+        <p className="mt-3 text-xs text-slate-500">{vi ? 'Test: mỗi test gồm phần input, một dòng "---", rồi output. Ngăn cách các test bằng một dòng "===". Test đầu tiên là ví dụ công khai.' : 'Tests: input, a line "---", output; separate tests with a line "===". The first test is public.'}</p>
+        <textarea className={`${input} mt-1 font-mono`} rows={8} placeholder={'1 2\n---\n3\n===\n5 7\n---\n12'} value={f.tests} onChange={set('tests')} />
+        <p className="mt-1 text-xs text-slate-500">{vi ? `Đã nhận ${tests.length} test` : `${tests.length} tests`}</p>
+        {msg && <p className="mt-2 text-sm text-blue-800">{msg}</p>}
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => void save()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"><Plus className="mr-1 inline h-4 w-4" />{vi ? 'Lưu bài' : 'Save'}</button>
+          {editing && <button type="button" onClick={() => { setF(EMPTY); setEditing(false); }} className={btn}>{vi ? 'Huỷ' : 'Cancel'}</button>}
+        </div>
+      </section>
+      <section className={box}>
+        <h3 className="font-semibold text-slate-950">{vi ? `Bài do admin thêm (${rows.length})` : `Custom problems (${rows.length})`}</h3>
+        {!rows.length && <p className="mt-2 text-sm text-slate-500">{vi ? 'Chưa có bài nào.' : 'None yet.'}</p>}
+        <ul className="mt-2 divide-y divide-slate-100">
+          {rows.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+              <span><span className="font-semibold">{r.title.vi}</span><span className="block font-mono text-xs text-slate-500">{r.id} · {r.difficulty} · {r.tests} test · {r.by}</span></span>
+              <span className="flex gap-1">
+                <button type="button" className={btn} onClick={() => void edit(r.id)}><Pencil className="h-3.5 w-3.5" /></button>
+                <button type="button" className={btn} onClick={() => void del(r.id)}><Trash2 className="h-3.5 w-3.5 text-rose-600" /></button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* AI usage                                                            */
+/* ------------------------------------------------------------------ */
+interface AiStats { total: number; errors: number; days: Array<{ day: string; calls: number; errors: number }>; byKind: Record<string, number>; topUsers: Array<{ username: string; calls: number }>; recentErrors: Array<{ ts: string; path: string; detail: string; username: string | null }> }
+const KIND: Record<string, string> = { ai_tutor: 'Gia sư Socratic', ai_generate: 'Sinh bài (Phòng học)', ai_ask: 'Hỏi AI trong bài giảng', ai_exercise: 'Sinh bài tập', ai_grade: 'Chấm bài tập', ai_roadmap: 'Lộ trình AI' };
+
+export const AdminAiStats: React.FC<{ vi: boolean }> = ({ vi }) => {
+  const req = useReq();
+  const [s, setS] = useState<AiStats | null>(null);
+  useEffect(() => { req<AiStats>('/api/admin/ai-stats').then(setS).catch(() => undefined); }, [req]);
+  if (!s) return <p className="text-sm text-slate-500">…</p>;
+  const max = Math.max(1, ...s.days.map((d) => d.calls + d.errors));
+  const kinds = Object.entries(s.byKind).sort((a, b) => b[1] - a[1]);
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className={box}><p className="text-xs text-slate-500">{vi ? 'Lượt gọi AI (14 ngày)' : 'AI calls (14 days)'}</p><p className="text-3xl font-semibold">{s.total}</p></div>
+        <div className={box}><p className="text-xs text-slate-500">{vi ? 'Lỗi AI' : 'AI errors'}</p><p className="text-3xl font-semibold text-rose-600">{s.errors}</p></div>
+        <div className={box}><p className="text-xs text-slate-500">{vi ? 'Tỉ lệ lỗi' : 'Error rate'}</p><p className="text-3xl font-semibold">{s.total + s.errors ? Math.round((100 * s.errors) / (s.total + s.errors)) : 0}%</p></div>
+      </div>
+      <section className={box}>
+        <h3 className="font-semibold text-slate-950">{vi ? 'Theo ngày' : 'Per day'}</h3>
+        <div className="mt-4 flex h-40 items-end gap-1.5" role="img" aria-label={vi ? 'Biểu đồ lượt gọi AI theo ngày' : 'AI calls per day'}>
+          {s.days.map((d) => (
+            <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.calls} / ${d.errors}`}>
+              <div className="flex w-full flex-col justify-end" style={{ height: 130 }}>
+                <div className="w-full rounded-t bg-rose-400" style={{ height: `${(d.errors / max) * 130}px` }} />
+                <div className="w-full bg-blue-500" style={{ height: `${(d.calls / max) * 130}px` }} />
+              </div>
+              <span className="text-[10px] text-slate-500">{d.day.slice(8)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <div className="grid gap-5 md:grid-cols-2">
+        <section className={box}>
+          <h3 className="font-semibold text-slate-950">{vi ? 'Theo tính năng' : 'By feature'}</h3>
+          <ul className="mt-2 space-y-1.5 text-sm">{kinds.map(([k, n]) => <li key={k} className="flex justify-between"><span>{vi ? KIND[k] ?? k : k}</span><span className="font-mono">{n}</span></li>)}</ul>
+          {!kinds.length && <p className="text-sm text-slate-500">—</p>}
+        </section>
+        <section className={box}>
+          <h3 className="font-semibold text-slate-950">{vi ? 'Người dùng nhiều nhất' : 'Top users'}</h3>
+          <ul className="mt-2 space-y-1.5 text-sm">{s.topUsers.map((u, i) => <li key={i} className="flex justify-between"><span>{u.username}</span><span className="font-mono">{u.calls}</span></li>)}</ul>
+        </section>
+      </div>
+      {s.recentErrors.length > 0 && (
+        <section className={box}>
+          <h3 className="font-semibold text-slate-950">{vi ? 'Lỗi gần đây' : 'Recent errors'}</h3>
+          <ul className="mt-2 space-y-1 text-xs font-mono text-slate-600">{s.recentErrors.map((e, i) => <li key={i}>{new Date(e.ts).toLocaleString()} · {e.path} · {e.detail} · {e.username ?? 'guest'}</li>)}</ul>
+        </section>
+      )}
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Forum moderation                                                    */
+/* ------------------------------------------------------------------ */
+interface PostRow { id: string; title: string; subject: string; at: string; answers: number; score: number; author: { username: string; displayName: string } }
+export const AdminForum: React.FC<{ vi: boolean }> = ({ vi }) => {
+  const req = useReq();
+  const [posts, setPosts] = useState<PostRow[]>([]);
+  const [open, setOpen] = useState<{ id: string; body: string; answers: Array<{ id: string; body: string; author: { displayName: string } }> } | null>(null);
+  const load = useCallback(() => { req<{ posts: PostRow[] }>('/api/forum?sort=new&limit=100').then((r) => setPosts(r.posts)).catch(() => undefined); }, [req]);
+  useEffect(load, [load]);
+  const del = async (postId: string, answerId?: string) => {
+    if (!window.confirm(vi ? 'Xoá nội dung này?' : 'Delete?')) return;
+    await req(`/api/forum/${postId}${answerId ? `?answer=${answerId}` : ''}`, { method: 'DELETE' }).catch(() => undefined);
+    if (answerId && open) setOpen({ ...open, answers: open.answers.filter((a) => a.id !== answerId) }); else { setOpen(null); load(); }
+  };
+  const view = async (id: string) => {
+    const r = await req<{ post: { id: string; body: string }; answers: Array<{ id: string; body: string; author: { displayName: string } }> }>(`/api/forum/${id}`);
+    setOpen({ ...r.post, answers: r.answers });
+  };
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <section className={box}>
+        <h3 className="font-semibold text-slate-950">{vi ? `Câu hỏi gần đây (${posts.length})` : `Recent posts (${posts.length})`}</h3>
+        <ul className="mt-2 divide-y divide-slate-100">
+          {posts.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+              <button type="button" onClick={() => void view(p.id)} className="min-w-0 text-left hover:text-blue-700">
+                <span className="block truncate font-semibold">{p.title}</span>
+                <span className="text-xs text-slate-500">{p.author.displayName} · {p.subject} · {p.answers} {vi ? 'trả lời' : 'answers'} · {new Date(p.at).toLocaleDateString()}</span>
+              </button>
+              <button type="button" className={btn} onClick={() => void del(p.id)}><Trash2 className="h-3.5 w-3.5 text-rose-600" /></button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {open && (
+        <section className={box}>
+          <MathText text={open.body} className="text-sm text-slate-800" />
+          <h4 className="mt-4 text-sm font-semibold">{vi ? 'Câu trả lời' : 'Answers'}</h4>
+          <ul className="mt-2 space-y-2">
+            {open.answers.map((a) => (
+              <li key={a.id} className="rounded-lg bg-slate-50 p-3 text-sm">
+                <div className="flex justify-between gap-2"><span className="text-xs font-semibold text-slate-600">{a.author.displayName}</span><button type="button" className={btn} onClick={() => void del(open.id, a.id)}><Trash2 className="h-3.5 w-3.5 text-rose-600" /></button></div>
+                <MathText text={a.body} className="mt-1" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+};

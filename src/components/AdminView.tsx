@@ -11,6 +11,7 @@ import {
   Globe2,
   LogOut,
   MessageSquare,
+  MessagesSquare,
   RefreshCw,
   Search,
   Server,
@@ -22,6 +23,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { AdminAiStats, AdminForum, AdminProblems } from './AdminExtras';
 import { useI18n } from '../i18n/core';
 
 /* ------------------------------------------------------------------ */
@@ -53,7 +55,7 @@ interface Visitor {
 }
 interface AuditEntry { ts: string; by: string; action: string; target: string; detail: string }
 
-type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'feedback' | 'system';
+type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'feedback' | 'problems' | 'ai' | 'forum' | 'system';
 interface Feedback { id: string; ts: string; category: 'bug' | 'idea' | 'content' | 'other'; message: string; page: string; contact: string; userId: string | null; username: string | null; visitorId: string; ip: string; status: 'new' | 'done' }
 
 /* ------------------------------------------------------------------ */
@@ -63,7 +65,7 @@ interface Feedback { id: string; ts: string; category: 'bug' | 'idea' | 'content
 const VI = {
   title: 'Trung tâm quản trị',
   subtitle: 'Theo dõi ai đang dùng web, họ làm gì, và các sự cố có ảnh hưởng đến web.',
-  tabs: { overview: 'Tổng quan', activity: 'Hoạt động', users: 'Người dùng', visitors: 'Khách truy cập', feedback: 'Góp ý', system: 'Hệ thống' },
+  tabs: { overview: 'Tổng quan', activity: 'Hoạt động', users: 'Người dùng', visitors: 'Khách truy cập', feedback: 'Góp ý', problems: 'Bài code', ai: 'Thống kê AI', forum: 'Diễn đàn', system: 'Hệ thống' },
   fb: { new: 'Mới', done: 'Đã xử lý', markDone: 'Đánh dấu đã xử lý', reopen: 'Mở lại', del: 'Xoá', page: 'Trang', contact: 'Liên hệ', cats: { bug: 'Báo lỗi', idea: 'Ý tưởng', content: 'Sai nội dung', other: 'Khác' } as Record<string, string>, empty: 'Chưa có góp ý nào.' },
   refresh: 'Làm mới', auto: 'Tự làm mới 15 giây', updated: 'Cập nhật lúc {t}',
   kpi: {
@@ -126,7 +128,7 @@ const EN: Str = {
   ...VI,
   title: 'Admin center',
   subtitle: 'See who is using the site, what they do, and any incident that affects the site.',
-  tabs: { overview: 'Overview', activity: 'Activity', users: 'Users', visitors: 'Visitors', feedback: 'Feedback', system: 'System' },
+  tabs: { overview: 'Overview', activity: 'Activity', users: 'Users', visitors: 'Visitors', feedback: 'Feedback', problems: 'Problems', ai: 'AI usage', forum: 'Forum', system: 'System' },
   fb: { new: 'New', done: 'Resolved', markDone: 'Mark resolved', reopen: 'Reopen', del: 'Delete', page: 'Page', contact: 'Contact', cats: { bug: 'Bug', idea: 'Idea', content: 'Wrong content', other: 'Other' }, empty: 'No feedback yet.' },
   refresh: 'Refresh', auto: 'Auto-refresh every 15 s', updated: 'Updated {t}',
   kpi: {
@@ -392,7 +394,7 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
   }
 
   const tabs: Array<[Tab, React.ComponentType<{ className?: string }>]> = [
-    ['overview', Activity], ['activity', Clock], ['users', Users], ['visitors', Globe2], ['feedback', MessageSquare], ['system', Server],
+    ['overview', Activity], ['activity', Clock], ['users', Users], ['visitors', Globe2], ['feedback', MessageSquare], ['problems', Code2], ['ai', Bot], ['forum', MessagesSquare], ['system', Server],
   ];
 
   const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40';
@@ -619,6 +621,9 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
         </Card>
       )}
 
+      {tab === 'problems' && <AdminProblems vi={lang === 'vi'} />}
+      {tab === 'ai' && <AdminAiStats vi={lang === 'vi'} />}
+      {tab === 'forum' && <AdminForum vi={lang === 'vi'} />}
       {tab === 'system' && sys && overview && (
         <div className="grid gap-5 lg:grid-cols-2">
           <Card title={s.s.maintenance} icon={Wrench} aside={<span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${sys.settings.maintenance ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>{sys.settings.maintenance ? s.s.on : s.s.off}</span>}>

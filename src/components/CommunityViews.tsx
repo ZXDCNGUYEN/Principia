@@ -1,3 +1,4 @@
+import { RatingChart, ShareProfileButton } from './ProfileExtras';
 /**
  * Leaderboard, submissions (online-judge style) and public profiles.
  */
@@ -708,6 +709,7 @@ export const ProfileView: React.FC<{
             </p>
           )}
         </div>
+        <ShareProfileButton username={data.user.username} vi={lang === 'vi'} />
         <button type="button" onClick={onOpenLeaderboard} className="rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-700 px-5 py-3 text-center text-white shadow-sm hover:opacity-95">
           <span className="block text-xs uppercase tracking-wider text-blue-100">{s.rank}</span>
           <span className="block text-3xl font-bold">{st.rank ? `#${st.rank}` : '—'}</span>
@@ -716,6 +718,8 @@ export const ProfileView: React.FC<{
           </span>
         </button>
       </div>
+
+      <RatingChart username={data.user.username} vi={lang === 'vi'} />
 
       {/* Stats */}
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">

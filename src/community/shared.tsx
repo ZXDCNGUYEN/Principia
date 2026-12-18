@@ -14,10 +14,14 @@ const ERR_VI: Record<string, string> = {
   unauthorized: 'Bạn cần đăng nhập để làm việc này.', too_short: 'Nội dung quá ngắn.', too_fast: 'Bạn thao tác hơi nhanh, đợi vài giây rồi thử lại.',
   forbidden: 'Bạn không có quyền làm việc này.', not_found: 'Không tìm thấy.', bad_code: 'Mã lớp không đúng.', bad_opponent: 'Không tìm thấy bạn này (nhập đúng tên đăng nhập).',
   own: 'Không thể tự bình chọn cho mình.', blocked: 'Tài khoản đang bị tạm khoá.', network: 'Mất kết nối mạng.', bad_ref: 'Mã bài không hợp lệ.', full: 'Lớp đã đủ người.',
+  auth_required: 'Bạn cần đăng nhập để làm việc này.', ai_unavailable: 'Máy chủ chưa có khoá Gemini nên chưa dùng được AI.', ai_bad_output: 'AI trả lời chưa đúng định dạng, thử lại nhé.', ai_error: 'AI đang bận, thử lại sau ít phút.',
+  already_submitted: 'Bạn đã nộp bài rồi.', closed: 'Kỳ thi chưa mở hoặc đã kết thúc.', empty_bank: 'Chưa đủ câu hỏi cho lựa chọn này.', bad_input: 'Thông tin chưa hợp lệ.', room_full: 'Phòng đã đủ người.',
 };
 const ERR_EN: Record<string, string> = {
   unauthorized: 'Please sign in first.', too_short: 'Too short.', too_fast: 'Slow down a little and try again.', forbidden: 'Not allowed.', not_found: 'Not found.',
   bad_code: 'Wrong class code.', bad_opponent: 'User not found (use their username).', own: 'You cannot vote for yourself.', blocked: 'Account blocked.', network: 'Network error.', bad_ref: 'Invalid id.', full: 'Class is full.',
+  auth_required: 'Please sign in first.', ai_unavailable: 'AI is not configured on the server.', ai_bad_output: 'The AI answer was malformed, try again.', ai_error: 'AI is busy, try again soon.',
+  already_submitted: 'Already submitted.', closed: 'Not open right now.', empty_bank: 'Not enough questions for this choice.', bad_input: 'Invalid input.', room_full: 'Room is full.',
 };
 export function errText(err: unknown, vi: boolean): string {
   const code = err instanceof ApiError ? err.code : 'generic';

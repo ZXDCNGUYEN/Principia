@@ -9,7 +9,7 @@ export type NewsTag = 'feature' | 'update' | 'tip';
 export type NewsAction =
   | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
   | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account'
-  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide' | 'flashcards' | 'contests' | 'forum' | 'classes' | 'simulations' | 'lectures-ai';
+  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide' | 'flashcards' | 'contests' | 'forum' | 'classes' | 'simulations' | 'lectures-ai' | 'exams' | 'rooms';
 
 export interface NewsPost {
   id: string;
@@ -21,6 +21,22 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'exams-v34',
+    date: '2026-12-18',
+    tag: 'feature',
+    action: 'exams',
+    title: {
+      en: 'Exam library, timed mock exams, knowledge contests and study rooms',
+      vi: 'Thư viện đề thi, thi thử có giờ, kỳ thi kiến thức và phòng học nhóm',
+      zh: '试题库、限时模拟考、知识竞赛与小组学习室',
+    },
+    summary: {
+      en: 'Browse Math, Physics, Chemistry and Informatics exams from school level to IMO, IPhO, IChO, IOI and ICPC; take auto-graded mock exams (from the question bank or written by AI); join the Saturday 20:00 knowledge contest; study together in group rooms; get an AI study plan; 44 new judged code problems with editorials.',
+      vi: 'Kho đề Toán, Lý, Hóa, Tin từ phổ thông đến IMO, IPhO, IChO, IOI, ICPC; thi thử chấm tự động (ngân hàng câu hỏi hoặc AI soạn); kỳ thi kiến thức tối thứ Bảy 20:00; phòng học nhóm; lộ trình cá nhân do AI gợi ý; thêm 44 bài code có lời giải.',
+      zh: '从校内到 IMO、IPhO、IChO、IOI、ICPC 的四科试题库；自动评分的模拟考（题库或 AI 出题）；每周六 20:00 知识竞赛；小组学习室；AI 学习计划；新增 44 道带题解的编程题。',
+    },
+  },
   {
     id: 'modern-v33',
     date: '2026-12-17',

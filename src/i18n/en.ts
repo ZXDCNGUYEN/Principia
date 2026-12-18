@@ -141,6 +141,8 @@ export const en = {
     simulations: 'Simulations',
     classes: 'Classes',
     contests: 'Contests',
+    exams: 'Exams',
+    rooms: 'Study rooms',
     forum: 'Q&A forum',
     lecturesAi: 'AI',
     flashcards: 'Flashcards',
@@ -202,6 +204,8 @@ export const en = {
   navDesc: {
     'simulations': 'Physics and step-by-step algorithms',
     'classes': 'Teachers assign work and follow progress',
+    'exams': 'Exam archive, timed mock exams and knowledge contests',
+    'rooms': 'Group study rooms: solve together, chat, shared notes',
     'contests': 'Timed contests, live standings, rating, 1v1 duels',
     'forum': 'Ask, answer and vote',
     'lectures-ai': 'ML, deep learning, VOAI/IOAI prep',

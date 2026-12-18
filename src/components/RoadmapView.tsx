@@ -1,3 +1,4 @@
+import { AiRoadmapPanel } from './AiRoadmapPanel';
 /** Learning roadmaps: ordered lectures, problems, school units and outside resources with progress. */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Atom, Bot, BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, Code2, Cpu, ExternalLink, FlaskConical, Map as MapIcon, Pi, School } from 'lucide-react';
@@ -192,6 +193,8 @@ export const RoadmapView: React.FC<{
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-600">{t.sub}</p>
       </div>
+
+      <AiRoadmapPanel vi={k === 'vi'} onOpenLecture={onOpenLecture} onOpenPractice={onOpenPractice} />
 
       <div role="tablist" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ROADMAPS.map((r) => {

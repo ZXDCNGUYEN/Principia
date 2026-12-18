@@ -442,6 +442,15 @@ export class CommunityHub {
       this.save(); res.json({ ok: true });
     });
 
+    app.get('/api/rating/:username', (req, res) => {
+      const u = this.store.findByUsername(String(req.params.username));
+      if (!u) return void res.status(404).json({ error: 'not_found' });
+      for (const c of this.data.contests) this.applyRating(c);
+      const r = this.data.ratings[u.id];
+      const titles = new Map(this.data.contests.map((c) => [c.id, c.title]));
+      res.json({ rating: r?.rating ?? null, contests: r?.contests ?? 0, history: (r?.history ?? []).map((h) => ({ ...h, title: titles.get(h.contestId) ?? h.contestId })) });
+    });
+
     /* notifications + nav summary */
     app.get('/api/notifications', (req, res) => {
       const u = need(req, res); if (!u) return;

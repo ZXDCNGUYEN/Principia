@@ -138,6 +138,8 @@ export const zh: Dictionary = {
     simulations: '模拟',
     classes: '班级',
     contests: '比赛',
+    exams: '试题',
+    rooms: '学习小组',
     forum: '问答',
     lecturesAi: 'AI',
     flashcards: '闪卡',
@@ -199,6 +201,8 @@ export const zh: Dictionary = {
   navDesc: {
     'simulations': '物理与算法逐步演示',
     'classes': '教师布置作业并跟踪进度',
+    'exams': '试题库、限时模拟考试与知识竞赛',
+    'rooms': '小组学习室：一起解题、聊天、共享笔记',
     'contests': '限时比赛、实时榜单、等级分、1v1',
     'forum': '提问、回答与投票',
     'lectures-ai': '机器学习、深度学习、IOAI',

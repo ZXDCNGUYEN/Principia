@@ -896,6 +896,7 @@ export const zh: Dictionary = {
     cleared: '学习历史已清除。',
   },
   toast: {
+    studioPoints: 'AI 确认你解答正确：排行榜 +{n} 分！',
     step: '+{pts} 能量点 · 完成一步',
     solved: '题目已解决！+{pts} 能量点',
     badge: '解锁徽章：{name}',

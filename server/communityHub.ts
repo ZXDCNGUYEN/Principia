@@ -31,7 +31,6 @@ interface CommunityFile {
 }
 
 const SUBJECTS = ['math', 'physics', 'chemistry', 'cs', 'ai', 'other'];
-const PROBLEM_IDS = new Set(CODE_PROBLEMS.map((p) => p.id));
 const LECTURE_IDS = new Set(LECTURES.map((l) => l.id));
 const VN = 7 * 3600_000;
 const id = () => `${Date.now().toString(36)}${crypto.randomBytes(3).toString('hex')}`;
@@ -357,7 +356,7 @@ export class CommunityHub {
       if (!c || (c.teacherId !== u.id && !this.opts.isAdmin(u))) return void res.status(403).json({ error: 'forbidden' });
       const kind = ['problem', 'lecture', 'exercise'].includes(req.body?.kind) ? req.body.kind : null;
       const refId = clean(req.body?.refId, 120);
-      if (!kind || !refId || (kind === 'problem' && !PROBLEM_IDS.has(refId)) || (kind === 'lecture' && !LECTURE_IDS.has(refId))) return void res.status(400).json({ error: 'bad_ref' });
+      if (!kind || !refId || (kind === 'problem' && !this.practice.hasProblem(refId)) || (kind === 'lecture' && !LECTURE_IDS.has(refId))) return void res.status(400).json({ error: 'bad_ref' });
       const a: Assignment = { id: id(), kind, refId, title: clean(req.body?.title, 160) || refId, due: typeof req.body?.due === 'string' && !Number.isNaN(Date.parse(req.body.due)) ? req.body.due : undefined, at: new Date().toISOString() };
       c.assignments.push(a);
       for (const sid of c.students) this.notify(sid, 'assignment', `Lớp ${c.name}: bài mới “${a.title}”`, `#classes/${c.id}`);
@@ -420,7 +419,7 @@ export class CommunityHub {
         this.save(); return void res.json({ id: c.id });
       }
       if (!this.opts.isAdmin(u)) return void res.status(403).json({ error: 'forbidden' });
-      const problems = (Array.isArray(b.problems) ? b.problems : []).filter((p: unknown) => typeof p === 'string' && PROBLEM_IDS.has(p)).slice(0, 10);
+      const problems = (Array.isArray(b.problems) ? b.problems : []).filter((p: unknown) => typeof p === 'string' && this.practice.hasProblem(p)).slice(0, 10);
       const start = Date.parse(b.start);
       if (!problems.length || Number.isNaN(start)) return void res.status(400).json({ error: 'bad_input' });
       const c: Contest = { id: `c-${id()}`, title: clean(b.title, 120) || 'Principia Contest', kind: 'official', start: new Date(start).toISOString(), durationMin: Math.min(600, Math.max(15, Number(b.durationMin) || 120)), problems, createdBy: u.id, rated: b.rated !== false, participants: [] };

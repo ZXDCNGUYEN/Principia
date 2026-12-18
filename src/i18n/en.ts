@@ -908,6 +908,7 @@ export const en = {
     cleared: 'Study history cleared.',
   },
   toast: {
+    studioPoints: 'The tutor confirmed your solution: +{n} leaderboard points!',
     step: '+{pts} energy points · step completed',
     solved: 'Problem solved! +{pts} energy points',
     badge: 'Badge unlocked: {name}',

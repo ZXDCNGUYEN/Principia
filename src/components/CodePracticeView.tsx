@@ -58,6 +58,12 @@ const PX = {
     submissions: 'Bài nộp',
     leaderboard: 'Bảng xếp hạng',
     hiddenTest: 'test ẩn',
+    editorial: 'Lời giải tham khảo',
+    showEditorial: 'Xem lời giải',
+    editorialWarn: 'Bạn chưa giải bài này. Thử tự làm thêm chút nữa nhé, xem lời giải sớm sẽ học được ít hơn.',
+    search: 'Tìm bài theo tên hoặc thẻ…',
+    custom: 'Bài do admin thêm',
+    count: '{n} bài',
     rate_limited: 'Bạn nộp hơi nhanh, đợi vài giây rồi nộp lại nhé.',
     judge_busy: 'Máy chấm đang bận, thử lại sau ít giây.',
   },
@@ -70,6 +76,12 @@ const PX = {
     submissions: 'Submissions',
     leaderboard: 'Leaderboard',
     hiddenTest: 'hidden test',
+    editorial: 'Editorial',
+    showEditorial: 'Show editorial',
+    editorialWarn: 'You have not solved this yet. Try a bit longer first: you learn more that way.',
+    search: 'Search by name or tag…',
+    custom: 'Added by an admin',
+    count: '{n} problems',
     rate_limited: 'You are submitting too fast. Wait a few seconds.',
     judge_busy: 'The judge is busy. Try again in a few seconds.',
   },
@@ -82,6 +94,12 @@ const PX = {
     submissions: '提交记录',
     leaderboard: '排行榜',
     hiddenTest: '隐藏测试',
+    editorial: '题解',
+    showEditorial: '查看题解',
+    editorialWarn: '你还没有解出这道题。再试一试吧，过早看题解收获会更少。',
+    search: '按名称或标签搜索…',
+    custom: '管理员添加',
+    count: '{n} 题',
     rate_limited: '提交太快了，请稍等几秒。',
     judge_busy: '评测机繁忙，请稍后再试。',
   },
@@ -128,6 +146,16 @@ export const CodePracticeView: React.FC<{
   const [filter, setFilter] = useState<CodeDifficulty | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string>(initialProblemId || CODE_PROBLEMS[0].id);
   const [solved, setSolved] = useState<Record<string, true>>(readSolved);
+  const [search, setSearch] = useState('');
+  const [custom, setCustom] = useState<Array<CodeProblem & { sample?: { stdin: string; expectedOutput: string } }>>([]);
+  useEffect(() => {
+    fetch('/api/practice/custom-problems')
+      .then((r) => (r.ok ? r.json() : { problems: [] }))
+      .then((d: { problems?: typeof custom }) => setCustom(Array.isArray(d.problems) ? d.problems : []))
+      .catch(() => undefined);
+  }, []);
+  const allProblems = useMemo<CodeProblem[]>(() => [...CODE_PROBLEMS, ...custom], [custom]);
+  const customSamples = useMemo(() => Object.fromEntries(custom.filter((c) => c.sample).map((c) => [c.id, c.sample!])), [custom]);
   const [code, setCode] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [language, setLanguage] = useState<CompilerLanguage>(() => (localStorage.getItem(LANG_KEY) as CompilerLanguage) || 'cpp');
@@ -135,8 +163,10 @@ export const CodePracticeView: React.FC<{
   const [outcome, setOutcome] = useState<JudgeOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const problem = CODE_PROBLEMS.find((p) => p.id === selectedId) ?? CODE_PROBLEMS[0];
-  const sample = SAMPLES[problem.id];
+  const problem = allProblems.find((p) => p.id === selectedId) ?? CODE_PROBLEMS[0];
+  const sample = SAMPLES[problem.id] ?? customSamples[problem.id];
+  const [showEditorial, setShowEditorial] = useState(false);
+  useEffect(() => setShowEditorial(false), [problem.id]);
 
   useEffect(() => {
     let alive = true;
@@ -157,7 +187,14 @@ export const CodePracticeView: React.FC<{
       alive = false;
     };
   }, [auth.user?.id, outcome]);
-  const list = useMemo(() => CODE_PROBLEMS.filter((p) => filter === 'all' || p.difficulty === filter), [filter]);
+  const list = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allProblems.filter(
+      (p) =>
+        (filter === 'all' || p.difficulty === filter) &&
+        (!q || p.title.vi.toLowerCase().includes(q) || p.title.en.toLowerCase().includes(q) || p.id.includes(q) || p.tags.some((tag) => tag.toLowerCase().includes(q)))
+    );
+  }, [filter, search, allProblems]);
 
   useEffect(() => {
     if (initialProblemId) setSelectedId(initialProblemId);
@@ -232,6 +269,15 @@ export const CodePracticeView: React.FC<{
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
         {/* Problem list */}
         <aside className="space-y-3">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={P.search}
+            aria-label={P.search}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
+          />
+          <p className="text-xs text-slate-500">{P.count.replace('{n}', String(list.length))}</p>
           <div role="radiogroup" aria-label={t('practice.filterAria')} className="flex flex-wrap gap-1.5">
             {(['all', 'easy', 'medium', 'hard'] as const).map((d) => (
               <button
@@ -248,7 +294,7 @@ export const CodePracticeView: React.FC<{
               </button>
             ))}
           </div>
-          <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white">
             {list.map((p, i) => {
               const active = p.id === problem.id;
               return (
@@ -357,6 +403,27 @@ export const CodePracticeView: React.FC<{
                     <pre className="max-h-48 overflow-auto px-3 py-2 font-mono text-xs leading-relaxed text-slate-800">{b.text}</pre>
                   </div>
                 ))}
+              </div>
+            )}
+            {problem.editorial && (
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                {showEditorial ? (
+                  <>
+                    <h3 className="text-sm font-semibold text-amber-900">{P.editorial}</h3>
+                    <MathText text={problem.editorial[L]} className="mt-2 text-sm text-slate-800" />
+                  </>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-amber-900">{solved[problem.id] ? P.editorial : P.editorialWarn}</p>
+                    <button
+                      type="button"
+                      onClick={() => setShowEditorial(true)}
+                      className="rounded-full border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                    >
+                      {P.showEditorial}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </article>

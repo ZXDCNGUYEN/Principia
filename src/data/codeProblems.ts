@@ -4,6 +4,8 @@
  * into codeProblemTests.json, read only by the server judge (server/practiceHub.ts).
  * The first test of each problem is the public sample, copied to codeProblemSamples.json.
  */
+import { CODE_PROBLEMS_3 } from './codeProblems3.ts';
+
 export type CodeDifficulty = 'easy' | 'medium' | 'hard';
 
 export interface CodeProblem {
@@ -17,6 +19,10 @@ export interface CodeProblem {
   statement: { vi: string; en: string };
   input: { vi: string; en: string };
   output: { vi: string; en: string };
+  /** Short solution idea, shown after an accepted submission or on request. */
+  editorial?: { vi: string; en: string };
+  /** Added by an admin on the website (not part of the built-in set). */
+  custom?: boolean;
 }
 
 export interface CodeTest {
@@ -329,4 +335,5 @@ export const CODE_PROBLEMS: CodeProblem[] = [
     input: { vi: 'Dòng 1: $n$. $n - 1$ dòng tiếp theo: cạnh $u$, $v$.', en: 'Line 1: $n$. Then $n - 1$ lines: an edge $u$, $v$.' },
     output: { vi: 'Đường kính của cây.', en: 'The diameter.' },
   },
+  ...CODE_PROBLEMS_3,
 ];

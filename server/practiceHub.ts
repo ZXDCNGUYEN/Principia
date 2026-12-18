@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express, type Request, type Response } from 'express';
 import { readJson, writeJsonAtomic, type AccountStore, type StoredUser } from './accountStore.ts';
-import { CODE_PROBLEMS, type CodeDifficulty } from '../src/data/codeProblems.ts';
+import { CODE_PROBLEMS, type CodeDifficulty, type CodeProblem } from '../src/data/codeProblems.ts';
 import { compileAndExecuteCode, MAX_CODE_BYTES } from '../src/utils/compilerSandbox.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +34,12 @@ type JudgeLanguage = (typeof LANGS)[number];
 export const PROBLEM_POINTS: Record<CodeDifficulty, number> = { easy: 10, medium: 20, hard: 30 };
 export const LECTURE_POINTS = 2;
 export const QUIZ_POINTS_PER_CORRECT = 2;
+export const STUDIO_POINTS = 10;
+const STUDIO_MAX_PER_DAY = 20;
+/** AI-graded exercise: 2 points per grade point (max 20) + 5 when the final answer is confirmed correct. */
+export function exercisePoints(best: number, correct: boolean): number {
+  return Math.round(best * 2) + (correct ? 5 : 0);
+}
 
 const MAX_SUBMISSIONS = 6000;
 const KEEP_CODE_FOR = 2000; // only the newest submissions keep their source
@@ -63,6 +69,8 @@ interface QuizRecord {
 
 interface ExerciseRecord {
   best: number;
+  /** The AI grader confirmed the final answer is correct. */
+  correct?: boolean;
   at: string;
   subject: string;
   attempts: number;
@@ -72,6 +80,8 @@ interface UserProgress {
   lectures: Record<string, string>;
   quizzes: Record<string, QuizRecord>;
   exercises?: Record<string, ExerciseRecord>;
+  /** Studio (Socratic tutor) problems the AI confirmed as solved by the student. */
+  studio?: Record<string, { at: string; subject: string; pts: number }>;
   days: string[];
 }
 
@@ -136,6 +146,64 @@ function verdictOf(r: { passed: boolean; timedOut: boolean; exitCode: number | n
   return r.passed ? 'AC' : r.timedOut ? 'TLE' : r.exitCode !== 0 ? 'RE' : 'WA';
 }
 
+export interface CustomProblem {
+  problem: CodeProblem;
+  tests: Array<{ stdin: string; expectedOutput: string }>;
+  createdAt: string;
+  by: string;
+}
+
+const MAX_CUSTOM_TESTS = 40;
+const MAX_CUSTOM_TEST_BYTES = 2_000_000;
+
+function cleanText(v: unknown, max: number): string {
+  return typeof v === 'string' ? v.slice(0, max) : '';
+}
+function cleanPair(v: unknown, max: number): { vi: string; en: string } {
+  const o = (v ?? {}) as { vi?: unknown; en?: unknown };
+  const vi = cleanText(o.vi, max).trim();
+  const en = cleanText(o.en, max).trim();
+  return { vi: vi || en, en: en || vi };
+}
+
+/** Validates an admin-submitted problem. Returns an error code or the cleaned problem. */
+export function parseCustomProblem(body: unknown, builtinIds: Set<string>): { error: string } | { problem: CodeProblem; tests: CustomProblem['tests'] } {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const id = cleanText(b.id, 60).trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,58}$/.test(id)) return { error: 'bad_id' };
+  if (builtinIds.has(id)) return { error: 'id_taken' };
+  const difficulty = b.difficulty as CodeDifficulty;
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) return { error: 'bad_difficulty' };
+  const title = cleanPair(b.title, 120);
+  const statement = cleanPair(b.statement, 6000);
+  if (!title.vi || !statement.vi) return { error: 'missing_text' };
+  const rawTests = Array.isArray(b.tests) ? b.tests : [];
+  const tests = rawTests.slice(0, MAX_CUSTOM_TESTS).map((t) => {
+    const o = (t ?? {}) as { stdin?: unknown; expectedOutput?: unknown };
+    return { stdin: cleanText(o.stdin, MAX_CUSTOM_TEST_BYTES), expectedOutput: cleanText(o.expectedOutput, MAX_CUSTOM_TEST_BYTES) };
+  }).filter((t) => t.expectedOutput.trim().length > 0);
+  if (!tests.length) return { error: 'no_tests' };
+  const tags = (Array.isArray(b.tags) ? b.tags : []).map((x) => cleanText(x, 30).trim()).filter(Boolean).slice(0, 8);
+  const editorial = cleanPair(b.editorial, 6000);
+  const lecture = cleanText(b.lecture, 80).trim();
+  return {
+    problem: {
+      id,
+      difficulty,
+      tags,
+      ...(lecture ? { lecture } : {}),
+      limits: cleanText(b.limits, 200).trim() || '—',
+      title,
+      statement,
+      input: cleanPair(b.input, 2000),
+      output: cleanPair(b.output, 2000),
+      ...(editorial.vi ? { editorial } : {}),
+      custom: true,
+    },
+    tests,
+  };
+}
+
 export interface PracticeHubOptions {
   isAdmin?: (user: StoredUser | null | undefined) => boolean;
   isBlocked?: (userId: string) => boolean;
@@ -149,6 +217,8 @@ export class PracticeHub {
   private tests: Record<string, Array<{ stdin: string; expectedOutput: string }>>;
   private quizzes: Record<string, QuizQuestion[]>;
   private difficulty = new Map<string, CodeDifficulty>(CODE_PROBLEMS.map((p) => [p.id, p.difficulty]));
+  private customFile: string;
+  private custom: CustomProblem[];
   private lastSubmit = new Map<string, number>();
   private queue: Promise<unknown> = Promise.resolve();
   private queued = 0;
@@ -166,6 +236,50 @@ export class PracticeHub {
     }>;
     this.tests = Object.fromEntries(raw.map((p) => [p.id, p.tests]));
     this.quizzes = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8'));
+    this.customFile = path.join(dataDir, 'customProblems.json');
+    this.custom = readJson<CustomProblem[]>(this.customFile, []).filter((c) => c && c.problem && Array.isArray(c.tests));
+    for (const c of this.custom) {
+      this.tests[c.problem.id] = c.tests;
+      this.difficulty.set(c.problem.id, c.problem.difficulty);
+    }
+  }
+
+  hasProblem(id: string): boolean {
+    return this.difficulty.has(id) && !!this.tests[id];
+  }
+
+  /** Problems an admin added on the website (with their public sample). */
+  customProblems() {
+    return this.custom.map((c) => ({ ...c.problem, custom: true, sample: c.tests[0] }));
+  }
+
+  upsertCustom(body: unknown, by: string): { error: string } | { problem: CodeProblem } {
+    const builtin = new Set(CODE_PROBLEMS.map((p) => p.id));
+    const parsed = parseCustomProblem(body, builtin);
+    if ('error' in parsed) return parsed;
+    const entry: CustomProblem = { problem: parsed.problem, tests: parsed.tests, createdAt: new Date().toISOString(), by };
+    const i = this.custom.findIndex((c) => c.problem.id === parsed.problem.id);
+    if (i >= 0) {
+      entry.createdAt = this.custom[i].createdAt;
+      this.custom[i] = entry;
+    } else {
+      if (this.custom.length >= 300) return { error: 'too_many' };
+      this.custom.push(entry);
+    }
+    this.tests[entry.problem.id] = entry.tests;
+    this.difficulty.set(entry.problem.id, entry.problem.difficulty);
+    writeJsonAtomic(this.customFile, this.custom);
+    return { problem: entry.problem };
+  }
+
+  deleteCustom(id: string): boolean {
+    const i = this.custom.findIndex((c) => c.problem.id === id);
+    if (i < 0) return false;
+    this.custom.splice(i, 1);
+    delete this.tests[id];
+    this.difficulty.delete(id);
+    writeJsonAtomic(this.customFile, this.custom);
+    return true;
   }
 
   /* ------------------------------ storage ------------------------------ */
@@ -209,26 +323,45 @@ export class PracticeHub {
   }
 
   /** Saves an AI-graded exercise score; points = best score (0–10) per exercise. */
-  recordExercise(userId: string, exerciseId: string, subject: string, score: number): { gained: number; best: number } {
+  recordExercise(userId: string, exerciseId: string, subject: string, score: number, correct = false): { gained: number; best: number } {
     const p = this.prog(userId);
     p.exercises ??= {};
     const prev = p.exercises[exerciseId];
     const at = new Date().toISOString();
     let gained = 0;
     if (!prev) {
-      p.exercises[exerciseId] = { best: score, at, subject, attempts: 1 };
-      gained = Math.round(score);
+      p.exercises[exerciseId] = { best: score, at, subject, attempts: 1, correct };
+      gained = exercisePoints(score, correct);
     } else {
       prev.attempts++;
-      if (score > prev.best) {
-        gained = Math.round(score) - Math.round(prev.best);
-        prev.best = score;
+      const before = exercisePoints(prev.best, !!prev.correct);
+      const nb = Math.max(prev.best, score);
+      const nc = !!prev.correct || correct;
+      const after = exercisePoints(nb, nc);
+      if (after > before) {
+        gained = after - before;
+        prev.best = nb;
+        prev.correct = nc;
         prev.at = at;
       }
     }
     this.touchDay(userId);
     this.save();
     return { gained, best: p.exercises[exerciseId].best };
+  }
+
+  /** The Socratic tutor marked a studio problem as solved (not via "reveal solution"). */
+  recordStudio(userId: string, sessionId: string, subject: string): { gained: number; reason?: string } {
+    const p = this.prog(userId);
+    p.studio ??= {};
+    if (p.studio[sessionId]) return { gained: 0, reason: 'already' };
+    const today = dayKey(Date.now());
+    const n = Object.values(p.studio).filter((x) => dayKey(x.at) === today).length;
+    if (n >= STUDIO_MAX_PER_DAY) return { gained: 0, reason: 'daily_limit' };
+    p.studio[sessionId] = { at: new Date().toISOString(), subject, pts: STUDIO_POINTS };
+    this.touchDay(userId);
+    this.save();
+    return { gained: STUDIO_POINTS };
   }
 
   /** Removes everything about a deleted account. */
@@ -259,7 +392,8 @@ export class PracticeHub {
     if (p) {
       for (const at of Object.values(p.lectures)) if (Date.parse(at) >= since) pts += LECTURE_POINTS;
       for (const q of Object.values(p.quizzes)) if (Date.parse(q.at) >= since) pts += q.best * QUIZ_POINTS_PER_CORRECT;
-      for (const e of Object.values(p.exercises ?? {})) if (Date.parse(e.at) >= since) pts += Math.round(e.best);
+      for (const e of Object.values(p.exercises ?? {})) if (Date.parse(e.at) >= since) pts += exercisePoints(e.best, !!e.correct);
+      for (const st of Object.values(p.studio ?? {})) if (Date.parse(st.at) >= since) pts += st.pts;
     }
     return pts;
   }
@@ -436,6 +570,39 @@ export class PracticeHub {
   register(app: Express) {
     const json = express.json({ limit: '64kb' });
 
+    app.get('/api/practice/custom-problems', (_req, res) => res.json({ problems: this.customProblems() }));
+
+    const bigJson = express.json({ limit: '12mb' });
+    const adminOnly = (req: Request, res: Response): StoredUser | null => {
+      const user = this.userOf(req);
+      if (!user || !this.options.isAdmin?.(user)) {
+        res.status(403).json({ error: 'forbidden' });
+        return null;
+      }
+      return user;
+    };
+    app.get('/api/admin/code-problems', (req, res) => {
+      if (!adminOnly(req, res)) return;
+      res.json({ problems: this.custom.map((c) => ({ ...c.problem, tests: c.tests.length, createdAt: c.createdAt, by: c.by })) });
+    });
+    app.get('/api/admin/code-problems/:id', (req, res) => {
+      if (!adminOnly(req, res)) return;
+      const c = this.custom.find((x) => x.problem.id === req.params.id);
+      if (!c) return void res.status(404).json({ error: 'not_found' });
+      res.json({ problem: c.problem, tests: c.tests });
+    });
+    app.post('/api/admin/code-problems', bigJson, (req, res) => {
+      const user = adminOnly(req, res);
+      if (!user) return;
+      const r = this.upsertCustom(req.body, user.username);
+      if ('error' in r) return void res.status(400).json(r);
+      res.json(r);
+    });
+    app.delete('/api/admin/code-problems/:id', (req, res) => {
+      if (!adminOnly(req, res)) return;
+      res.json({ ok: this.deleteCustom(String(req.params.id)) });
+    });
+
     app.post('/api/practice/submit', json, async (req: Request, res: Response) => {
       const user = this.userOf(req);
       const body = (req.body ?? {}) as { problemId?: unknown; language?: unknown; code?: unknown };
@@ -560,7 +727,7 @@ export class PracticeHub {
       const user = this.userOf(req);
       const problems: Record<string, { solvedBy: number; submissions: number; accepted: number }> = {};
       const solvers = new Map<string, Set<string>>();
-      for (const p of CODE_PROBLEMS) problems[p.id] = { solvedBy: 0, submissions: 0, accepted: 0 };
+      for (const id of this.difficulty.keys()) problems[id] = { solvedBy: 0, submissions: 0, accepted: 0 };
       for (const s of this.data.submissions) {
         const st = problems[s.problemId];
         if (!st) continue;
@@ -580,6 +747,15 @@ export class PracticeHub {
       if (!user) return void res.status(401).json({ error: 'unauthorized' });
       const p = this.prog(user.id);
       res.json({ lectures: Object.keys(p.lectures), quizzes: p.quizzes });
+    });
+
+    app.post('/api/progress/studio', json, (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'unauthorized' });
+      const b = (req.body ?? {}) as { sessionId?: unknown; subject?: unknown };
+      const sessionId = typeof b.sessionId === 'string' ? b.sessionId.slice(0, 80) : '';
+      if (!sessionId) return void res.status(400).json({ error: 'bad_request' });
+      res.json(this.recordStudio(user.id, sessionId, typeof b.subject === 'string' ? b.subject.slice(0, 20) : 'other'));
     });
 
     app.post('/api/progress/lecture', json, (req, res) => {

@@ -56,7 +56,7 @@ export type AiJson = (input: {
 export interface ExerciseHubOptions {
   ai: AiJson | null;
   schemas: { exercise: unknown; grade: unknown };
-  recordScore: (userId: string, exerciseId: string, subject: ExSubject, score: number) => { gained: number; best: number };
+  recordScore: (userId: string, exerciseId: string, subject: ExSubject, score: number, correct?: boolean) => { gained: number; best: number };
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -263,7 +263,7 @@ export class ExerciseHub {
         const grade = normalizeGrade(JSON.parse(text));
         let gained = 0;
         let best = grade.score;
-        if (user) ({ gained, best } = this.options.recordScore(user.id, ex.id, ex.subject, grade.score));
+        if (user) ({ gained, best } = this.options.recordScore(user.id, ex.id, ex.subject, grade.score, grade.finalAnswerCorrect && grade.score >= 5));
         res.json({ grade, gained, best, answer: ex.answer, solution: ex.solution });
       } catch (err) {
         res.status(502).json({ error: 'ai_failed', detail: err instanceof Error ? err.message.slice(0, 200) : '' });

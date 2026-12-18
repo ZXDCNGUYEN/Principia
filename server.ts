@@ -168,7 +168,7 @@ const exerciseHub = new ExerciseHub(
         }
       : null,
     schemas: { exercise: EXERCISE_SCHEMA, grade: GRADE_SCHEMA },
-    recordScore: (userId, id, subject, score) => practiceHub.recordExercise(userId, id, subject, score),
+    recordScore: (userId, id, subject, score, correct) => practiceHub.recordExercise(userId, id, subject, score, correct),
   }
 );
 exerciseHub.register(app);

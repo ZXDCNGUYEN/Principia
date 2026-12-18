@@ -899,6 +899,7 @@ export const vi: Dictionary = {
     cleared: 'Đã xóa lịch sử học.',
   },
   toast: {
+    studioPoints: 'AI xác nhận bạn giải đúng: +{n} điểm vào bảng xếp hạng!',
     step: '+{pts} điểm năng lượng · hoàn thành một bước',
     solved: 'Giải xong bài! +{pts} điểm năng lượng',
     badge: 'Mở khóa huy hiệu: {name}',

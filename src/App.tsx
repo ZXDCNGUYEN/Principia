@@ -572,6 +572,17 @@ export default function App() {
         };
 
         persistSession(updatedSession);
+        // The tutor confirmed the student solved it on their own: award leaderboard points once.
+        if (result.isFinalSolved && !sessionWithStudent.isFinalSolved && intent !== 'reveal_solution' && auth.token) {
+          void fetch('/api/progress/studio', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}` },
+            body: JSON.stringify({ sessionId: sessionWithStudent.id, subject: sessionWithStudent.subject }),
+          })
+            .then((r) => r.json())
+            .then((d: { gained?: number }) => { if (d.gained) toast.push(t('toast.studioPoints', { n: d.gained }), 'points'); })
+            .catch(() => undefined);
+        }
       } catch (err) {
         setErrorMessage(translateError(err, 'errors.stepFailed'));
       } finally {

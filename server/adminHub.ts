@@ -151,6 +151,14 @@ function classify(req: Request, status: number): { type: string; severity: Sever
       };
     case '/api/tutor/generate-problem':
       return { type: ok ? 'ai_generate' : 'ai_error', severity: sev, detail: [s(body.subject, 12), ok ? '' : `HTTP ${status}`].filter(Boolean).join(' · ') };
+    case '/api/ai/ask':
+      return { type: ok ? 'ai_ask' : 'ai_error', severity: sev, detail: [s(body.lectureId, 40), ok ? '' : `HTTP ${status}`].filter(Boolean).join(' · ') };
+    case '/api/exercise/generate':
+      return { type: ok ? 'ai_exercise' : 'ai_error', severity: sev, detail: [s(body.subject, 12), s(body.grade, 6), ok ? '' : `HTTP ${status}`].filter(Boolean).join(' · ') };
+    case '/api/exercise/grade':
+      return { type: ok ? 'ai_grade' : 'ai_error', severity: sev, detail: [s(body.exerciseId, 40), ok ? '' : `HTTP ${status}`].filter(Boolean).join(' · ') };
+    case '/api/ai/roadmap':
+      return { type: ok ? 'ai_roadmap' : 'ai_error', severity: sev, detail: ok ? '' : `HTTP ${status}` };
     case '/api/practice/submit':
       return { type: 'code_run', severity: sev, detail: [s(body.problemId, 30), s(body.language, 12)].filter(Boolean).join(' · ') };
     case '/api/compiler/run':
@@ -461,7 +469,7 @@ export class AdminHub {
         newUsers24: users.filter((u) => t - Date.parse(u.createdAt) < 24 * 3600_000).length,
         logins24: count((e) => e.type === 'login' || e.type === 'login_google'),
         loginFailed24: count('login_failed'),
-        aiCalls24: count((e) => e.type === 'ai_tutor' || e.type === 'ai_generate'),
+        aiCalls24: count((e) => e.type.startsWith('ai_') && e.type !== 'ai_error'),
         aiErrors24: count('ai_error'),
         codeRuns24: count('code_run'),
         serverErrors24: count((e) => e.severity === 'critical'),
@@ -488,6 +496,47 @@ export class AdminHub {
   }
 
   /* ------------------------------- routes ------------------------------- */
+
+  /** AI usage for the last 14 days: per day, per feature, top users and recent errors. */
+  aiStats() {
+    const since = Date.now() - 14 * 86400_000;
+    const vnDay = (ts: string) => new Date(Date.parse(ts) + 7 * 3600_000).toISOString().slice(0, 10);
+    const days = new Map<string, { day: string; calls: number; errors: number }>();
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(Date.now() + 7 * 3600_000 - i * 86400_000).toISOString().slice(0, 10);
+      days.set(d, { day: d, calls: 0, errors: 0 });
+    }
+    const byKind: Record<string, number> = {};
+    const users = new Map<string, { username: string; calls: number }>();
+    const errors: ActivityEvent[] = [];
+    let total = 0;
+    let totalErr = 0;
+    for (const e of this.events) {
+      if (!e.type.startsWith('ai_') || Date.parse(e.ts) < since) continue;
+      const d = days.get(vnDay(e.ts));
+      if (e.type === 'ai_error') {
+        totalErr++;
+        if (d) d.errors++;
+        errors.push(e);
+        continue;
+      }
+      total++;
+      if (d) d.calls++;
+      byKind[e.type] = (byKind[e.type] ?? 0) + 1;
+      const key = e.userId ?? `guest:${e.visitorId}`;
+      const u = users.get(key) ?? { username: e.username ?? 'guest', calls: 0 };
+      u.calls++;
+      users.set(key, u);
+    }
+    return {
+      total,
+      errors: totalErr,
+      days: [...days.values()],
+      byKind,
+      topUsers: [...users.values()].sort((a, b) => b.calls - a.calls).slice(0, 15),
+      recentErrors: errors.slice(-20).reverse(),
+    };
+  }
 
   register(app: Express) {
     const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
@@ -556,6 +605,8 @@ export class AdminHub {
     });
 
     app.get('/api/admin/overview', requireAdmin, (_req, res) => res.json(this.overview()));
+
+    app.get('/api/admin/ai-stats', requireAdmin, (_req, res) => res.json(this.aiStats()));
 
     app.get('/api/admin/events', requireAdmin, (req, res) => {
       const q = String(req.query.q ?? '').toLowerCase().slice(0, 80);

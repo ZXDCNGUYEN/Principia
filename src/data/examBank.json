@@ -1,821 +1,1861 @@
 [
-{
-"s": "math",
-"l": "basic",
-"q": "Đạo hàm của $y = x^3 - 3x$ là?",
-"o": [
-"$3x^2 - 3$",
-"$3x^2 - 3x$",
-"$x^2 - 3$",
-"$3x - 3$"
-],
-"a": 0,
-"e": "$(x^3)' = 3x^2$, $(3x)' = 3$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Nghiệm của phương trình $2^{x} = 8$ là?",
-"o": [
-"$x = 2$",
-"$x = 3$",
-"$x = 4$",
-"$x = 8$"
-],
-"a": 1,
-"e": "$8 = 2^3$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "$\\int_0^1 2x\\,dx$ bằng?",
-"o": [
-"$0$",
-"$\\frac12$",
-"$1$",
-"$2$"
-],
-"a": 2,
-"e": "Nguyên hàm $x^2$, thay cận được $1$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Giá trị $\\log_2 32$ là?",
-"o": [
-"$4$",
-"$5$",
-"$6$",
-"$16$"
-],
-"a": 1,
-"e": "$2^5 = 32$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Gieo một con xúc xắc cân đối. Xác suất ra mặt chẵn là?",
-"o": [
-"$\\frac16$",
-"$\\frac13$",
-"$\\frac12$",
-"$\\frac23$"
-],
-"a": 2,
-"e": "Có 3 mặt chẵn trên 6 mặt."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Thể tích khối lập phương cạnh $a$ là?",
-"o": [
-"$a^2$",
-"$3a^2$",
-"$a^3$",
-"$6a^2$"
-],
-"a": 2,
-"e": "$V = a \\cdot a \\cdot a$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Số hạng thứ 10 của cấp số cộng có $u_1 = 2$, $d = 3$ là?",
-"o": [
-"$29$",
-"$30$",
-"$32$",
-"$27$"
-],
-"a": 0,
-"e": "$u_{10} = 2 + 9 \\cdot 3 = 29$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Hàm số $y = -x^2 + 4x$ đạt giá trị lớn nhất bằng?",
-"o": [
-"$2$",
-"$4$",
-"$8$",
-"$0$"
-],
-"a": 1,
-"e": "Đỉnh tại $x = 2$, $y = -4 + 8 = 4$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Số cách xếp 5 bạn thành một hàng là?",
-"o": [
-"$25$",
-"$60$",
-"$120$",
-"$720$"
-],
-"a": 2,
-"e": "$5! = 120$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Phương trình $x^2 - 5x + 6 = 0$ có tổng hai nghiệm bằng?",
-"o": [
-"$-5$",
-"$5$",
-"$6$",
-"$-6$"
-],
-"a": 1,
-"e": "Theo Vi-ét, $x_1 + x_2 = 5$."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "$\\lim_{x\\to 0} \\frac{\\sin x}{x}$ bằng?",
-"o": [
-"$0$",
-"$1$",
-"$\\infty$",
-"Không tồn tại"
-],
-"a": 1,
-"e": "Giới hạn cơ bản."
-},
-{
-"s": "math",
-"l": "basic",
-"q": "Khoảng cách từ $O(0,0)$ đến đường thẳng $3x + 4y - 10 = 0$ là?",
-"o": [
-"$1$",
-"$2$",
-"$\\frac{10}{7}$",
-"$10$"
-],
-"a": 1,
-"e": "$\\frac{|{-10}|}{\\sqrt{9+16}} = 2$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Số dư khi chia $2^{100}$ cho $7$ là?",
-"o": [
-"$1$",
-"$2$",
-"$4$",
-"$6$"
-],
-"a": 1,
-"e": "$2^3 \\equiv 1 \\pmod 7$, $2^{100} = 2^{99} \\cdot 2 \\equiv 2$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Với $a, b, c > 0$, $a + b + c = 3$, giá trị nhỏ nhất của $\\frac1a + \\frac1b + \\frac1c$ là?",
-"o": [
-"$1$",
-"$3$",
-"$\\frac13$",
-"$9$"
-],
-"a": 1,
-"e": "Theo AM-HM, $\\sum \\frac1a \\ge \\frac{9}{a+b+c} = 3$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Số ước nguyên dương của $360$ là?",
-"o": [
-"$12$",
-"$18$",
-"$24$",
-"$36$"
-],
-"a": 2,
-"e": "$360 = 2^3 \\cdot 3^2 \\cdot 5$ nên có $4 \\cdot 3 \\cdot 2 = 24$ ước."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Có bao nhiêu xâu nhị phân độ dài 10 không có hai số 1 kề nhau?",
-"o": [
-"$89$",
-"$144$",
-"$233$",
-"$512$"
-],
-"a": 1,
-"e": "Đếm theo Fibonacci: $f(n) = f(n-1) + f(n-2)$, $f(1)=2, f(2)=3$, nên $f(10) = 144$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "$\\varphi(100)$ (phi hàm Euler) bằng?",
-"o": [
-"$20$",
-"$40$",
-"$50$",
-"$60$"
-],
-"a": 1,
-"e": "$100 \\cdot (1 - \\frac12)(1 - \\frac15) = 40$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Tam giác có ba cạnh $13, 14, 15$ có diện tích bằng?",
-"o": [
-"$84$",
-"$90$",
-"$72$",
-"$96$"
-],
-"a": 0,
-"e": "Heron: $p = 21$, $S = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = 84$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Số nghiệm nguyên không âm của $x + y + z = 10$ là?",
-"o": [
-"$45$",
-"$55$",
-"$66$",
-"$120$"
-],
-"a": 2,
-"e": "Chia kẹo Euler: $\\binom{12}{2} = 66$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Hàm $f:\\mathbb R\\to\\mathbb R$ thỏa $f(x + y) = f(x) + f(y)$ và liên tục thì có dạng?",
-"o": [
-"$f(x) = c$",
-"$f(x) = cx$",
-"$f(x) = x^2$",
-"$f(x) = e^x$"
-],
-"a": 1,
-"e": "Phương trình Cauchy, nghiệm liên tục là tuyến tính."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Trong tam giác, đường tròn đi qua trung điểm ba cạnh gọi là?",
-"o": [
-"Đường tròn nội tiếp",
-"Đường tròn Euler (9 điểm)",
-"Đường tròn Apollonius",
-"Đường tròn bàng tiếp"
-],
-"a": 1,
-"e": "Đường tròn 9 điểm đi qua 3 trung điểm, 3 chân đường cao và 3 trung điểm đoạn nối trực tâm với đỉnh."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Chữ số tận cùng của $7^{2026}$ là?",
-"o": [
-"$1$",
-"$3$",
-"$7$",
-"$9$"
-],
-"a": 3,
-"e": "Chu kỳ $7,9,3,1$ dài 4; $2026 \\equiv 2 \\pmod 4$ nên là $9$."
-},
-{
-"s": "math",
-"l": "advanced",
-"q": "Số tập con của tập 10 phần tử có số phần tử chẵn (kể cả rỗng) là?",
-"o": [
-"$256$",
-"$512$",
-"$1023$",
-"$1024$"
-],
-"a": 1,
-"e": "Một nửa số tập con: $2^{9} = 512$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Đơn vị của lực trong hệ SI là?",
-"o": [
-"Jun (J)",
-"Niutơn (N)",
-"Oát (W)",
-"Pascal (Pa)"
-],
-"a": 1,
-"e": "$1\\,\\text{N} = 1\\,\\text{kg·m/s}^2$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Vật rơi tự do từ nghỉ, sau $2\\,s$ có vận tốc ($g = 10\\,\\text{m/s}^2$)?",
-"o": [
-"$10\\,\\text{m/s}$",
-"$20\\,\\text{m/s}$",
-"$40\\,\\text{m/s}$",
-"$5\\,\\text{m/s}$"
-],
-"a": 1,
-"e": "$v = gt = 20$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Định luật Ôm cho đoạn mạch là?",
-"o": [
-"$I = UR$",
-"$I = \\frac{U}{R}$",
-"$U = \\frac{I}{R}$",
-"$R = UI$"
-],
-"a": 1,
-"e": "Cường độ tỉ lệ thuận với hiệu điện thế, tỉ lệ nghịch với điện trở."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Động năng của vật $m = 2\\,kg$, $v = 3\\,\\text{m/s}$ là?",
-"o": [
-"$3\\,J$",
-"$6\\,J$",
-"$9\\,J$",
-"$18\\,J$"
-],
-"a": 2,
-"e": "$W = \\frac12 m v^2 = 9$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Chu kỳ con lắc đơn chiều dài $\\ell$ là?",
-"o": [
-"$2\\pi\\sqrt{\\ell/g}$",
-"$2\\pi\\sqrt{g/\\ell}$",
-"$\\sqrt{\\ell g}$",
-"$\\pi\\ell/g$"
-],
-"a": 0,
-"e": "Dao động nhỏ: $T = 2\\pi\\sqrt{\\ell/g}$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Ánh sáng truyền từ không khí vào nước thì?",
-"o": [
-"Tốc độ tăng",
-"Tốc độ giảm",
-"Tần số tăng",
-"Bước sóng tăng"
-],
-"a": 1,
-"e": "$v = c/n$ với $n > 1$; tần số không đổi."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Phương trình trạng thái khí lí tưởng là?",
-"o": [
-"$pV = nRT$",
-"$pT = nRV$",
-"$p = nRTV$",
-"$V = pnRT$"
-],
-"a": 0,
-"e": "Phương trình Clapeyron – Mendeleev."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Hạt nhân $^{235}_{92}U$ có số nơtron là?",
-"o": [
-"$92$",
-"$143$",
-"$235$",
-"$327$"
-],
-"a": 1,
-"e": "$N = A - Z = 143$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Hai điện trở $6\\,\\Omega$ mắc song song có điện trở tương đương?",
-"o": [
-"$3\\,\\Omega$",
-"$6\\,\\Omega$",
-"$12\\,\\Omega$",
-"$36\\,\\Omega$"
-],
-"a": 0,
-"e": "$\\frac{6 \\cdot 6}{6 + 6} = 3$."
-},
-{
-"s": "physics",
-"l": "basic",
-"q": "Công suất là?",
-"o": [
-"Lực nhân quãng đường",
-"Công thực hiện trong một đơn vị thời gian",
-"Năng lượng của vật",
-"Áp lực trên diện tích"
-],
-"a": 1,
-"e": "$P = A/t$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Mômen quán tính của thanh đồng chất khối lượng $m$, dài $L$ đối với trục qua tâm, vuông góc thanh là?",
-"o": [
-"$\\frac{mL^2}{3}$",
-"$\\frac{mL^2}{12}$",
-"$\\frac{mL^2}{2}$",
-"$mL^2$"
-],
-"a": 1,
-"e": "Tích phân $\\int x^2 dm$ từ $-L/2$ đến $L/2$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Vật lăn không trượt xuống dốc nhanh nhất trong các vật cùng khối lượng, bán kính là?",
-"o": [
-"Vành tròn mỏng",
-"Trụ đặc",
-"Cầu đặc",
-"Cầu rỗng"
-],
-"a": 2,
-"e": "Gia tốc $a = \\frac{g\\sin\\alpha}{1 + I/(mR^2)}$, cầu đặc có $I/(mR^2) = 2/5$ nhỏ nhất."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Vận tốc vũ trụ cấp I gần mặt đất xấp xỉ?",
-"o": [
-"$7{,}9\\,\\text{km/s}$",
-"$11{,}2\\,\\text{km/s}$",
-"$16{,}7\\,\\text{km/s}$",
-"$3\\,\\text{km/s}$"
-],
-"a": 0,
-"e": "$v = \\sqrt{gR} \\approx 7{,}9$ km/s."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Hiệu suất cực đại của động cơ nhiệt giữa $T_1 = 600\\,K$ và $T_2 = 300\\,K$ là?",
-"o": [
-"$25\\%$",
-"$50\\%$",
-"$75\\%$",
-"$100\\%$"
-],
-"a": 1,
-"e": "Carnot: $1 - T_2/T_1 = 0{,}5$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Hệ thức bất định Heisenberg cho vị trí và động lượng là?",
-"o": [
-"$\\Delta x \\Delta p \\ge \\hbar/2$",
-"$\\Delta x \\Delta p = 0$",
-"$\\Delta x \\Delta p \\le \\hbar$",
-"$\\Delta x = \\Delta p$"
-],
-"a": 0,
-"e": "Giới hạn dưới của tích độ bất định là $\\hbar/2$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Năng lượng nghỉ của vật khối lượng $m$ là?",
-"o": [
-"$mc$",
-"$\\frac12mc^2$",
-"$mc^2$",
-"$m^2c$"
-],
-"a": 2,
-"e": "Hệ thức Einstein."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Mức năng lượng nguyên tử hiđrô theo Bohr tỉ lệ với?",
-"o": [
-"$n$",
-"$n^2$",
-"$-\\frac1{n^2}$",
-"$\\frac1n$"
-],
-"a": 2,
-"e": "$E_n = -\\frac{13{,}6\\,\\text{eV}}{n^2}$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Trong mạch $LC$ lí tưởng, tần số góc dao động là?",
-"o": [
-"$\\sqrt{LC}$",
-"$\\frac{1}{\\sqrt{LC}}$",
-"$LC$",
-"$\\frac{L}{C}$"
-],
-"a": 1,
-"e": "$\\omega = 1/\\sqrt{LC}$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Định luật Gauss cho điện trường: thông lượng qua mặt kín bằng?",
-"o": [
-"$q\\varepsilon_0$",
-"$\\frac{q_{trong}}{\\varepsilon_0}$",
-"$0$ luôn luôn",
-"$\\frac{\\varepsilon_0}{q}$"
-],
-"a": 1,
-"e": "$\\oint \\vec E \\cdot d\\vec A = q_{trong}/\\varepsilon_0$."
-},
-{
-"s": "physics",
-"l": "advanced",
-"q": "Bước sóng de Broglie của hạt có động lượng $p$ là?",
-"o": [
-"$hp$",
-"$\\frac{h}{p}$",
-"$\\frac{p}{h}$",
-"$\\frac{hc}{p}$"
-],
-"a": 1,
-"e": "$\\lambda = h/p$."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Số mol trong $4{,}4\\,g$ CO$_2$ là?",
-"o": [
-"$0{,}1$",
-"$0{,}2$",
-"$1$",
-"$0{,}44$"
-],
-"a": 0,
-"e": "$M = 44$ g/mol."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Dung dịch có pH = 3 có môi trường?",
-"o": [
-"Axit",
-"Bazơ",
-"Trung tính",
-"Lưỡng tính"
-],
-"a": 0,
-"e": "pH < 7 là axit."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Kim loại nào dẫn điện tốt nhất?",
-"o": [
-"Đồng",
-"Nhôm",
-"Bạc",
-"Sắt"
-],
-"a": 2,
-"e": "Thứ tự: Ag > Cu > Au > Al > Fe."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Công thức chung của ankan là?",
-"o": [
-"$C_nH_{2n}$",
-"$C_nH_{2n+2}$",
-"$C_nH_{2n-2}$",
-"$C_nH_n$"
-],
-"a": 1,
-"e": "Ankan no, mạch hở."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Chất nào làm quỳ tím hóa xanh?",
-"o": [
-"HCl",
-"NaCl",
-"NaOH",
-"H$_2$SO$_4$"
-],
-"a": 2,
-"e": "NaOH là bazơ mạnh."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Số oxi hóa của Mn trong KMnO$_4$ là?",
-"o": [
-"$+2$",
-"$+4$",
-"$+6$",
-"$+7$"
-],
-"a": 3,
-"e": "$1 + x - 8 = 0 \\Rightarrow x = 7$."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Nguyên tử có $Z = 11$ thuộc nhóm nào?",
-"o": [
-"IA",
-"IIA",
-"VIIA",
-"VIIIA"
-],
-"a": 0,
-"e": "Cấu hình $[Ne]3s^1$: natri, nhóm IA."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Phản ứng $Fe + CuSO_4 \\to FeSO_4 + Cu$ là phản ứng?",
-"o": [
-"Trao đổi",
-"Thế (oxi hóa – khử)",
-"Phân hủy",
-"Trung hòa"
-],
-"a": 1,
-"e": "Fe khử Cu$^{2+}$."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Thể tích của $0{,}5$ mol khí ở đktc là?",
-"o": [
-"$11{,}2$ L",
-"$22{,}4$ L",
-"$5{,}6$ L",
-"$44{,}8$ L"
-],
-"a": 0,
-"e": "$0{,}5 \\cdot 22{,}4$."
-},
-{
-"s": "chemistry",
-"l": "basic",
-"q": "Este được tạo từ phản ứng giữa?",
-"o": [
-"Axit cacboxylic và ancol",
-"Axit và bazơ",
-"Ancol và anđehit",
-"Kim loại và axit"
-],
-"a": 0,
-"e": "Phản ứng este hóa."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Phản ứng bậc 1 có hằng số $k$. Chu kỳ bán hủy là?",
-"o": [
-"$\\frac{\\ln 2}{k}$",
-"$\\frac{1}{k}$",
-"$k\\ln 2$",
-"$\\frac{2}{k}$"
-],
-"a": 0,
-"e": "$t_{1/2} = \\ln 2 / k$, không phụ thuộc nồng độ đầu."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Phản ứng tự diễn biến ở mọi nhiệt độ khi?",
-"o": [
-"$\\Delta H > 0, \\Delta S < 0$",
-"$\\Delta H < 0, \\Delta S > 0$",
-"$\\Delta H > 0, \\Delta S > 0$",
-"$\\Delta H < 0, \\Delta S < 0$"
-],
-"a": 1,
-"e": "$\\Delta G = \\Delta H - T\\Delta S < 0$ với mọi $T$."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "pH của dung dịch đệm theo Henderson – Hasselbalch là?",
-"o": [
-"$pK_a + \\log\\frac{[A^-]}{[HA]}$",
-"$pK_a - \\log\\frac{[A^-]}{[HA]}$",
-"$\\log K_a$",
-"$14 - pK_a$"
-],
-"a": 0,
-"e": "Biểu thức chuẩn cho hệ đệm axit yếu."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Phân tử nào có dạng hình học tứ diện?",
-"o": [
-"BF$_3$",
-"CH$_4$",
-"H$_2$O",
-"CO$_2$"
-],
-"a": 1,
-"e": "C lai hóa $sp^3$, 4 liên kết, không cặp riêng."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Phương trình Nernst mô tả sự phụ thuộc của?",
-"o": [
-"Thế điện cực vào nồng độ",
-"Tốc độ phản ứng vào nhiệt độ",
-"Áp suất hơi vào nồng độ",
-"Độ tan vào nhiệt độ"
-],
-"a": 0,
-"e": "$E = E^0 - \\frac{RT}{nF}\\ln Q$."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Phương trình Arrhenius là?",
-"o": [
-"$k = Ae^{-E_a/RT}$",
-"$k = A + E_a/RT$",
-"$k = E_a/A$",
-"$k = Ae^{RT/E_a}$"
-],
-"a": 0,
-"e": "Hằng số tốc độ tăng theo hàm mũ khi tăng nhiệt độ."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Cơ chế S$_N$1 đi qua trung gian?",
-"o": [
-"Cacbanion",
-"Cacbocation",
-"Gốc tự do",
-"Trạng thái chuyển tiếp 5 phối trí, không trung gian"
-],
-"a": 1,
-"e": "Bước chậm là tách nhóm rời tạo cacbocation."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Số đồng phân cấu tạo của C$_4$H$_{10}$ là?",
-"o": [
-"$1$",
-"$2$",
-"$3$",
-"$4$"
-],
-"a": 1,
-"e": "Butan và isobutan (2-metylpropan)."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Tích số tan của AgCl là $1{,}8 \\cdot 10^{-10}$. Độ tan (mol/L) xấp xỉ?",
-"o": [
-"$1{,}3 \\cdot 10^{-5}$",
-"$1{,}8 \\cdot 10^{-10}$",
-"$9 \\cdot 10^{-11}$",
-"$1{,}3 \\cdot 10^{-10}$"
-],
-"a": 0,
-"e": "$s = \\sqrt{K_{sp}} \\approx 1{,}34 \\cdot 10^{-5}$."
-},
-{
-"s": "chemistry",
-"l": "advanced",
-"q": "Nguyên tố có độ âm điện lớn nhất là?",
-"o": [
-"O",
-"Cl",
-"F",
-"N"
-],
-"a": 2,
-"e": "Flo: 3,98 theo Pauling."
-}
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Đạo hàm của $y = x^3 - 3x$ là?",
+  "o": [
+   "$3x^2 - 3$",
+   "$3x^2 - 3x$",
+   "$x^2 - 3$",
+   "$3x - 3$"
+  ],
+  "a": 0,
+  "e": "$(x^3)' = 3x^2$, $(3x)' = 3$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Nghiệm của phương trình $2^{x} = 8$ là?",
+  "o": [
+   "$x = 2$",
+   "$x = 3$",
+   "$x = 4$",
+   "$x = 8$"
+  ],
+  "a": 1,
+  "e": "$8 = 2^3$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "$\\int_0^1 2x\\,dx$ bằng?",
+  "o": [
+   "$0$",
+   "$\\frac12$",
+   "$1$",
+   "$2$"
+  ],
+  "a": 2,
+  "e": "Nguyên hàm $x^2$, thay cận được $1$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Giá trị $\\log_2 32$ là?",
+  "o": [
+   "$4$",
+   "$5$",
+   "$6$",
+   "$16$"
+  ],
+  "a": 1,
+  "e": "$2^5 = 32$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Gieo một con xúc xắc cân đối. Xác suất ra mặt chẵn là?",
+  "o": [
+   "$\\frac16$",
+   "$\\frac13$",
+   "$\\frac12$",
+   "$\\frac23$"
+  ],
+  "a": 2,
+  "e": "Có 3 mặt chẵn trên 6 mặt."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Thể tích khối lập phương cạnh $a$ là?",
+  "o": [
+   "$a^2$",
+   "$3a^2$",
+   "$a^3$",
+   "$6a^2$"
+  ],
+  "a": 2,
+  "e": "$V = a \\cdot a \\cdot a$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Số hạng thứ 10 của cấp số cộng có $u_1 = 2$, $d = 3$ là?",
+  "o": [
+   "$29$",
+   "$30$",
+   "$32$",
+   "$27$"
+  ],
+  "a": 0,
+  "e": "$u_{10} = 2 + 9 \\cdot 3 = 29$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Hàm số $y = -x^2 + 4x$ đạt giá trị lớn nhất bằng?",
+  "o": [
+   "$2$",
+   "$4$",
+   "$8$",
+   "$0$"
+  ],
+  "a": 1,
+  "e": "Đỉnh tại $x = 2$, $y = -4 + 8 = 4$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Số cách xếp 5 bạn thành một hàng là?",
+  "o": [
+   "$25$",
+   "$60$",
+   "$120$",
+   "$720$"
+  ],
+  "a": 2,
+  "e": "$5! = 120$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Phương trình $x^2 - 5x + 6 = 0$ có tổng hai nghiệm bằng?",
+  "o": [
+   "$-5$",
+   "$5$",
+   "$6$",
+   "$-6$"
+  ],
+  "a": 1,
+  "e": "Theo Vi-ét, $x_1 + x_2 = 5$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "$\\lim_{x\\to 0} \\frac{\\sin x}{x}$ bằng?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$\\infty$",
+   "Không tồn tại"
+  ],
+  "a": 1,
+  "e": "Giới hạn cơ bản."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Khoảng cách từ $O(0,0)$ đến đường thẳng $3x + 4y - 10 = 0$ là?",
+  "o": [
+   "$1$",
+   "$2$",
+   "$\\frac{10}{7}$",
+   "$10$"
+  ],
+  "a": 1,
+  "e": "$\\frac{|{-10}|}{\\sqrt{9+16}} = 2$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số dư khi chia $2^{100}$ cho $7$ là?",
+  "o": [
+   "$1$",
+   "$2$",
+   "$4$",
+   "$6$"
+  ],
+  "a": 1,
+  "e": "$2^3 \\equiv 1 \\pmod 7$, $2^{100} = 2^{99} \\cdot 2 \\equiv 2$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Với $a, b, c > 0$, $a + b + c = 3$, giá trị nhỏ nhất của $\\frac1a + \\frac1b + \\frac1c$ là?",
+  "o": [
+   "$1$",
+   "$3$",
+   "$\\frac13$",
+   "$9$"
+  ],
+  "a": 1,
+  "e": "Theo AM-HM, $\\sum \\frac1a \\ge \\frac{9}{a+b+c} = 3$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số ước nguyên dương của $360$ là?",
+  "o": [
+   "$12$",
+   "$18$",
+   "$24$",
+   "$36$"
+  ],
+  "a": 2,
+  "e": "$360 = 2^3 \\cdot 3^2 \\cdot 5$ nên có $4 \\cdot 3 \\cdot 2 = 24$ ước."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Có bao nhiêu xâu nhị phân độ dài 10 không có hai số 1 kề nhau?",
+  "o": [
+   "$89$",
+   "$144$",
+   "$233$",
+   "$512$"
+  ],
+  "a": 1,
+  "e": "Đếm theo Fibonacci: $f(n) = f(n-1) + f(n-2)$, $f(1)=2, f(2)=3$, nên $f(10) = 144$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$\\varphi(100)$ (phi hàm Euler) bằng?",
+  "o": [
+   "$20$",
+   "$40$",
+   "$50$",
+   "$60$"
+  ],
+  "a": 1,
+  "e": "$100 \\cdot (1 - \\frac12)(1 - \\frac15) = 40$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Tam giác có ba cạnh $13, 14, 15$ có diện tích bằng?",
+  "o": [
+   "$84$",
+   "$90$",
+   "$72$",
+   "$96$"
+  ],
+  "a": 0,
+  "e": "Heron: $p = 21$, $S = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = 84$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số nghiệm nguyên không âm của $x + y + z = 10$ là?",
+  "o": [
+   "$45$",
+   "$55$",
+   "$66$",
+   "$120$"
+  ],
+  "a": 2,
+  "e": "Chia kẹo Euler: $\\binom{12}{2} = 66$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Hàm $f:\\mathbb R\\to\\mathbb R$ thỏa $f(x + y) = f(x) + f(y)$ và liên tục thì có dạng?",
+  "o": [
+   "$f(x) = c$",
+   "$f(x) = cx$",
+   "$f(x) = x^2$",
+   "$f(x) = e^x$"
+  ],
+  "a": 1,
+  "e": "Phương trình Cauchy, nghiệm liên tục là tuyến tính."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Trong tam giác, đường tròn đi qua trung điểm ba cạnh gọi là?",
+  "o": [
+   "Đường tròn nội tiếp",
+   "Đường tròn Euler (9 điểm)",
+   "Đường tròn Apollonius",
+   "Đường tròn bàng tiếp"
+  ],
+  "a": 1,
+  "e": "Đường tròn 9 điểm đi qua 3 trung điểm, 3 chân đường cao và 3 trung điểm đoạn nối trực tâm với đỉnh."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Chữ số tận cùng của $7^{2026}$ là?",
+  "o": [
+   "$1$",
+   "$3$",
+   "$7$",
+   "$9$"
+  ],
+  "a": 3,
+  "e": "Chu kỳ $7,9,3,1$ dài 4; $2026 \\equiv 2 \\pmod 4$ nên là $9$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số tập con của tập 10 phần tử có số phần tử chẵn (kể cả rỗng) là?",
+  "o": [
+   "$256$",
+   "$512$",
+   "$1023$",
+   "$1024$"
+  ],
+  "a": 1,
+  "e": "Một nửa số tập con: $2^{9} = 512$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Đơn vị của lực trong hệ SI là?",
+  "o": [
+   "Jun (J)",
+   "Niutơn (N)",
+   "Oát (W)",
+   "Pascal (Pa)"
+  ],
+  "a": 1,
+  "e": "$1\\,\\text{N} = 1\\,\\text{kg·m/s}^2$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Vật rơi tự do từ nghỉ, sau $2\\,s$ có vận tốc ($g = 10\\,\\text{m/s}^2$)?",
+  "o": [
+   "$10\\,\\text{m/s}$",
+   "$20\\,\\text{m/s}$",
+   "$40\\,\\text{m/s}$",
+   "$5\\,\\text{m/s}$"
+  ],
+  "a": 1,
+  "e": "$v = gt = 20$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Định luật Ôm cho đoạn mạch là?",
+  "o": [
+   "$I = UR$",
+   "$I = \\frac{U}{R}$",
+   "$U = \\frac{I}{R}$",
+   "$R = UI$"
+  ],
+  "a": 1,
+  "e": "Cường độ tỉ lệ thuận với hiệu điện thế, tỉ lệ nghịch với điện trở."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Động năng của vật $m = 2\\,kg$, $v = 3\\,\\text{m/s}$ là?",
+  "o": [
+   "$3\\,J$",
+   "$6\\,J$",
+   "$9\\,J$",
+   "$18\\,J$"
+  ],
+  "a": 2,
+  "e": "$W = \\frac12 m v^2 = 9$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Chu kỳ con lắc đơn chiều dài $\\ell$ là?",
+  "o": [
+   "$2\\pi\\sqrt{\\ell/g}$",
+   "$2\\pi\\sqrt{g/\\ell}$",
+   "$\\sqrt{\\ell g}$",
+   "$\\pi\\ell/g$"
+  ],
+  "a": 0,
+  "e": "Dao động nhỏ: $T = 2\\pi\\sqrt{\\ell/g}$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Ánh sáng truyền từ không khí vào nước thì?",
+  "o": [
+   "Tốc độ tăng",
+   "Tốc độ giảm",
+   "Tần số tăng",
+   "Bước sóng tăng"
+  ],
+  "a": 1,
+  "e": "$v = c/n$ với $n > 1$; tần số không đổi."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Phương trình trạng thái khí lí tưởng là?",
+  "o": [
+   "$pV = nRT$",
+   "$pT = nRV$",
+   "$p = nRTV$",
+   "$V = pnRT$"
+  ],
+  "a": 0,
+  "e": "Phương trình Clapeyron – Mendeleev."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Hạt nhân $^{235}_{92}U$ có số nơtron là?",
+  "o": [
+   "$92$",
+   "$143$",
+   "$235$",
+   "$327$"
+  ],
+  "a": 1,
+  "e": "$N = A - Z = 143$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Hai điện trở $6\\,\\Omega$ mắc song song có điện trở tương đương?",
+  "o": [
+   "$3\\,\\Omega$",
+   "$6\\,\\Omega$",
+   "$12\\,\\Omega$",
+   "$36\\,\\Omega$"
+  ],
+  "a": 0,
+  "e": "$\\frac{6 \\cdot 6}{6 + 6} = 3$."
+ },
+ {
+  "s": "physics",
+  "l": "basic",
+  "q": "Công suất là?",
+  "o": [
+   "Lực nhân quãng đường",
+   "Công thực hiện trong một đơn vị thời gian",
+   "Năng lượng của vật",
+   "Áp lực trên diện tích"
+  ],
+  "a": 1,
+  "e": "$P = A/t$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Mômen quán tính của thanh đồng chất khối lượng $m$, dài $L$ đối với trục qua tâm, vuông góc thanh là?",
+  "o": [
+   "$\\frac{mL^2}{3}$",
+   "$\\frac{mL^2}{12}$",
+   "$\\frac{mL^2}{2}$",
+   "$mL^2$"
+  ],
+  "a": 1,
+  "e": "Tích phân $\\int x^2 dm$ từ $-L/2$ đến $L/2$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Vật lăn không trượt xuống dốc nhanh nhất trong các vật cùng khối lượng, bán kính là?",
+  "o": [
+   "Vành tròn mỏng",
+   "Trụ đặc",
+   "Cầu đặc",
+   "Cầu rỗng"
+  ],
+  "a": 2,
+  "e": "Gia tốc $a = \\frac{g\\sin\\alpha}{1 + I/(mR^2)}$, cầu đặc có $I/(mR^2) = 2/5$ nhỏ nhất."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Vận tốc vũ trụ cấp I gần mặt đất xấp xỉ?",
+  "o": [
+   "$7{,}9\\,\\text{km/s}$",
+   "$11{,}2\\,\\text{km/s}$",
+   "$16{,}7\\,\\text{km/s}$",
+   "$3\\,\\text{km/s}$"
+  ],
+  "a": 0,
+  "e": "$v = \\sqrt{gR} \\approx 7{,}9$ km/s."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Hiệu suất cực đại của động cơ nhiệt giữa $T_1 = 600\\,K$ và $T_2 = 300\\,K$ là?",
+  "o": [
+   "$25\\%$",
+   "$50\\%$",
+   "$75\\%$",
+   "$100\\%$"
+  ],
+  "a": 1,
+  "e": "Carnot: $1 - T_2/T_1 = 0{,}5$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Hệ thức bất định Heisenberg cho vị trí và động lượng là?",
+  "o": [
+   "$\\Delta x \\Delta p \\ge \\hbar/2$",
+   "$\\Delta x \\Delta p = 0$",
+   "$\\Delta x \\Delta p \\le \\hbar$",
+   "$\\Delta x = \\Delta p$"
+  ],
+  "a": 0,
+  "e": "Giới hạn dưới của tích độ bất định là $\\hbar/2$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Năng lượng nghỉ của vật khối lượng $m$ là?",
+  "o": [
+   "$mc$",
+   "$\\frac12mc^2$",
+   "$mc^2$",
+   "$m^2c$"
+  ],
+  "a": 2,
+  "e": "Hệ thức Einstein."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Mức năng lượng nguyên tử hiđrô theo Bohr tỉ lệ với?",
+  "o": [
+   "$n$",
+   "$n^2$",
+   "$-\\frac1{n^2}$",
+   "$\\frac1n$"
+  ],
+  "a": 2,
+  "e": "$E_n = -\\frac{13{,}6\\,\\text{eV}}{n^2}$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Trong mạch $LC$ lí tưởng, tần số góc dao động là?",
+  "o": [
+   "$\\sqrt{LC}$",
+   "$\\frac{1}{\\sqrt{LC}}$",
+   "$LC$",
+   "$\\frac{L}{C}$"
+  ],
+  "a": 1,
+  "e": "$\\omega = 1/\\sqrt{LC}$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Định luật Gauss cho điện trường: thông lượng qua mặt kín bằng?",
+  "o": [
+   "$q\\varepsilon_0$",
+   "$\\frac{q_{trong}}{\\varepsilon_0}$",
+   "$0$ luôn luôn",
+   "$\\frac{\\varepsilon_0}{q}$"
+  ],
+  "a": 1,
+  "e": "$\\oint \\vec E \\cdot d\\vec A = q_{trong}/\\varepsilon_0$."
+ },
+ {
+  "s": "physics",
+  "l": "advanced",
+  "q": "Bước sóng de Broglie của hạt có động lượng $p$ là?",
+  "o": [
+   "$hp$",
+   "$\\frac{h}{p}$",
+   "$\\frac{p}{h}$",
+   "$\\frac{hc}{p}$"
+  ],
+  "a": 1,
+  "e": "$\\lambda = h/p$."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Số mol trong $4{,}4\\,g$ CO$_2$ là?",
+  "o": [
+   "$0{,}1$",
+   "$0{,}2$",
+   "$1$",
+   "$0{,}44$"
+  ],
+  "a": 0,
+  "e": "$M = 44$ g/mol."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Dung dịch có pH = 3 có môi trường?",
+  "o": [
+   "Axit",
+   "Bazơ",
+   "Trung tính",
+   "Lưỡng tính"
+  ],
+  "a": 0,
+  "e": "pH < 7 là axit."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Kim loại nào dẫn điện tốt nhất?",
+  "o": [
+   "Đồng",
+   "Nhôm",
+   "Bạc",
+   "Sắt"
+  ],
+  "a": 2,
+  "e": "Thứ tự: Ag > Cu > Au > Al > Fe."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Công thức chung của ankan là?",
+  "o": [
+   "$C_nH_{2n}$",
+   "$C_nH_{2n+2}$",
+   "$C_nH_{2n-2}$",
+   "$C_nH_n$"
+  ],
+  "a": 1,
+  "e": "Ankan no, mạch hở."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Chất nào làm quỳ tím hóa xanh?",
+  "o": [
+   "HCl",
+   "NaCl",
+   "NaOH",
+   "H$_2$SO$_4$"
+  ],
+  "a": 2,
+  "e": "NaOH là bazơ mạnh."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Số oxi hóa của Mn trong KMnO$_4$ là?",
+  "o": [
+   "$+2$",
+   "$+4$",
+   "$+6$",
+   "$+7$"
+  ],
+  "a": 3,
+  "e": "$1 + x - 8 = 0 \\Rightarrow x = 7$."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Nguyên tử có $Z = 11$ thuộc nhóm nào?",
+  "o": [
+   "IA",
+   "IIA",
+   "VIIA",
+   "VIIIA"
+  ],
+  "a": 0,
+  "e": "Cấu hình $[Ne]3s^1$: natri, nhóm IA."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Phản ứng $Fe + CuSO_4 \\to FeSO_4 + Cu$ là phản ứng?",
+  "o": [
+   "Trao đổi",
+   "Thế (oxi hóa – khử)",
+   "Phân hủy",
+   "Trung hòa"
+  ],
+  "a": 1,
+  "e": "Fe khử Cu$^{2+}$."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Thể tích của $0{,}5$ mol khí ở đktc là?",
+  "o": [
+   "$11{,}2$ L",
+   "$22{,}4$ L",
+   "$5{,}6$ L",
+   "$44{,}8$ L"
+  ],
+  "a": 0,
+  "e": "$0{,}5 \\cdot 22{,}4$."
+ },
+ {
+  "s": "chemistry",
+  "l": "basic",
+  "q": "Este được tạo từ phản ứng giữa?",
+  "o": [
+   "Axit cacboxylic và ancol",
+   "Axit và bazơ",
+   "Ancol và anđehit",
+   "Kim loại và axit"
+  ],
+  "a": 0,
+  "e": "Phản ứng este hóa."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Phản ứng bậc 1 có hằng số $k$. Chu kỳ bán hủy là?",
+  "o": [
+   "$\\frac{\\ln 2}{k}$",
+   "$\\frac{1}{k}$",
+   "$k\\ln 2$",
+   "$\\frac{2}{k}$"
+  ],
+  "a": 0,
+  "e": "$t_{1/2} = \\ln 2 / k$, không phụ thuộc nồng độ đầu."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Phản ứng tự diễn biến ở mọi nhiệt độ khi?",
+  "o": [
+   "$\\Delta H > 0, \\Delta S < 0$",
+   "$\\Delta H < 0, \\Delta S > 0$",
+   "$\\Delta H > 0, \\Delta S > 0$",
+   "$\\Delta H < 0, \\Delta S < 0$"
+  ],
+  "a": 1,
+  "e": "$\\Delta G = \\Delta H - T\\Delta S < 0$ với mọi $T$."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "pH của dung dịch đệm theo Henderson – Hasselbalch là?",
+  "o": [
+   "$pK_a + \\log\\frac{[A^-]}{[HA]}$",
+   "$pK_a - \\log\\frac{[A^-]}{[HA]}$",
+   "$\\log K_a$",
+   "$14 - pK_a$"
+  ],
+  "a": 0,
+  "e": "Biểu thức chuẩn cho hệ đệm axit yếu."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Phân tử nào có dạng hình học tứ diện?",
+  "o": [
+   "BF$_3$",
+   "CH$_4$",
+   "H$_2$O",
+   "CO$_2$"
+  ],
+  "a": 1,
+  "e": "C lai hóa $sp^3$, 4 liên kết, không cặp riêng."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Phương trình Nernst mô tả sự phụ thuộc của?",
+  "o": [
+   "Thế điện cực vào nồng độ",
+   "Tốc độ phản ứng vào nhiệt độ",
+   "Áp suất hơi vào nồng độ",
+   "Độ tan vào nhiệt độ"
+  ],
+  "a": 0,
+  "e": "$E = E^0 - \\frac{RT}{nF}\\ln Q$."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Phương trình Arrhenius là?",
+  "o": [
+   "$k = Ae^{-E_a/RT}$",
+   "$k = A + E_a/RT$",
+   "$k = E_a/A$",
+   "$k = Ae^{RT/E_a}$"
+  ],
+  "a": 0,
+  "e": "Hằng số tốc độ tăng theo hàm mũ khi tăng nhiệt độ."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Cơ chế S$_N$1 đi qua trung gian?",
+  "o": [
+   "Cacbanion",
+   "Cacbocation",
+   "Gốc tự do",
+   "Trạng thái chuyển tiếp 5 phối trí, không trung gian"
+  ],
+  "a": 1,
+  "e": "Bước chậm là tách nhóm rời tạo cacbocation."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Số đồng phân cấu tạo của C$_4$H$_{10}$ là?",
+  "o": [
+   "$1$",
+   "$2$",
+   "$3$",
+   "$4$"
+  ],
+  "a": 1,
+  "e": "Butan và isobutan (2-metylpropan)."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Tích số tan của AgCl là $1{,}8 \\cdot 10^{-10}$. Độ tan (mol/L) xấp xỉ?",
+  "o": [
+   "$1{,}3 \\cdot 10^{-5}$",
+   "$1{,}8 \\cdot 10^{-10}$",
+   "$9 \\cdot 10^{-11}$",
+   "$1{,}3 \\cdot 10^{-10}$"
+  ],
+  "a": 0,
+  "e": "$s = \\sqrt{K_{sp}} \\approx 1{,}34 \\cdot 10^{-5}$."
+ },
+ {
+  "s": "chemistry",
+  "l": "advanced",
+  "q": "Nguyên tố có độ âm điện lớn nhất là?",
+  "o": [
+   "O",
+   "Cl",
+   "F",
+   "N"
+  ],
+  "a": 2,
+  "e": "Flo: 3,98 theo Pauling."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Tập nghiệm của bất phương trình $x^2 - 4 < 0$ là?",
+  "o": [
+   "$(-2;2)$",
+   "$(-\\infty;-2)\\cup(2;+\\infty)$",
+   "$(0;2)$",
+   "$[-2;2]$"
+  ],
+  "a": 0,
+  "e": "Tam thức âm giữa hai nghiệm $\\pm2$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Đồ thị hàm số $y = \\frac{2x+1}{x-1}$ có tiệm cận đứng là?",
+  "o": [
+   "$x = 1$",
+   "$y = 2$",
+   "$x = -\\frac12$",
+   "$y = 1$"
+  ],
+  "a": 0,
+  "e": "Mẫu bằng 0 tại $x = 1$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Nguyên hàm của $\\cos x$ là?",
+  "o": [
+   "$-\\sin x + C$",
+   "$\\sin x + C$",
+   "$\\tan x + C$",
+   "$-\\cos x + C$"
+  ],
+  "a": 1,
+  "e": "$(\\sin x)' = \\cos x$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "$\\log_3 81 - \\log_3 9$ bằng?",
+  "o": [
+   "$1$",
+   "$2$",
+   "$3$",
+   "$9$"
+  ],
+  "a": 1,
+  "e": "$\\log_3 \\frac{81}{9} = \\log_3 9 = 2$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Mô-đun của số phức $z = 3 - 4i$ là?",
+  "o": [
+   "$5$",
+   "$7$",
+   "$1$",
+   "$25$"
+  ],
+  "a": 0,
+  "e": "$\\sqrt{9 + 16} = 5$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Số hạng tổng quát của cấp số nhân $u_1 = 3$, $q = 2$ là?",
+  "o": [
+   "$3 \\cdot 2^{n}$",
+   "$3 \\cdot 2^{n-1}$",
+   "$2 \\cdot 3^{n-1}$",
+   "$3 + 2(n-1)$"
+  ],
+  "a": 1,
+  "e": "$u_n = u_1 q^{n-1}$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Phương trình đường tròn tâm $I(1;-2)$, bán kính 3 là?",
+  "o": [
+   "$(x-1)^2 + (y+2)^2 = 9$",
+   "$(x+1)^2 + (y-2)^2 = 9$",
+   "$(x-1)^2 + (y+2)^2 = 3$",
+   "$x^2 + y^2 = 9$"
+  ],
+  "a": 0,
+  "e": "$(x-a)^2 + (y-b)^2 = R^2$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Có bao nhiêu cách chọn 2 học sinh từ 10 học sinh?",
+  "o": [
+   "$20$",
+   "$45$",
+   "$90$",
+   "$100$"
+  ],
+  "a": 1,
+  "e": "$\\binom{10}{2} = 45$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Hệ số của $x^2$ trong khai triển $(1 + x)^5$ là?",
+  "o": [
+   "$5$",
+   "$10$",
+   "$20$",
+   "$1$"
+  ],
+  "a": 1,
+  "e": "$\\binom52 = 10$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Thể tích khối cầu bán kính $R$ là?",
+  "o": [
+   "$4\\pi R^2$",
+   "$\\frac43\\pi R^3$",
+   "$\\pi R^3$",
+   "$\\frac13\\pi R^3$"
+  ],
+  "a": 1,
+  "e": "Công thức thể tích khối cầu."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Hàm số $y = x^3 - 3x + 1$ đạt cực đại tại?",
+  "o": [
+   "$x = 1$",
+   "$x = -1$",
+   "$x = 0$",
+   "$x = 3$"
+  ],
+  "a": 1,
+  "e": "$y' = 3x^2 - 3 = 0 \\Rightarrow x = \\pm1$; $y''(-1) < 0$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "$\\sin^2 x + \\cos^2 x$ bằng?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$2$",
+   "$\\sin 2x$"
+  ],
+  "a": 1,
+  "e": "Hằng đẳng thức lượng giác cơ bản."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Tích vô hướng của $\\vec a = (1;2)$ và $\\vec b = (3;-1)$ là?",
+  "o": [
+   "$1$",
+   "$5$",
+   "$-1$",
+   "$7$"
+  ],
+  "a": 0,
+  "e": "$1\\cdot3 + 2\\cdot(-1) = 1$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Thể tích khối chóp có diện tích đáy $S$ và chiều cao $h$ là?",
+  "o": [
+   "$Sh$",
+   "$\\frac12 Sh$",
+   "$\\frac13 Sh$",
+   "$3Sh$"
+  ],
+  "a": 2,
+  "e": "$V = \\frac13 Sh$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Phương trình $\\cos x = 0$ có nghiệm là?",
+  "o": [
+   "$x = k\\pi$",
+   "$x = \\frac\\pi2 + k\\pi$",
+   "$x = k2\\pi$",
+   "$x = \\frac\\pi2 + k2\\pi$"
+  ],
+  "a": 1,
+  "e": "$\\cos x = 0$ tại $\\frac\\pi2 + k\\pi$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Đạo hàm của $y = e^{2x}$ là?",
+  "o": [
+   "$e^{2x}$",
+   "$2e^{2x}$",
+   "$2xe^{2x-1}$",
+   "$\\frac12e^{2x}$"
+  ],
+  "a": 1,
+  "e": "Đạo hàm hàm hợp."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Trung vị của dãy $3, 7, 1, 9, 5$ là?",
+  "o": [
+   "$5$",
+   "$7$",
+   "$3$",
+   "$5{,}5$"
+  ],
+  "a": 0,
+  "e": "Sắp xếp: $1, 3, 5, 7, 9$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Hai mặt phẳng song song có vectơ pháp tuyến?",
+  "o": [
+   "Vuông góc",
+   "Cùng phương",
+   "Bằng nhau về độ dài",
+   "Không liên quan"
+  ],
+  "a": 1,
+  "e": "Vectơ pháp tuyến cùng phương."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "$\\int_1^e \\frac1x\\,dx$ bằng?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$e$",
+   "$e - 1$"
+  ],
+  "a": 1,
+  "e": "$\\ln e - \\ln 1 = 1$."
+ },
+ {
+  "s": "math",
+  "l": "basic",
+  "q": "Số nghiệm của phương trình $|x - 1| = 2$ là?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$2$",
+   "$3$"
+  ],
+  "a": 2,
+  "e": "$x = 3$ hoặc $x = -1$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Nghiệm nhỏ nhất dương của hệ $x\\equiv2 \\pmod 3$, $x \\equiv 3 \\pmod 5$, $x \\equiv 2 \\pmod 7$?",
+  "o": [
+   "$23$",
+   "$53$",
+   "$8$",
+   "$128$"
+  ],
+  "a": 0,
+  "e": "Định lý thặng dư Trung Hoa, nghiệm duy nhất mod 105."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số chữ số 0 tận cùng của $100!$ là?",
+  "o": [
+   "$20$",
+   "$24$",
+   "$25$",
+   "$10$"
+  ],
+  "a": 1,
+  "e": "Legendre: $20 + 4 = 24$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số hoán vị của 5 phần tử không có điểm cố định là?",
+  "o": [
+   "$44$",
+   "$40$",
+   "$53$",
+   "$120$"
+  ],
+  "a": 0,
+  "e": "$D_5 = 44$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số Catalan $C_5$ bằng?",
+  "o": [
+   "$14$",
+   "$42$",
+   "$132$",
+   "$30$"
+  ],
+  "a": 1,
+  "e": "$\\frac16\\binom{10}{5} = 42$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Với $a, b, c > 0$, $a^2 + b^2 + c^2$ so với $ab + bc + ca$?",
+  "o": [
+   "Luôn $\\ge$",
+   "Luôn $\\le$",
+   "Bằng nhau",
+   "Không so sánh được"
+  ],
+  "a": 0,
+  "e": "$\\frac12\\sum (a-b)^2 \\ge 0$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$7^{2026} \\bmod 13$ bằng?",
+  "o": [
+   "$1$",
+   "$7$",
+   "$4$",
+   "$9$"
+  ],
+  "a": 2,
+  "e": "Fermat: $7^{12} \\equiv 1$, $2026 \\equiv 10 \\pmod{12}$. $7^2 \\equiv 10$, $7^4 \\equiv 9$, $7^8 \\equiv 3$, nên $7^{10} \\equiv 3 \\cdot 10 = 30 \\equiv 4$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Phương trình Pell $x^2 - 2y^2 = 1$ có nghiệm nhỏ nhất là?",
+  "o": [
+   "$(3;2)$",
+   "$(1;0)$",
+   "$(17;12)$",
+   "$(7;5)$"
+  ],
+  "a": 0,
+  "e": "$9 - 8 = 1$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Đường thẳng Euler đi qua những điểm nào?",
+  "o": [
+   "$O, G, H$",
+   "$I, G, H$",
+   "$O, I, G$",
+   "$I, H, N$ và tâm nội tiếp"
+  ],
+  "a": 0,
+  "e": "Tâm ngoại tiếp, trọng tâm, trực tâm."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Theo Ceva, ba đường $AD, BE, CF$ đồng quy khi tích ba tỉ số bằng?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$-1$",
+   "$2$"
+  ],
+  "a": 1,
+  "e": "$\\frac{BD}{DC}\\cdot\\frac{CE}{EA}\\cdot\\frac{AF}{FB} = 1$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Số cây khung có nhãn trên 6 đỉnh (Cayley)?",
+  "o": [
+   "$216$",
+   "$1296$",
+   "$720$",
+   "$36$"
+  ],
+  "a": 1,
+  "e": "$6^4 = 1296$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Đồ thị 8 đỉnh không chứa tam giác có tối đa bao nhiêu cạnh?",
+  "o": [
+   "$12$",
+   "$16$",
+   "$20$",
+   "$28$"
+  ],
+  "a": 1,
+  "e": "Mantel: $\\lfloor 64/4 \\rfloor = 16$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Trò Nim với ba đống 1, 2, 3: người đi trước?",
+  "o": [
+   "Thắng",
+   "Thua",
+   "Hòa",
+   "Tuỳ thuộc"
+  ],
+  "a": 1,
+  "e": "$1 \\oplus 2 \\oplus 3 = 0$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$\\sum_{k=0}^{n} \\binom nk^2$ bằng?",
+  "o": [
+   "$2^n$",
+   "$\\binom{2n}{n}$",
+   "$4^n$",
+   "$n!$"
+  ],
+  "a": 1,
+  "e": "Đồng nhất thức Vandermonde."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$v_3(4^{81} - 1)$ (số mũ của 3) bằng?",
+  "o": [
+   "$4$",
+   "$5$",
+   "$81$",
+   "$1$"
+  ],
+  "a": 1,
+  "e": "LTE: $v_3(3) + v_3(81) = 1 + 4$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$\\mu(42)$ (hàm Möbius) bằng?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$-1$",
+   "$3$"
+  ],
+  "a": 2,
+  "e": "$42 = 2\\cdot3\\cdot7$, ba thừa số nên $(-1)^3$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Hàm liên tục thỏa $f(x+y) = f(x)f(y)$, $f(1) = 2$ thì $f(3)$ bằng?",
+  "o": [
+   "$6$",
+   "$8$",
+   "$9$",
+   "$3$"
+  ],
+  "a": 1,
+  "e": "$f(x) = 2^x$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Bán kính hội tụ của $\\sum n! x^n$ là?",
+  "o": [
+   "$0$",
+   "$1$",
+   "$\\infty$",
+   "$e$"
+  ],
+  "a": 0,
+  "e": "$\\frac{(n+1)!}{n!} \\to \\infty$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$\\lim_{x\\to 0} \\frac{x - \\sin x}{x^3}$ bằng?",
+  "o": [
+   "$0$",
+   "$\\frac16$",
+   "$\\frac13$",
+   "$1$"
+  ],
+  "a": 1,
+  "e": "Taylor: $\\sin x = x - \\frac{x^3}6 + o(x^3)$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "$S(5,2)$ (Stirling loại 2) bằng?",
+  "o": [
+   "$10$",
+   "$15$",
+   "$16$",
+   "$31$"
+  ],
+  "a": 1,
+  "e": "$2^4 - 1 = 15$."
+ },
+ {
+  "s": "math",
+  "l": "advanced",
+  "q": "Phép nghịch đảo biến đường tròn đi qua tâm nghịch đảo thành?",
+  "o": [
+   "Đường tròn",
+   "Đường thẳng",
+   "Điểm",
+   "Parabol"
+  ],
+  "a": 1,
+  "e": "Tính chất cơ bản của phép nghịch đảo."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Độ phức tạp tìm kiếm nhị phân trên mảng đã sắp xếp?",
+  "o": [
+   "$O(n)$",
+   "$O(\\log n)$",
+   "$O(1)$",
+   "$O(n\\log n)$"
+  ],
+  "a": 1,
+  "e": "Mỗi bước chia đôi đoạn tìm."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Cấu trúc dữ liệu hoạt động theo nguyên tắc vào sau ra trước (LIFO)?",
+  "o": [
+   "Hàng đợi",
+   "Ngăn xếp",
+   "Cây",
+   "Bảng băm"
+  ],
+  "a": 1,
+  "e": "Stack: Last In First Out."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "`sort` trong C++ có độ phức tạp trung bình?",
+  "o": [
+   "$O(n)$",
+   "$O(n\\log n)$",
+   "$O(n^2)$",
+   "$O(\\log n)$"
+  ],
+  "a": 1,
+  "e": "Introsort."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Kết quả của `7 / 2` trong C++ (hai số nguyên)?",
+  "o": [
+   "$3{,}5$",
+   "$3$",
+   "$4$",
+   "Lỗi"
+  ],
+  "a": 1,
+  "e": "Chia nguyên bỏ phần thập phân."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Phép toán `13 % 5` cho kết quả?",
+  "o": [
+   "$2$",
+   "$3$",
+   "$2{,}6$",
+   "$5$"
+  ],
+  "a": 1,
+  "e": "$13 = 2\\cdot5 + 3$."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "`set<int>` trong C++ lưu các phần tử thế nào?",
+  "o": [
+   "Theo thứ tự chèn",
+   "Tăng dần, không trùng",
+   "Ngẫu nhiên",
+   "Giảm dần, có trùng"
+  ],
+  "a": 1,
+  "e": "Cây đỏ đen, tự sắp xếp và loại trùng."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "BFS trên đồ thị không trọng số tìm được gì?",
+  "o": [
+   "Cây khung nhỏ nhất",
+   "Đường đi ngắn nhất (số cạnh)",
+   "Chu trình Euler",
+   "Thành phần liên thông mạnh"
+  ],
+  "a": 1,
+  "e": "Duyệt theo lớp khoảng cách."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Mảng cộng dồn giúp trả lời truy vấn tổng đoạn trong?",
+  "o": [
+   "$O(n)$",
+   "$O(\\log n)$",
+   "$O(1)$",
+   "$O(\\sqrt n)$"
+  ],
+  "a": 2,
+  "e": "$S_r - S_{l-1}$."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Thuật toán Euclid tính?",
+  "o": [
+   "BCNN",
+   "ƯCLN",
+   "Số nguyên tố",
+   "Giai thừa"
+  ],
+  "a": 1,
+  "e": "$\\gcd(a,b) = \\gcd(b, a \\bmod b)$."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Giá trị lớn nhất của kiểu `int` 32 bit khoảng?",
+  "o": [
+   "$10^9$",
+   "$2{,}1\\cdot10^9$",
+   "$4{,}3\\cdot10^9$",
+   "$9\\cdot10^{18}$"
+  ],
+  "a": 1,
+  "e": "$2^{31} - 1 = 2147483647$."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Hai con trỏ thường dùng cho dãy có tính chất gì?",
+  "o": [
+   "Ngẫu nhiên",
+   "Đơn điệu / đã sắp xếp",
+   "Tuần hoàn",
+   "Có số âm"
+  ],
+  "a": 1,
+  "e": "Hai con trỏ chỉ đi một chiều."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Quay lui sinh mọi hoán vị của $n$ phần tử có số trạng thái lá là?",
+  "o": [
+   "$2^n$",
+   "$n!$",
+   "$n^2$",
+   "$n^n$"
+  ],
+  "a": 1,
+  "e": "Mỗi hoán vị là một lá."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "`vector<int> v(5, 2);` tạo ra?",
+  "o": [
+   "5 phần tử bằng 2",
+   "2 phần tử bằng 5",
+   "Vector rỗng",
+   "Lỗi biên dịch"
+  ],
+  "a": 0,
+  "e": "Hàm tạo (số lượng, giá trị)."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Sàng Eratosthenes tới $n$ có độ phức tạp?",
+  "o": [
+   "$O(n)$",
+   "$O(n\\log\\log n)$",
+   "$O(n\\sqrt n)$",
+   "$O(n^2)$"
+  ],
+  "a": 1,
+  "e": "Tổng $n/p$ trên các số nguyên tố."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Thuật toán tham lam chọn hoạt động (activity selection) sắp theo?",
+  "o": [
+   "Thời điểm bắt đầu",
+   "Thời điểm kết thúc",
+   "Độ dài",
+   "Ngẫu nhiên"
+  ],
+  "a": 1,
+  "e": "Luôn chọn hoạt động kết thúc sớm nhất."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Dijkstra không dùng được khi đồ thị có?",
+  "o": [
+   "Cạnh trọng số 0",
+   "Cạnh trọng số âm",
+   "Chu trình",
+   "Nhiều thành phần"
+  ],
+  "a": 1,
+  "e": "Cần trọng số không âm."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Trong DP cái túi 0/1 một chiều, vòng lặp khối lượng đi theo chiều?",
+  "o": [
+   "Tăng dần",
+   "Giảm dần",
+   "Tuỳ ý",
+   "Hai chiều"
+  ],
+  "a": 1,
+  "e": "Tránh dùng một vật nhiều lần."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Biểu thức `x & 1` dùng để kiểm tra?",
+  "o": [
+   "$x$ dương",
+   "$x$ lẻ",
+   "$x$ là lũy thừa 2",
+   "$x = 1$"
+  ],
+  "a": 1,
+  "e": "Bit thấp nhất bằng 1 khi lẻ."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "`map<string,int>` truy cập phần tử có độ phức tạp?",
+  "o": [
+   "$O(1)$",
+   "$O(\\log n)$ phép so sánh",
+   "$O(n)$",
+   "$O(n\\log n)$"
+  ],
+  "a": 1,
+  "e": "Cây cân bằng."
+ },
+ {
+  "s": "cs",
+  "l": "basic",
+  "q": "Số cạnh của cây có $n$ đỉnh?",
+  "o": [
+   "$n$",
+   "$n - 1$",
+   "$n + 1$",
+   "$2n$"
+  ],
+  "a": 1,
+  "e": "Cây liên thông, không chu trình."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Segment tree trả lời truy vấn và cập nhật trong?",
+  "o": [
+   "$O(1)$",
+   "$O(\\log n)$",
+   "$O(\\sqrt n)$",
+   "$O(n)$"
+  ],
+  "a": 1,
+  "e": "Chiều cao cây $\\log n$."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Thuật toán KMP tìm mẫu trong văn bản có độ phức tạp?",
+  "o": [
+   "$O(nm)$",
+   "$O(n + m)$",
+   "$O(n\\log m)$",
+   "$O(m^2)$"
+  ],
+  "a": 1,
+  "e": "Hàm tiền tố giúp không lùi con trỏ văn bản."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "DSU với nén đường và hợp theo hạng có độ phức tạp mỗi thao tác?",
+  "o": [
+   "$O(\\log n)$",
+   "$O(\\alpha(n))$",
+   "$O(1)$ tuyệt đối",
+   "$O(\\sqrt n)$"
+  ],
+  "a": 1,
+  "e": "Hàm Ackermann ngược."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Thuật toán Tarjan dùng để tìm?",
+  "o": [
+   "Cây khung nhỏ nhất",
+   "Thành phần liên thông mạnh / cầu / khớp",
+   "Luồng cực đại",
+   "LCA"
+  ],
+  "a": 1,
+  "e": "Dựa trên `low` trong DFS."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Mo's algorithm xử lý $q$ truy vấn đoạn ngoại tuyến trong?",
+  "o": [
+   "$O((n+q)\\sqrt n)$",
+   "$O(q\\log n)$",
+   "$O(nq)$",
+   "$O(n\\log^2 n)$"
+  ],
+  "a": 0,
+  "e": "Sắp xếp truy vấn theo khối $\\sqrt n$."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Convex hull trick tối ưu DP dạng?",
+  "o": [
+   "$dp_i = \\min_j(dp_j + b_j\\cdot a_i)$",
+   "$dp_i = dp_{i-1} + 1$",
+   "Đếm tổ hợp",
+   "Xâu con chung"
+  ],
+  "a": 0,
+  "e": "Mỗi $j$ là một đường thẳng, truy vấn min tại $a_i$."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Suffix array xây bằng nhân đôi + sắp xếp có độ phức tạp?",
+  "o": [
+   "$O(n)$",
+   "$O(n\\log^2 n)$ hoặc $O(n\\log n)$",
+   "$O(n^2)$",
+   "$O(n^3)$"
+  ],
+  "a": 1,
+  "e": "Mỗi vòng nhân đôi độ dài so sánh."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Định lý Sprague–Grundy: tổng nhiều trò chơi thua khi?",
+  "o": [
+   "Tổng giá trị Grundy bằng 0",
+   "XOR giá trị Grundy bằng 0",
+   "Tích bằng 0",
+   "Có trò chơi giá trị 0"
+  ],
+  "a": 1,
+  "e": "Giá trị của tổng là XOR."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "FFT nhân hai đa thức bậc $n$ trong?",
+  "o": [
+   "$O(n^2)$",
+   "$O(n\\log n)$",
+   "$O(n)$",
+   "$O(n^{1,58})$"
+  ],
+  "a": 1,
+  "e": "Biến đổi, nhân từng điểm, biến đổi ngược."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Heavy-light decomposition chia đường đi trên cây thành bao nhiêu chuỗi?",
+  "o": [
+   "$O(1)$",
+   "$O(\\log n)$",
+   "$O(\\sqrt n)$",
+   "$O(n)$"
+  ],
+  "a": 1,
+  "e": "Mỗi lần đi qua cạnh nhẹ, kích thước cây con ít nhất gấp đôi."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Luồng cực đại bằng lát cắt nhỏ nhất là định lý?",
+  "o": [
+   "König",
+   "Ford–Fulkerson (max-flow min-cut)",
+   "Hall",
+   "Menger"
+  ],
+  "a": 1,
+  "e": "Max-flow min-cut."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Nghịch đảo modulo $p$ nguyên tố của $a$ có thể tính bằng?",
+  "o": [
+   "$a^{p-2} \\bmod p$",
+   "$a^{p} \\bmod p$",
+   "$p - a$",
+   "$a^2 \\bmod p$"
+  ],
+  "a": 0,
+  "e": "Định lý Fermat nhỏ."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Thuật toán Manacher tìm?",
+  "o": [
+   "Xâu con đối xứng dài nhất trong $O(n)$",
+   "Xâu con chung",
+   "Chu kỳ xâu",
+   "Tiền tố chung"
+  ],
+  "a": 0,
+  "e": "Bán kính đối xứng tại mọi tâm."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Trong DP bitmask TSP với $n$ đỉnh, độ phức tạp là?",
+  "o": [
+   "$O(n!)$",
+   "$O(2^n n^2)$",
+   "$O(n^3)$",
+   "$O(2^n)$"
+  ],
+  "a": 1,
+  "e": "Trạng thái (tập đã đi, đỉnh cuối)."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Treap kết hợp cây nhị phân tìm kiếm với?",
+  "o": [
+   "Bảng băm",
+   "Heap theo độ ưu tiên ngẫu nhiên",
+   "Ngăn xếp",
+   "Đồ thị"
+  ],
+  "a": 1,
+  "e": "Khóa theo BST, độ ưu tiên theo heap."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "2-SAT giải bằng?",
+  "o": [
+   "Quay lui",
+   "Thành phần liên thông mạnh trên đồ thị suy diễn",
+   "Luồng",
+   "Tham lam"
+  ],
+  "a": 1,
+  "e": "$x$ và $\\neg x$ cùng SCC thì vô nghiệm."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Sparse table trả lời RMQ trong?",
+  "o": [
+   "$O(1)$ sau tiền xử lý $O(n\\log n)$",
+   "$O(\\log n)$",
+   "$O(\\sqrt n)$",
+   "$O(n)$"
+  ],
+  "a": 0,
+  "e": "Hai đoạn lũy thừa 2 chồng lên nhau."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Baby-step giant-step giải bài toán?",
+  "o": [
+   "Logarit rời rạc",
+   "Sắp xếp",
+   "Đường đi ngắn nhất",
+   "Ghép cặp"
+  ],
+  "a": 0,
+  "e": "$a^x \\equiv b \\pmod p$ trong $O(\\sqrt p)$."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Aho–Corasick dùng để?",
+  "o": [
+   "Tìm nhiều mẫu cùng lúc",
+   "Nén xâu",
+   "Sắp xếp xâu",
+   "So khớp xấp xỉ"
+  ],
+  "a": 0,
+  "e": "Trie + liên kết hậu tố."
+ },
+ {
+  "s": "cs",
+  "l": "advanced",
+  "q": "Link-cut tree hỗ trợ cắt, nối cây trong?",
+  "o": [
+   "$O(\\log n)$ khấu hao",
+   "$O(1)$",
+   "$O(n)$",
+   "$O(\\sqrt n)$"
+  ],
+  "a": 0,
+  "e": "Dựa trên splay tree."
+ }
 ]

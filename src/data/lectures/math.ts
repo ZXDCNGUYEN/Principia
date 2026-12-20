@@ -4,7 +4,7 @@ export const MATH_LECTURES: Lecture[] = [
   {
     id: 'inequalities',
     subject: 'math',
-    group: 'algebra',
+    group: 'inequality',
     level: 2,
     title: { vi: 'Bất đẳng thức kinh điển: AM-GM, Cauchy-Schwarz', en: 'Classical inequalities: AM-GM, Cauchy-Schwarz' },
     summary: {
@@ -109,7 +109,7 @@ Nếu $n = p_1^{e_1}\\cdots p_k^{e_k}$ thì số ước là $(e_1 + 1)\\cdots(e_
   {
     id: 'combinatorics',
     subject: 'math',
-    group: 'number',
+    group: 'combinatorics',
     level: 1,
     title: { vi: 'Tổ hợp: hoán vị, chỉnh hợp, nhị thức Newton', en: 'Combinatorics: permutations, binomial theorem' },
     summary: {

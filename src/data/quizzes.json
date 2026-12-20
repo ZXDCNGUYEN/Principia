@@ -5001,5 +5001,1440 @@
    "a": 1,
    "e": ""
   }
+ ],
+ "topo-sort-dag": [
+  {
+   "q": "Kahn phát hiện chu trình khi?",
+   "o": [
+    "Hàng đợi rỗng ngay từ đầu",
+    "Số đỉnh lấy ra ít hơn $n$",
+    "Có đỉnh bậc vào 0",
+    "Có cạnh song song"
+   ],
+   "a": 1,
+   "e": "Các đỉnh trên chu trình không bao giờ có bậc vào 0."
+  },
+  {
+   "q": "Để có thứ tự tô-pô nhỏ nhất theo từ điển, dùng?",
+   "o": [
+    "stack",
+    "queue",
+    "priority_queue (min)",
+    "deque"
+   ],
+   "a": 2,
+   "e": "Luôn lấy đỉnh nhỏ nhất có bậc vào 0."
+  },
+  {
+   "q": "Độ phức tạp sắp xếp tô-pô?",
+   "o": [
+    "$O(V+E)$",
+    "$O(V^2)$",
+    "$O(E\\log V)$",
+    "$O(VE)$"
+   ],
+   "a": 0,
+   "e": "Mỗi đỉnh, cạnh duyệt một lần."
+  }
+ ],
+ "classic-dp": [
+  {
+   "q": "Cái túi 0/1 dùng mảng một chiều phải duyệt $w$ theo chiều?",
+   "o": [
+    "Tăng dần",
+    "Giảm dần",
+    "Tuỳ ý",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Tránh dùng một vật nhiều lần."
+  },
+  {
+   "q": "LIS bằng chặt nhị phân có độ phức tạp?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n\\log n)$",
+    "$O(n)$",
+    "$O(n^3)$"
+   ],
+   "a": 1,
+   "e": "Mỗi phần tử một lần lower_bound."
+  },
+  {
+   "q": "Edit distance giữa \"cat\" và \"cut\"?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "a": 1,
+   "e": "Thay a bằng u."
+  }
+ ],
+ "bfs-variants": [
+  {
+   "q": "BFS 0-1 dùng cấu trúc nào?",
+   "o": [
+    "queue",
+    "stack",
+    "deque",
+    "set"
+   ],
+   "a": 2,
+   "e": "Cạnh 0 đẩy đầu, cạnh 1 đẩy cuối."
+  },
+  {
+   "q": "BFS nhiều nguồn khởi tạo thế nào?",
+   "o": [
+    "Chạy BFS từng nguồn",
+    "Đẩy mọi nguồn với khoảng cách 0",
+    "Chỉ nguồn đầu",
+    "Dùng DFS"
+   ],
+   "a": 1,
+   "e": "Một lần BFS duy nhất."
+  },
+  {
+   "q": "BFS cho đường đi ngắn nhất đúng khi?",
+   "o": [
+    "Mọi cạnh cùng trọng số",
+    "Có trọng số âm",
+    "Đồ thị có chu trình âm",
+    "Luôn luôn"
+   ],
+   "a": 0,
+   "e": "BFS duyệt theo lớp khoảng cách."
+  }
+ ],
+ "monotonic-stack": [
+  {
+   "q": "Độ phức tạp tìm phần tử lớn hơn gần nhất cho mọi $i$?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n\\log n)$",
+    "$O(n)$",
+    "$O(\\sqrt n)$"
+   ],
+   "a": 2,
+   "e": "Mỗi phần tử vào ra một lần."
+  },
+  {
+   "q": "Hình chữ nhật lớn nhất trong biểu đồ cần tìm gì cho mỗi cột?",
+   "o": [
+    "Cột cao hơn gần nhất",
+    "Cột thấp hơn gần nhất hai phía",
+    "Trung bình",
+    "Cột cao nhất"
+   ],
+   "a": 1,
+   "e": "Biên trái và phải."
+  },
+  {
+   "q": "Đếm đóng góp khi có phần tử bằng nhau cần?",
+   "o": [
+    "Bỏ qua",
+    "Một phía $<$, phía kia $\\le$",
+    "Cả hai $<$",
+    "Cả hai $\\le$"
+   ],
+   "a": 1,
+   "e": "Tránh đếm trùng."
+  }
+ ],
+ "ternary-search": [
+  {
+   "q": "Chặt tam phân áp dụng cho hàm?",
+   "o": [
+    "Bất kỳ",
+    "Đơn điệu",
+    "Đơn đỉnh (unimodal)",
+    "Tuần hoàn"
+   ],
+   "a": 2,
+   "e": "Cần một cực trị duy nhất."
+  },
+  {
+   "q": "Tìm max, $f(m_1) < f(m_2)$ thì bỏ đoạn nào?",
+   "o": [
+    "$[m_2, r]$",
+    "$[l, m_1)$",
+    "$[m_1,m_2]$",
+    "Không bỏ"
+   ],
+   "a": 1,
+   "e": "Cực đại nằm bên phải $m_1$."
+  },
+  {
+   "q": "Trên số nguyên nên chặt nhị phân trên?",
+   "o": [
+    "$f(m)$",
+    "Dấu của $f(m+1) - f(m)$",
+    "$m^2$",
+    "Chỉ số"
+   ],
+   "a": 1,
+   "e": "Độ dốc đổi dấu một lần."
+  }
+ ],
+ "euler-tour-binary-lifting": [
+  {
+   "q": "$u$ là tổ tiên $v$ khi?",
+   "o": [
+    "$tin_u \\le tin_v \\le tout_u$",
+    "$tin_u > tin_v$",
+    "$dep_u = dep_v$",
+    "$tout_u < tin_v$"
+   ],
+   "a": 0,
+   "e": "Đoạn của $v$ nằm trong đoạn của $u$."
+  },
+  {
+   "q": "Bộ nhớ bảng nhảy nhị phân?",
+   "o": [
+    "$O(n)$",
+    "$O(n\\log n)$",
+    "$O(n^2)$",
+    "$O(\\log n)$"
+   ],
+   "a": 1,
+   "e": "$\\log n$ tầng, mỗi tầng $n$ phần tử."
+  },
+  {
+   "q": "Khoảng cách hai đỉnh trên cây không trọng số?",
+   "o": [
+    "$dep_a+dep_b$",
+    "$dep_a+dep_b-2dep_{lca}$",
+    "$|dep_a-dep_b|$",
+    "$dep_{lca}$"
+   ],
+   "a": 1,
+   "e": "Đi lên tới LCA rồi đi xuống."
+  }
+ ],
+ "divide-and-conquer": [
+  {
+   "q": "$T(n) = 2T(n/2) + O(n)$ cho?",
+   "o": [
+    "$O(n)$",
+    "$O(n\\log n)$",
+    "$O(n^2)$",
+    "$O(\\log n)$"
+   ],
+   "a": 1,
+   "e": "Trường hợp $d = \\log_b a$."
+  },
+  {
+   "q": "Karatsuba có độ phức tạp?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n^{1,585})$",
+    "$O(n\\log n)$",
+    "$O(n^3)$"
+   ],
+   "a": 1,
+   "e": "$3T(n/2)+O(n)$."
+  },
+  {
+   "q": "Số nghịch thế của dãy 3 1 2?",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "0"
+   ],
+   "a": 1,
+   "e": "(3,1) và (3,2)."
+  }
+ ],
+ "big-integers": [
+  {
+   "q": "`int a = 1e5, b = 1e5; long long c = a * b;` có tràn không?",
+   "o": [
+    "Không",
+    "Có, vì nhân trong kiểu int",
+    "Chỉ trên Windows",
+    "Tuỳ trình biên dịch tối ưu"
+   ],
+   "a": 1,
+   "e": "Phép nhân thực hiện trên int trước khi gán."
+  },
+  {
+   "q": "long long chứa được khoảng?",
+   "o": [
+    "$10^9$",
+    "$9\\cdot10^{18}$",
+    "$10^{38}$",
+    "$10^{100}$"
+   ],
+   "a": 1,
+   "e": "$2^{63}-1$."
+  },
+  {
+   "q": "Số lớn lưu chữ số theo thứ tự ngược để?",
+   "o": [
+    "Tiết kiệm bộ nhớ",
+    "Dễ xử lý nhớ từ hàng đơn vị",
+    "In nhanh hơn",
+    "Bắt buộc của C++"
+   ],
+   "a": 1,
+   "e": "Chỉ số 0 là hàng đơn vị."
+  }
+ ],
+ "m-crt": [
+  {
+   "q": "Hệ $x\\equiv1 \\pmod 4$, $x\\equiv 2\\pmod 6$ có nghiệm không?",
+   "o": [
+    "Có, duy nhất mod 24",
+    "Có, duy nhất mod 12",
+    "Không có nghiệm",
+    "Có vô số nghiệm mod 12"
+   ],
+   "a": 2,
+   "e": "$\\gcd(4,6)=2$ không chia hết $1-2=-1$."
+  },
+  {
+   "q": "Nghiệm nhỏ nhất dương của $x\\equiv 2 \\pmod 3$, $x\\equiv 3\\pmod 5$ là?",
+   "o": [
+    "8",
+    "13",
+    "23",
+    "5"
+   ],
+   "a": 0,
+   "e": "$8 = 2\\cdot3+2 = 5+3$."
+  },
+  {
+   "q": "CRT cho nghiệm duy nhất modulo số nào?",
+   "o": [
+    "$\\max m_i$",
+    "$\\sum m_i$",
+    "$\\prod m_i$ (khi đôi một nguyên tố cùng nhau)",
+    "$\\gcd$ các $m_i$"
+   ],
+   "a": 2,
+   "e": "Nghiệm duy nhất modulo $M = \\prod m_i$."
+  }
+ ],
+ "m-lte-legendre": [
+  {
+   "q": "$v_2(10!)$ bằng?",
+   "o": [
+    "5",
+    "7",
+    "8",
+    "10"
+   ],
+   "a": 2,
+   "e": "$5+2+1 = 8$."
+  },
+  {
+   "q": "Theo Kummer, $\\binom{n}{k}$ lẻ khi nào?",
+   "o": [
+    "$n$ lẻ",
+    "$k$ chẵn",
+    "Bit của $k$ là tập con bit của $n$",
+    "$n - k$ lẻ"
+   ],
+   "a": 2,
+   "e": "Không có lần nhớ khi cộng $k$ và $n-k$ trong cơ số 2."
+  },
+  {
+   "q": "$v_5(6^{25} - 1)$ bằng?",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "25"
+   ],
+   "a": 2,
+   "e": "$v_5(6-1)+v_5(25) = 1+2 = 3$."
+  }
+ ],
+ "m-order-primitive-root": [
+  {
+   "q": "$\\operatorname{ord}_{11}(2)$ bằng?",
+   "o": [
+    "5",
+    "10",
+    "2",
+    "11"
+   ],
+   "a": 1,
+   "e": "$2^5 = 32 \\equiv -1$, nên cấp là 10: 2 là căn nguyên thủy mod 11."
+  },
+  {
+   "q": "Modulo nào KHÔNG có căn nguyên thủy?",
+   "o": [
+    "$9$",
+    "$18$",
+    "$8$",
+    "$13$"
+   ],
+   "a": 2,
+   "e": "$8 = 2^3$ không thuộc dạng $1,2,4,p^k,2p^k$."
+  },
+  {
+   "q": "Baby-step giant-step có độ phức tạp?",
+   "o": [
+    "$O(p)$",
+    "$O(\\sqrt p)$",
+    "$O(\\log p)$",
+    "$O(p\\log p)$"
+   ],
+   "a": 1,
+   "e": "Chia số mũ thành hai phần cỡ $\\sqrt p$."
+  }
+ ],
+ "m-quadratic-residues": [
+  {
+   "q": "$-1$ là thặng dư bậc hai modulo 13 không?",
+   "o": [
+    "Có, vì $13\\equiv1 \\pmod 4$",
+    "Không",
+    "Chỉ khi 13 chia hết 2",
+    "Không xác định"
+   ],
+   "a": 0,
+   "e": "$5^2 = 25 \\equiv -1 \\pmod{13}$."
+  },
+  {
+   "q": "Modulo $p$ lẻ có bao nhiêu thặng dư bậc hai khác 0?",
+   "o": [
+    "$p-1$",
+    "$(p-1)/2$",
+    "$(p+1)/2$",
+    "$\\sqrt p$"
+   ],
+   "a": 1,
+   "e": "$x$ và $-x$ cho cùng bình phương."
+  },
+  {
+   "q": "Tiêu chuẩn Euler: $\\left(\\frac{a}{p}\\right) \\equiv$ ?",
+   "o": [
+    "$a^{p-1}$",
+    "$a^{(p-1)/2}$",
+    "$a^{(p+1)/4}$",
+    "$a^2$"
+   ],
+   "a": 1,
+   "e": "Tiêu chuẩn Euler."
+  }
+ ],
+ "m-arithmetic-functions": [
+  {
+   "q": "$\\tau(360)$ bằng?",
+   "o": [
+    "12",
+    "18",
+    "24",
+    "36"
+   ],
+   "a": 2,
+   "e": "$360 = 2^3\\cdot3^2\\cdot5$, $\\tau = 4\\cdot3\\cdot2 = 24$."
+  },
+  {
+   "q": "$\\varphi(100)$ bằng?",
+   "o": [
+    "40",
+    "50",
+    "60",
+    "80"
+   ],
+   "a": 0,
+   "e": "$100\\cdot\\frac12\\cdot\\frac45 = 40$."
+  },
+  {
+   "q": "$\\mu(30)$ bằng?",
+   "o": [
+    "0",
+    "1",
+    "-1",
+    "3"
+   ],
+   "a": 2,
+   "e": "$30 = 2\\cdot3\\cdot5$ có 3 thừa số nguyên tố phân biệt."
+  }
+ ],
+ "m-diophantine": [
+  {
+   "q": "$6x + 10y = 7$ có nghiệm nguyên không?",
+   "o": [
+    "Có",
+    "Không",
+    "Có duy nhất",
+    "Chỉ có nghiệm âm"
+   ],
+   "a": 1,
+   "e": "$\\gcd(6,10) = 2 \\nmid 7$."
+  },
+  {
+   "q": "Bộ $(m,n) = (2,1)$ cho bộ ba Pythagoras nào?",
+   "o": [
+    "(3,4,5)",
+    "(5,12,13)",
+    "(6,8,10)",
+    "(8,15,17)"
+   ],
+   "a": 0,
+   "e": "$m^2-n^2=3$, $2mn=4$, $m^2+n^2=5$."
+  },
+  {
+   "q": "Nghiệm tiếp theo sau $(3,2)$ của $x^2-2y^2=1$?",
+   "o": [
+    "(7,5)",
+    "(17,12)",
+    "(9,6)",
+    "(5,3)"
+   ],
+   "a": 1,
+   "e": "$(3+2\\sqrt2)^2 = 17+12\\sqrt2$."
+  }
+ ],
+ "m-pigeonhole": [
+  {
+   "q": "Phải chọn ít nhất bao nhiêu số nguyên để chắc chắn có 2 số có hiệu chia hết cho 7?",
+   "o": [
+    "7",
+    "8",
+    "14",
+    "6"
+   ],
+   "a": 1,
+   "e": "8 số, 7 số dư."
+  },
+  {
+   "q": "100 viên bi vào 9 hộp, có hộp chứa ít nhất?",
+   "o": [
+    "11",
+    "12",
+    "10",
+    "9"
+   ],
+   "a": 1,
+   "e": "$\\lceil 100/9 \\rceil = 12$."
+  },
+  {
+   "q": "Ý tưởng chứng minh \"có đoạn liên tiếp tổng chia hết n\" dùng gì làm chuồng?",
+   "o": [
+    "Giá trị phần tử",
+    "Số dư của tổng tiền tố",
+    "Vị trí chẵn lẻ",
+    "Phần tử lớn nhất"
+   ],
+   "a": 1,
+   "e": "Hai tổng tiền tố cùng số dư cho một đoạn có tổng chia hết $n$."
+  }
+ ],
+ "m-inclusion-exclusion": [
+  {
+   "q": "$D_4$ (số hoán vị 4 phần tử không điểm cố định) bằng?",
+   "o": [
+    "6",
+    "8",
+    "9",
+    "11"
+   ],
+   "a": 2,
+   "e": "$24(1-1+\\frac12-\\frac16+\\frac1{24}) = 9$."
+  },
+  {
+   "q": "Số từ 1 đến 30 chia hết cho 2 hoặc 3?",
+   "o": [
+    "20",
+    "25",
+    "15",
+    "18"
+   ],
+   "a": 0,
+   "e": "$15+10-5 = 20$."
+  },
+  {
+   "q": "Số toàn ánh từ tập 3 phần tử lên tập 2 phần tử?",
+   "o": [
+    "8",
+    "6",
+    "4",
+    "2"
+   ],
+   "a": 1,
+   "e": "$2^3 - 2 = 6$."
+  }
+ ],
+ "m-catalan-stirling": [
+  {
+   "q": "$C_4$ bằng?",
+   "o": [
+    "5",
+    "14",
+    "42",
+    "10"
+   ],
+   "a": 1,
+   "e": "$\\frac15\\binom84 = 14$."
+  },
+  {
+   "q": "$S(4,2)$ bằng?",
+   "o": [
+    "6",
+    "7",
+    "8",
+    "3"
+   ],
+   "a": 1,
+   "e": "$2^4/2 - 1 = 7$."
+  },
+  {
+   "q": "Số nghiệm không âm của $x+y+z = 5$?",
+   "o": [
+    "21",
+    "15",
+    "10",
+    "36"
+   ],
+   "a": 0,
+   "e": "$\\binom{7}{2} = 21$."
+  }
+ ],
+ "m-probability": [
+  {
+   "q": "Gieo 2 xúc xắc, xác suất tổng bằng 7?",
+   "o": [
+    "1/6",
+    "1/12",
+    "7/36",
+    "1/36"
+   ],
+   "a": 0,
+   "e": "6 trường hợp trên 36."
+  },
+  {
+   "q": "Kỳ vọng số điểm cố định của hoán vị ngẫu nhiên 10 phần tử?",
+   "o": [
+    "0",
+    "1",
+    "10",
+    "1/10"
+   ],
+   "a": 1,
+   "e": "Tính tuyến tính: $10\\cdot\\frac1{10} = 1$."
+  },
+  {
+   "q": "Tính tuyến tính của kỳ vọng có cần các biến độc lập không?",
+   "o": [
+    "Có",
+    "Không",
+    "Chỉ với 2 biến",
+    "Chỉ với biến rời rạc"
+   ],
+   "a": 1,
+   "e": "Luôn đúng, không cần độc lập."
+  }
+ ],
+ "m-graph-theory": [
+  {
+   "q": "Có bao nhiêu cây có nhãn trên 5 đỉnh?",
+   "o": [
+    "25",
+    "125",
+    "60",
+    "120"
+   ],
+   "a": 1,
+   "e": "$5^{3} = 125$."
+  },
+  {
+   "q": "$R(3,3)$ bằng?",
+   "o": [
+    "5",
+    "6",
+    "9",
+    "3"
+   ],
+   "a": 1,
+   "e": "Kinh điển."
+  },
+  {
+   "q": "Đồ thị 10 đỉnh không có tam giác có tối đa bao nhiêu cạnh?",
+   "o": [
+    "20",
+    "25",
+    "30",
+    "45"
+   ],
+   "a": 1,
+   "e": "$\\lfloor 100/4 \\rfloor = 25$."
+  }
+ ],
+ "m-interpolation-newton": [
+  {
+   "q": "Qua 4 điểm phân biệt hoành độ có duy nhất đa thức bậc tối đa?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "a": 1,
+   "e": "$n+1$ điểm xác định đa thức bậc $\\le n$."
+  },
+  {
+   "q": "$x+y=3, xy=1$ thì $x^2+y^2$ bằng?",
+   "o": [
+    "7",
+    "9",
+    "8",
+    "5"
+   ],
+   "a": 0,
+   "e": "$9 - 2 = 7$."
+  },
+  {
+   "q": "Sai phân cấp 3 của $P(x)=2x^3+x$ bằng?",
+   "o": [
+    "6",
+    "12",
+    "2",
+    "0"
+   ],
+   "a": 1,
+   "e": "$3!\\cdot 2 = 12$."
+  }
+ ],
+ "m-functional-equations": [
+  {
+   "q": "Hàm liên tục thỏa $f(x+y)=f(x)+f(y)$ có dạng?",
+   "o": [
+    "$f(x)=x^2$",
+    "$f(x)=cx$",
+    "$f(x)=c$",
+    "$f(x)=e^x$"
+   ],
+   "a": 1,
+   "e": "Phương trình Cauchy."
+  },
+  {
+   "q": "Từ $f(f(y)) = y + c$ suy ra $f$ là?",
+   "o": [
+    "Chỉ đơn ánh",
+    "Chỉ toàn ánh",
+    "Song ánh",
+    "Hằng"
+   ],
+   "a": 2,
+   "e": "Vế phải nhận mọi giá trị và phân biệt."
+  },
+  {
+   "q": "Hàm liên tục thỏa $f(x+y)=f(x)f(y)$, $f\\not\\equiv0$ có dạng?",
+   "o": [
+    "$a^x$",
+    "$x^a$",
+    "$\\log x$",
+    "$ax$"
+   ],
+   "a": 0,
+   "e": "Biến thể mũ của Cauchy."
+  }
+ ],
+ "m-complex-numbers": [
+  {
+   "q": "$(1+i)^8$ bằng?",
+   "o": [
+    "16",
+    "-16",
+    "16i",
+    "8"
+   ],
+   "a": 0,
+   "e": "$(\\sqrt2)^8 e^{2\\pi i} = 16$."
+  },
+  {
+   "q": "Tổng các căn bậc 5 của đơn vị bằng?",
+   "o": [
+    "1",
+    "5",
+    "0",
+    "-1"
+   ],
+   "a": 2,
+   "e": "Tổng các nghiệm của $z^5 - 1$ là 0."
+  },
+  {
+   "q": "$\\cos 3\\theta$ bằng?",
+   "o": [
+    "$3\\cos\\theta - 4\\cos^3\\theta$",
+    "$4\\cos^3\\theta - 3\\cos\\theta$",
+    "$2\\cos^2\\theta - 1$",
+    "$\\cos^3\\theta$"
+   ],
+   "a": 1,
+   "e": "Từ Moivre."
+  }
+ ],
+ "m-linear-algebra": [
+  {
+   "q": "$\\det\\begin{pmatrix}2&3\\\\1&4\\end{pmatrix}$ bằng?",
+   "o": [
+    "5",
+    "11",
+    "8",
+    "-5"
+   ],
+   "a": 0,
+   "e": "$8 - 3 = 5$."
+  },
+  {
+   "q": "Khử Gauss cho ma trận $n\\times n$ có độ phức tạp?",
+   "o": [
+    "$O(n^2)$",
+    "$O(n^3)$",
+    "$O(n\\log n)$",
+    "$O(2^n)$"
+   ],
+   "a": 1,
+   "e": "Mỗi bước khử $O(n^2)$, có $n$ bước."
+  },
+  {
+   "q": "Với ma trận $2\\times2$, Cayley–Hamilton cho $A^2 =$ ?",
+   "o": [
+    "$(\\operatorname{tr}A)A - (\\det A)I$",
+    "$(\\det A)A$",
+    "$I$",
+    "$(\\operatorname{tr}A)I$"
+   ],
+   "a": 0,
+   "e": "$A^2 - (\\operatorname{tr}A)A + (\\det A)I = 0$."
+  }
+ ],
+ "m-jensen-convexity": [
+  {
+   "q": "Hàm nào lồi trên $(0,\\infty)$?",
+   "o": [
+    "$\\ln x$",
+    "$\\sqrt x$",
+    "$x^2$",
+    "$-x^2$"
+   ],
+   "a": 2,
+   "e": "$f'' = 2 > 0$."
+  },
+  {
+   "q": "Jensen với $f = -\\ln x$ cho ra bất đẳng thức nào?",
+   "o": [
+    "Cauchy-Schwarz",
+    "AM-GM",
+    "Bernoulli",
+    "Chebyshev"
+   ],
+   "a": 1,
+   "e": "Trung bình cộng $\\ge$ trung bình nhân."
+  },
+  {
+   "q": "Dãy nào trội hơn $(2,2,2)$?",
+   "o": [
+    "$(3,2,1)$",
+    "$(2,2,1)$",
+    "$(1,1,1)$",
+    "$(3,3,3)$"
+   ],
+   "a": 0,
+   "e": "Cùng tổng 6 và tổng tiền tố lớn hơn."
+  }
+ ],
+ "m-holder-power-mean": [
+  {
+   "q": "Hölder với $p=q=2$ chính là?",
+   "o": [
+    "AM-GM",
+    "Cauchy-Schwarz",
+    "Jensen",
+    "Schur"
+   ],
+   "a": 1,
+   "e": "Trường hợp riêng."
+  },
+  {
+   "q": "Sắp xếp đúng với số dương: ",
+   "o": [
+    "HM ≤ GM ≤ AM ≤ QM",
+    "GM ≤ HM ≤ AM ≤ QM",
+    "AM ≤ GM ≤ HM",
+    "QM ≤ AM ≤ GM"
+   ],
+   "a": 0,
+   "e": "Trung bình lũy thừa tăng theo $r$."
+  },
+  {
+   "q": "Bernoulli: $(1+x)^n \\ge$ ?",
+   "o": [
+    "$1+x^n$",
+    "$1+nx$",
+    "$nx$",
+    "$1+x$"
+   ],
+   "a": 1,
+   "e": "Với $x\\ge-1$."
+  }
+ ],
+ "m-classic-inequalities-2": [
+  {
+   "q": "Theo bất đẳng thức hoán vị, tổng $\\sum a_ib_{\\sigma(i)}$ lớn nhất khi?",
+   "o": [
+    "Hai dãy ngược chiều",
+    "Hai dãy cùng chiều",
+    "Hoán vị bất kỳ",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "Cùng chiều cho tổng lớn nhất."
+  },
+  {
+   "q": "Muirhead với $(2,0,0) \\succ (1,1,0)$ cho?",
+   "o": [
+    "$a^2+b^2+c^2 \\ge ab+bc+ca$",
+    "$a+b+c \\ge 3\\sqrt[3]{abc}$",
+    "$a^3+b^3 \\ge a^2b+ab^2$",
+    "Schur"
+   ],
+   "a": 0,
+   "e": "Đúng."
+  },
+  {
+   "q": "Schur bậc $t=1$ tương đương?",
+   "o": [
+    "$\\sum a^3+3abc \\ge \\sum ab(a+b)$",
+    "$\\sum a^2 \\ge \\sum ab$",
+    "$abc \\le 1$",
+    "$\\sum a^3 \\ge 3abc$"
+   ],
+   "a": 0,
+   "e": "Khai triển dạng Schur."
+  }
+ ],
+ "m-linear-recurrence": [
+  {
+   "q": "$u_{n+2} = 5u_{n+1} - 6u_n$ có nghiệm tổng quát?",
+   "o": [
+    "$\\alpha2^n+\\beta3^n$",
+    "$\\alpha5^n$",
+    "$(\\alpha+\\beta n)3^n$",
+    "$\\alpha 6^n$"
+   ],
+   "a": 0,
+   "e": "$x^2-5x+6 = 0$ có nghiệm 2, 3."
+  },
+  {
+   "q": "$\\gcd(F_{12}, F_{18})$ bằng?",
+   "o": [
+    "$F_6 = 8$",
+    "$F_3 = 2$",
+    "$F_{36}$",
+    "1"
+   ],
+   "a": 0,
+   "e": "$F_{\\gcd(12,18)} = F_6 = 8$."
+  },
+  {
+   "q": "$u_{n+1} = 2u_n+1$, $u_0=0$ thì $u_{10}$ bằng?",
+   "o": [
+    "1023",
+    "1024",
+    "512",
+    "2047"
+   ],
+   "a": 0,
+   "e": "$2^{10}-1$."
+  }
+ ],
+ "m-sums-discrete-calculus": [
+  {
+   "q": "$\\sum_{k=1}^{10} k^3$ bằng?",
+   "o": [
+    "3025",
+    "385",
+    "55",
+    "1000"
+   ],
+   "a": 0,
+   "e": "$55^2 = 3025$."
+  },
+  {
+   "q": "$\\sum_{k=1}^{99}\\frac1{k(k+1)}$ bằng?",
+   "o": [
+    "$\\frac{99}{100}$",
+    "1",
+    "$\\frac{1}{100}$",
+    "$\\frac{100}{99}$"
+   ],
+   "a": 0,
+   "e": "$1 - \\frac1{100}$."
+  },
+  {
+   "q": "$\\Delta x^{\\underline 3}$ bằng?",
+   "o": [
+    "$3x^{\\underline 2}$",
+    "$x^{\\underline 2}$",
+    "$3x^2$",
+    "$x^{\\underline 4}$"
+   ],
+   "a": 0,
+   "e": "Tương tự đạo hàm."
+  }
+ ],
+ "m-sequence-limits": [
+  {
+   "q": "$\\lim \\left(1+\\frac1n\\right)^n$ bằng?",
+   "o": [
+    "1",
+    "$e$",
+    "$\\infty$",
+    "2"
+   ],
+   "a": 1,
+   "e": "Định nghĩa số $e$."
+  },
+  {
+   "q": "Dãy $u_{n+1}=\\sqrt{2+u_n}$, $u_1=\\sqrt2$ hội tụ về?",
+   "o": [
+    "$\\sqrt2$",
+    "2",
+    "4",
+    "Không hội tụ"
+   ],
+   "a": 1,
+   "e": "$L^2 = 2 + L$."
+  },
+  {
+   "q": "$\\lim \\frac{1+2+\\dots+n}{n^2}$ bằng?",
+   "o": [
+    "1",
+    "1/2",
+    "0",
+    "2"
+   ],
+   "a": 1,
+   "e": "Stolz–Cesàro hoặc công thức tổng."
+  }
+ ],
+ "m-ceva-menelaus": [
+  {
+   "q": "Ceva dùng để chứng minh điều gì?",
+   "o": [
+    "Ba điểm thẳng hàng",
+    "Ba đường đồng quy",
+    "Bốn điểm đồng viên",
+    "Hai đường song song"
+   ],
+   "a": 1,
+   "e": "Menelaus mới dùng cho thẳng hàng."
+  },
+  {
+   "q": "Với ba trung tuyến, mỗi tỉ số trong Ceva bằng?",
+   "o": [
+    "1",
+    "2",
+    "1/2",
+    "0"
+   ],
+   "a": 0,
+   "e": "Trung điểm chia đôi cạnh."
+  },
+  {
+   "q": "Trọng tâm chia trung tuyến theo tỉ số (từ đỉnh)?",
+   "o": [
+    "1:1",
+    "2:1",
+    "3:1",
+    "1:2"
+   ],
+   "a": 1,
+   "e": "Kinh điển."
+  }
+ ],
+ "m-triangle-centers": [
+  {
+   "q": "Tâm đường tròn 9 điểm là?",
+   "o": [
+    "Trọng tâm",
+    "Trung điểm OH",
+    "Tâm nội tiếp",
+    "Trực tâm"
+   ],
+   "a": 1,
+   "e": "$N$ là trung điểm $OH$."
+  },
+  {
+   "q": "Bán kính đường tròn 9 điểm bằng?",
+   "o": [
+    "$R$",
+    "$R/2$",
+    "$2r$",
+    "$r$"
+   ],
+   "a": 1,
+   "e": "Bằng nửa bán kính ngoại tiếp."
+  },
+  {
+   "q": "Công thức Euler cho $OI^2$?",
+   "o": [
+    "$R^2-2Rr$",
+    "$R^2+2Rr$",
+    "$R^2-r^2$",
+    "$2Rr$"
+   ],
+   "a": 0,
+   "e": "Suy ra $R \\ge 2r$."
+  }
+ ],
+ "m-radical-simson": [
+  {
+   "q": "Trục đẳng phương của hai đường tròn vuông góc với?",
+   "o": [
+    "Tiếp tuyến chung",
+    "Đường nối tâm",
+    "Đường kính bất kỳ",
+    "Không có quy luật"
+   ],
+   "a": 1,
+   "e": "Luôn vuông góc với $O_1O_2$."
+  },
+  {
+   "q": "Chân ba đường vuông góc từ $P$ xuống ba cạnh thẳng hàng khi?",
+   "o": [
+    "$P$ là trực tâm",
+    "$P$ thuộc đường tròn ngoại tiếp",
+    "$P$ là trọng tâm",
+    "Luôn luôn"
+   ],
+   "a": 1,
+   "e": "Định lý Simson."
+  },
+  {
+   "q": "Ptolemy: tứ giác nội tiếp $ABCD$ có $AC\\cdot BD$ = ?",
+   "o": [
+    "$AB\\cdot CD+AD\\cdot BC$",
+    "$AB\\cdot BC+CD\\cdot DA$",
+    "$AB^2+CD^2$",
+    "$AB\\cdot CD$"
+   ],
+   "a": 0,
+   "e": "Định lý Ptolemy."
+  }
+ ],
+ "m-transformations": [
+  {
+   "q": "Phép nghịch đảo tâm $O$ biến đường thẳng không qua $O$ thành?",
+   "o": [
+    "Đường thẳng",
+    "Đường tròn qua $O$",
+    "Đường tròn không qua $O$",
+    "Một điểm"
+   ],
+   "a": 1,
+   "e": "Tính chất cơ bản."
+  },
+  {
+   "q": "Vị tự tâm $G$ tỉ số $-1/2$ biến trực tâm $H$ thành?",
+   "o": [
+    "$G$",
+    "$O$",
+    "$I$",
+    "$N$"
+   ],
+   "a": 1,
+   "e": "Biến tam giác thành tam giác trung bình, nên trực tâm thành trực tâm tam giác trung bình, tức $O$."
+  },
+  {
+   "q": "Phép nghịch đảo bảo toàn?",
+   "o": [
+    "Độ dài",
+    "Diện tích",
+    "Góc",
+    "Tính thẳng hàng"
+   ],
+   "a": 2,
+   "e": "Là phép biến hình bảo giác."
+  }
+ ],
+ "m-projective": [
+  {
+   "q": "Hàng điểm điều hòa có tỉ số kép bằng?",
+   "o": [
+    "1",
+    "-1",
+    "0",
+    "2"
+   ],
+   "a": 1,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "Đại lượng bất biến qua phép chiếu xuyên tâm?",
+   "o": [
+    "Độ dài",
+    "Tỉ số đơn",
+    "Tỉ số kép",
+    "Góc"
+   ],
+   "a": 2,
+   "e": "Bất biến cơ bản của hình học xạ ảnh."
+  },
+  {
+   "q": "Định lý đối ngẫu của Pascal là?",
+   "o": [
+    "Desargues",
+    "Brianchon",
+    "Pappus",
+    "Menelaus"
+   ],
+   "a": 1,
+   "e": "Brianchon cho lục giác ngoại tiếp."
+  }
+ ],
+ "m-trigonometry": [
+  {
+   "q": "$\\cos 2a$ bằng?",
+   "o": [
+    "$2\\sin a\\cos a$",
+    "$1-2\\sin^2a$",
+    "$2\\cos a$",
+    "$\\sin^2a-\\cos^2a$"
+   ],
+   "a": 1,
+   "e": "Một trong ba dạng."
+  },
+  {
+   "q": "$\\sin x + \\cos x = 2$ có nghiệm không?",
+   "o": [
+    "Có",
+    "Không",
+    "Có vô số",
+    "Chỉ $x=\\pi/4$"
+   ],
+   "a": 1,
+   "e": "$1^2+1^2 = 2 < 4$."
+  },
+  {
+   "q": "$\\sin\\frac\\pi3$ bằng?",
+   "o": [
+    "$\\frac12$",
+    "$\\frac{\\sqrt2}2$",
+    "$\\frac{\\sqrt3}2$",
+    "1"
+   ],
+   "a": 2,
+   "e": "Giá trị đặc biệt."
+  }
+ ],
+ "m-taylor": [
+  {
+   "q": "Hệ số của $x^3$ trong khai triển $\\sin x$?",
+   "o": [
+    "$1/6$",
+    "$-1/6$",
+    "$1/3$",
+    "0"
+   ],
+   "a": 1,
+   "e": "$-\\frac{x^3}{3!}$."
+  },
+  {
+   "q": "$\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$ bằng?",
+   "o": [
+    "0",
+    "1",
+    "1/2",
+    "$\\infty$"
+   ],
+   "a": 2,
+   "e": "$e^x = 1 + x + x^2/2 + \\dots$"
+  },
+  {
+   "q": "Từ Taylor suy ra $e^{ix}$ bằng?",
+   "o": [
+    "$\\cos x + i\\sin x$",
+    "$\\sin x + i\\cos x$",
+    "$e^x i$",
+    "$1+ix$"
+   ],
+   "a": 0,
+   "e": "Công thức Euler."
+  }
+ ],
+ "m-series": [
+  {
+   "q": "Chuỗi $\\sum \\frac1n$?",
+   "o": [
+    "Hội tụ về 1",
+    "Hội tụ về $\\ln 2$",
+    "Phân kỳ",
+    "Hội tụ về $e$"
+   ],
+   "a": 2,
+   "e": "Chuỗi điều hòa phân kỳ."
+  },
+  {
+   "q": "$\\sum_{n\\ge1}\\frac1{n^2}$ bằng?",
+   "o": [
+    "1",
+    "2",
+    "$\\frac{\\pi^2}6$",
+    "$e$"
+   ],
+   "a": 2,
+   "e": "Bài toán Basel (Euler)."
+  },
+  {
+   "q": "Bán kính hội tụ của $\\sum \\frac{x^n}{2^n}$?",
+   "o": [
+    "1",
+    "2",
+    "1/2",
+    "$\\infty$"
+   ],
+   "a": 1,
+   "e": "$\\sqrt[n]{1/2^n} = 1/2$."
+  }
+ ],
+ "m-fourier-ode": [
+  {
+   "q": "Nghiệm của $y' = 3y$ là?",
+   "o": [
+    "$Ce^{3x}$",
+    "$3x + C$",
+    "$Cx^3$",
+    "$e^{x/3}$"
+   ],
+   "a": 0,
+   "e": "Tách biến."
+  },
+  {
+   "q": "$y'' + y = 0$ có nghiệm tổng quát?",
+   "o": [
+    "$C_1e^x+C_2e^{-x}$",
+    "$C_1\\cos x + C_2\\sin x$",
+    "$(C_1+C_2x)e^x$",
+    "$Cx$"
+   ],
+   "a": 1,
+   "e": "Nghiệm đặc trưng $\\pm i$."
+  },
+  {
+   "q": "Từ chuỗi Fourier của $x$, thay $x=\\pi/2$ ta được tổng nào?",
+   "o": [
+    "$\\sum 1/n^2$",
+    "$1-\\frac13+\\frac15-\\cdots = \\frac\\pi4$",
+    "$\\ln 2$",
+    "$e$"
+   ],
+   "a": 1,
+   "e": "Chuỗi Leibniz."
+  }
+ ],
+ "m-induction": [
+  {
+   "q": "Quy nạp gồm hai bước nào?",
+   "o": [
+    "Cơ sở và bước quy nạp",
+    "Giả sử và phản chứng",
+    "Đếm và so sánh",
+    "Đoán và thử"
+   ],
+   "a": 0,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "Để chứng minh $\\sum 1/k^2 < 2$ bằng quy nạp nên chứng minh?",
+   "o": [
+    "$\\le 2 - 1/n$",
+    "$< 1$",
+    "$\\le 2 + 1/n$",
+    "$= \\pi^2/6$"
+   ],
+   "a": 0,
+   "e": "Củng cố giả thiết."
+  },
+  {
+   "q": "Lỗi \"mọi con ngựa cùng màu\" nằm ở?",
+   "o": [
+    "Cơ sở",
+    "Bước từ 1 sang 2",
+    "Bước từ 2 sang 3",
+    "Không có lỗi"
+   ],
+   "a": 1,
+   "e": "Hai tập con không giao nhau khi $n=2$."
+  }
+ ],
+ "m-proof-methods": [
+  {
+   "q": "Bàn cờ $8\\times8$ bỏ hai góc đối diện có lát được bằng 31 domino không?",
+   "o": [
+    "Được",
+    "Không",
+    "Chỉ khi xoay",
+    "Tuỳ cách đặt"
+   ],
+   "a": 1,
+   "e": "Hai góc đối diện cùng màu."
+  },
+  {
+   "q": "Chứng minh $\\sqrt2$ vô tỉ thường dùng phương pháp nào?",
+   "o": [
+    "Quy nạp",
+    "Phản chứng",
+    "Bất biến",
+    "Dirichlet"
+   ],
+   "a": 1,
+   "e": "Giả sử hữu tỉ rồi suy ra mâu thuẫn."
+  },
+  {
+   "q": "$\\sum_k\\binom nk^2$ bằng?",
+   "o": [
+    "$2^n$",
+    "$\\binom{2n}{n}$",
+    "$n^2$",
+    "$4^n$"
+   ],
+   "a": 1,
+   "e": "Đếm hai cách (Vandermonde)."
+  }
+ ],
+ "m-combinatorial-games": [
+  {
+   "q": "Bốc 1–3 viên, có 20 viên, người đi trước?",
+   "o": [
+    "Thắng",
+    "Thua",
+    "Hòa",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "$4 \\mid 20$."
+  },
+  {
+   "q": "Nim với các đống 3, 5, 6: người đi trước?",
+   "o": [
+    "Thắng",
+    "Thua",
+    "Hòa",
+    "Tuỳ"
+   ],
+   "a": 1,
+   "e": "$3\\oplus5\\oplus6 = 0$."
+  },
+  {
+   "q": "$\\operatorname{mex}\\{0, 1, 3\\}$ bằng?",
+   "o": [
+    "0",
+    "2",
+    "4",
+    "3"
+   ],
+   "a": 1,
+   "e": "Số tự nhiên nhỏ nhất không có trong tập."
+  }
  ]
 }

@@ -5,6 +5,7 @@
  * The first test of each problem is the public sample, copied to codeProblemSamples.json.
  */
 import { CODE_PROBLEMS_3 } from './codeProblems3.ts';
+import { CODE_PROBLEMS_4 } from './codeProblems4.ts';
 
 export type CodeDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -336,4 +337,5 @@ export const CODE_PROBLEMS: CodeProblem[] = [
     output: { vi: 'Đường kính của cây.', en: 'The diameter.' },
   },
   ...CODE_PROBLEMS_3,
+  ...CODE_PROBLEMS_4,
 ];

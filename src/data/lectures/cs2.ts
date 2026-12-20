@@ -1279,5 +1279,159 @@ export const CS_ADVANCED_LECTURES: Lecture[] = [
       "en": "Read every problem, estimate difficulty, take subtask points, manage time, upsolve and plan weekly practice."
     },
     "body": "## Trong phòng thi\n1. **Đọc hết các bài** trong 10–15 phút đầu, ghi giới hạn và ý tưởng ban đầu.\n2. Làm bài dễ nhất trước, nộp sớm để chắc điểm.\n3. Với thi IOI/VOI (chấm subtask): luôn lấy **subtask nhỏ bằng vét cạn** trước khi nghĩ lời giải đầy đủ.\n4. Kẹt quá 30–40 phút thì chuyển bài, quay lại sau.\n5. 20 phút cuối: rà lỗi tràn số, file input/output, xoá dòng debug.\n\n## Checklist trước khi nộp\n- Đọc lại đề: giới hạn, nhiều test, đánh số từ 0 hay 1, định dạng output.\n- `long long`, mảng đủ lớn, khởi tạo lại giữa các test.\n- Thử test biên: $n = 1$, mọi phần tử bằng nhau, giá trị lớn nhất.\n\n## Sau kỳ thi: upsolve\nGiải lại mọi bài chưa làm được trong vòng 1–2 ngày, đọc lời giải chính thức và **ghi chép** ý tưởng chính vào sổ. Đây là cách tăng rating hiệu quả nhất.\n\n## Kế hoạch tuần (theo lộ trình)\n- 4–6 giờ lý thuyết (đọc chuyên đề, cài lại thuật toán).\n- 6–8 giờ giải bài theo chuyên đề, độ khó cao hơn rating hiện tại 100–300.\n- 3–5 giờ thi contest ảo (Codeforces, AtCoder) và upsolve.\n- 2–4 giờ ôn tập, làm lại bài cũ.\n\n> **Nguồn luyện:** Codeforces, AtCoder, CSES, VNOJ, LQDOJ, đề VOI và IOI các năm, ICPC regional."
+  },
+  {
+    "id": "topo-sort-dag",
+    "subject": "cs",
+    "group": "structures",
+    "level": 2,
+    "title": {
+      "vi": "Sắp xếp tô-pô và quy hoạch động trên DAG",
+      "en": "Topological sort and DP on DAGs"
+    },
+    "summary": {
+      "vi": "Thuật toán Kahn, DFS hậu thứ tự, phát hiện chu trình, đường đi dài nhất và đếm đường đi trên đồ thị có hướng không chu trình.",
+      "en": "Kahn algorithm, DFS post-order, cycle detection, longest path and path counting on DAGs."
+    },
+    "body": "## Ý tưởng\nĐồ thị có hướng **không chu trình** (DAG) luôn có thứ tự tô-pô: mọi cạnh $u \\to v$ đều có $u$ đứng trước $v$. Dùng cho lập lịch công việc, thứ tự biên dịch, DP trên đồ thị.\n\n## Thuật toán Kahn (BFS)\n```cpp\nvector<int> indeg(n + 1), order;\nfor (auto [u, v] : edges) adj[u].push_back(v), indeg[v]++;\nqueue<int> q;\nfor (int i = 1; i <= n; i++) if (!indeg[i]) q.push(i);\nwhile (!q.empty()) {\n    int u = q.front(); q.pop(); order.push_back(u);\n    for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);\n}\nbool hasCycle = (int)order.size() < n;\n```\nDùng `priority_queue` thay `queue` để được thứ tự tô-pô **nhỏ nhất theo từ điển**.\n\n## DFS hậu thứ tự\nThêm đỉnh vào danh sách khi DFS **rời** đỉnh, rồi đảo ngược danh sách. Gặp cạnh tới đỉnh đang \"trên ngăn xếp\" (màu xám) là có chu trình.\n\n## DP trên DAG\nDuyệt theo thứ tự tô-pô:\n- Đường đi dài nhất: `dp[v] = max(dp[v], dp[u] + w)`.\n- Đếm số đường đi từ $s$: `cnt[v] += cnt[u]`.\nMọi bài DP đều là DP trên một DAG ẩn các trạng thái.",
+    "practice": [
+      "topo-sort"
+    ]
+  },
+  {
+    "id": "classic-dp",
+    "subject": "cs",
+    "group": "paradigms",
+    "level": 1,
+    "title": {
+      "vi": "Các bài quy hoạch động kinh điển",
+      "en": "Classic dynamic programming problems"
+    },
+    "summary": {
+      "vi": "Cái túi 0/1, dãy con tăng dài nhất O(n log n), xâu con chung dài nhất, khoảng cách sửa xâu, đếm đường đi trên lưới.",
+      "en": "Knapsack, LIS in O(n log n), LCS, edit distance and grid path counting."
+    },
+    "body": "## Cái túi 0/1\n`dp[w]` = giá trị lớn nhất với tổng khối lượng $\\le w$. Duyệt $w$ **giảm dần** để mỗi vật dùng tối đa một lần:\n```cpp\nfor (int i = 0; i < n; i++)\n    for (int w = W; w >= wt[i]; w--)\n        dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);\n```\nDuyệt **tăng dần** thì thành cái túi không giới hạn số lượng.\n\n## Dãy con tăng dài nhất (LIS)\n`tail[k]` = phần tử cuối nhỏ nhất của dãy con tăng độ dài $k+1$. Mảng `tail` tăng nên chặt nhị phân được:\n```cpp\nvector<int> tail;\nfor (int x : a) {\n    auto it = lower_bound(tail.begin(), tail.end(), x); // upper_bound nếu cho phép bằng\n    if (it == tail.end()) tail.push_back(x); else *it = x;\n}\n// đáp án: tail.size()\n```\n\n## Xâu con chung dài nhất (LCS)\n$$dp[i][j] = \\begin{cases} dp[i-1][j-1] + 1 & a_i = b_j \\\\ \\max(dp[i-1][j], dp[i][j-1]) & \\text{ngược lại}\\end{cases}$$\n\n## Khoảng cách sửa xâu (Levenshtein)\n$dp[i][j] = \\min(dp[i-1][j] + 1,\\ dp[i][j-1] + 1,\\ dp[i-1][j-1] + [a_i \\ne b_j])$.\n\n## Đếm đường đi trên lưới\n`dp[i][j] = dp[i-1][j] + dp[i][j-1]`, ô cấm thì bằng 0. Không có ô cấm thì đáp án là $\\binom{n+m-2}{n-1}$.\n\n## Quy trình làm bài DP\n1. Định nghĩa trạng thái rõ ràng. 2. Viết công thức chuyển. 3. Xác định cơ sở và thứ tự tính. 4. Tối ưu bộ nhớ nếu cần (chỉ giữ hàng trước).",
+    "practice": [
+      "knapsack-01",
+      "lis",
+      "lcs",
+      "edit-distance",
+      "grid-paths"
+    ]
+  },
+  {
+    "id": "bfs-variants",
+    "subject": "cs",
+    "group": "structures",
+    "level": 2,
+    "title": {
+      "vi": "BFS trên lưới, BFS 0-1 và BFS nhiều nguồn",
+      "en": "Grid BFS, 0-1 BFS and multi-source BFS"
+    },
+    "summary": {
+      "vi": "Các biến thể BFS hay gặp: duyệt lưới 4 hướng, đồ thị trọng số 0/1 với deque, nhiều điểm xuất phát.",
+      "en": "Common BFS variants: 4-direction grids, 0/1 weights with a deque, multiple sources."
+    },
+    "body": "## BFS trên lưới\n```cpp\nint dx[] = {1, -1, 0, 0}, dy[] = {0, 0, 1, -1};\nqueue<pair<int,int>> q; q.push({sx, sy}); dist[sx][sy] = 0;\nwhile (!q.empty()) {\n    auto [x, y] = q.front(); q.pop();\n    for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m || g[nx][ny] == '#' || dist[nx][ny] != -1) continue;\n        dist[nx][ny] = dist[x][y] + 1; q.push({nx, ny});\n    }\n}\n```\n\n## BFS nhiều nguồn\nĐẩy **mọi** điểm xuất phát vào hàng đợi với khoảng cách 0. Kết quả là khoảng cách tới nguồn gần nhất (ví dụ: lửa lan, khoảng cách tới ô 1 gần nhất).\n\n## BFS 0-1\nCạnh trọng số 0 hoặc 1: dùng `deque`, cạnh 0 đẩy **đầu**, cạnh 1 đẩy **cuối**. Chạy $O(V+E)$ thay vì Dijkstra $O(E\\log V)$.\n```cpp\ndeque<int> dq; dq.push_front(s); dist[s] = 0;\nwhile (!dq.empty()) {\n    int u = dq.front(); dq.pop_front();\n    for (auto [v, w] : adj[u]) if (dist[u] + w < dist[v]) {\n        dist[v] = dist[u] + w;\n        w ? dq.push_back(v) : dq.push_front(v);\n    }\n}\n```\nVí dụ: số ô tường ít nhất phải phá để đi từ A tới B.\n\n## Trạng thái mở rộng\nKhi có thêm điều kiện (đã nhặt chìa khóa, còn $k$ lần phá tường…), thêm chiều vào trạng thái: `dist[x][y][mask]`.",
+    "practice": [
+      "grid-bfs",
+      "break-walls",
+      "shortest-path"
+    ]
+  },
+  {
+    "id": "monotonic-stack",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 2,
+    "title": {
+      "vi": "Ngăn xếp đơn điệu",
+      "en": "Monotonic stack"
+    },
+    "summary": {
+      "vi": "Tìm phần tử lớn hơn gần nhất, hình chữ nhật lớn nhất trong biểu đồ, đếm đóng góp của từng phần tử làm min/max.",
+      "en": "Next greater element, largest rectangle in histogram, contribution of each element as min/max."
+    },
+    "body": "## Ý tưởng\nDuy trì ngăn xếp chỉ số mà giá trị **giảm dần** (hoặc tăng dần). Khi gặp phần tử mới, bỏ các phần tử \"vô dụng\" ở đỉnh. Mỗi phần tử vào và ra đúng một lần nên tổng $O(n)$.\n\n## Phần tử lớn hơn gần nhất bên phải\n```cpp\nvector<int> nxt(n, -1); stack<int> st;\nfor (int i = 0; i < n; i++) {\n    while (!st.empty() && a[st.top()] < a[i]) { nxt[st.top()] = i; st.pop(); }\n    st.push(i);\n}\n```\n\n## Hình chữ nhật lớn nhất trong biểu đồ\nVới mỗi cột $i$, tìm $L_i$, $R_i$ là cột thấp hơn gần nhất bên trái, bên phải. Diện tích $h_i \\cdot (R_i - L_i - 1)$. Lấy max.\nMở rộng: hình chữ nhật toàn số 1 lớn nhất trong ma trận, coi mỗi hàng là đáy của một biểu đồ.\n\n## Kỹ thuật đóng góp\nTổng min của mọi đoạn con: phần tử $a_i$ là min của $(i - L_i)(R_i - i)$ đoạn (cẩn thận phần tử bằng nhau: một phía dùng $<$, phía kia dùng $\\le$).\n$$\\sum_{l \\le r} \\min(a_l..a_r) = \\sum_i a_i (i - L_i)(R_i - i).$$\n\n## Liên hệ\nHàng đợi hai đầu đơn điệu (sliding window max) là phiên bản có thêm bỏ phần tử cũ ở đầu.",
+    "practice": [
+      "next-greater",
+      "largest-rectangle",
+      "sliding-max",
+      "sum-subarray-mins"
+    ]
+  },
+  {
+    "id": "ternary-search",
+    "subject": "cs",
+    "group": "techniques",
+    "level": 2,
+    "title": {
+      "vi": "Chặt tam phân và tối ưu hàm lồi",
+      "en": "Ternary search and convex optimization"
+    },
+    "summary": {
+      "vi": "Tìm cực trị hàm đơn đỉnh trên số thực và số nguyên, chặt nhị phân trên đạo hàm, chặt lồng nhau.",
+      "en": "Finding the extremum of a unimodal function on reals and integers, binary search on slope."
+    },
+    "body": "## Hàm đơn đỉnh\n$f$ tăng rồi giảm (hoặc giảm rồi tăng) trên $[l, r]$. Chọn $m_1 < m_2$ trong đoạn:\n- Nếu $f(m_1) < f(m_2)$ (tìm max) thì cực đại nằm trong $[m_1, r]$.\n- Ngược lại nằm trong $[l, m_2]$.\n\n```cpp\ndouble l = 0, r = 1e9;\nfor (int it = 0; it < 100; it++) {\n    double m1 = l + (r - l) / 3, m2 = r - (r - l) / 3;\n    if (f(m1) < f(m2)) l = m1; else r = m2;   // tìm max\n}\n```\n\n## Trên số nguyên\nChặt nhị phân trên \"độ dốc\": tìm $x$ nhỏ nhất với $f(x) \\ge f(x+1)$.\n```cpp\nint lo = L, hi = R;\nwhile (lo < hi) { int m = (lo + hi) / 2; if (f(m) < f(m + 1)) lo = m + 1; else hi = m; }\n```\n\n## Lưu ý\n- Hàm phải **ngặt** đơn đỉnh; có đoạn phẳng thì chặt tam phân có thể sai.\n- Hàm lồi hai biến $f(x, y)$: chặt lồng nhau, $g(x) = \\min_y f(x,y)$ vẫn lồi.\n- Có thể dùng **tỉ lệ vàng** để mỗi bước chỉ tính $f$ một lần.\n\n## Ví dụ\nĐiểm trên đường thẳng gần nhất với điểm cho trước, thời gian nhỏ nhất khi đi qua hai môi trường (khúc xạ), chọn tham số tối ưu cho một hàm chi phí lồi."
+  },
+  {
+    "id": "euler-tour-binary-lifting",
+    "subject": "cs",
+    "group": "structures",
+    "level": 2,
+    "title": {
+      "vi": "Đường đi Euler trên cây và nhảy nhị phân",
+      "en": "Euler tour on trees and binary lifting"
+    },
+    "summary": {
+      "vi": "Thời điểm vào/ra DFS để biến cây con thành đoạn, tổ tiên thứ k, LCA bằng nhảy nhị phân, khoảng cách hai đỉnh.",
+      "en": "DFS in/out times to turn subtrees into ranges, k-th ancestor, LCA via binary lifting, distances."
+    },
+    "body": "## Thời điểm vào, ra\n```cpp\nint tin[N], tout[N], timer = 0;\nvoid dfs(int u, int p) {\n    tin[u] = ++timer;\n    for (int v : adj[u]) if (v != p) dfs(v, u);\n    tout[u] = timer;\n}\n```\nCây con của $u$ là đoạn $[tin_u, tout_u]$ trên mảng thứ tự DFS. Kết hợp Fenwick/segment tree để cập nhật, truy vấn tổng cây con trong $O(\\log n)$.\n\n$u$ là tổ tiên của $v$ $\\iff tin_u \\le tin_v \\le tout_u$.\n\n## Nhảy nhị phân\n`up[k][v]` = tổ tiên thứ $2^k$ của $v$. `up[k][v] = up[k-1][ up[k-1][v] ]`.\n```cpp\nint kth(int v, int k) { for (int j = 0; j < LOG; j++) if (k >> j & 1) v = up[j][v]; return v; }\nint lca(int a, int b) {\n    if (dep[a] < dep[b]) swap(a, b);\n    a = kth(a, dep[a] - dep[b]);\n    if (a == b) return a;\n    for (int j = LOG - 1; j >= 0; j--) if (up[j][a] != up[j][b]) a = up[j][a], b = up[j][b];\n    return up[0][a];\n}\n```\nKhoảng cách: $d(a,b) = dep_a + dep_b - 2\\,dep_{\\text{lca}}$.\n\n## Mở rộng\n- Lưu thêm max/min trọng số cạnh trên mỗi bước nhảy để trả lời \"cạnh lớn nhất trên đường đi\".\n- Euler tour độ dài $2n-1$ + sparse table cho LCA $O(1)$ mỗi truy vấn.",
+    "practice": [
+      "kth-ancestor",
+      "lca",
+      "subtree-size",
+      "tree-diameter"
+    ]
+  },
+  {
+    "id": "divide-and-conquer",
+    "subject": "cs",
+    "group": "paradigms",
+    "level": 2,
+    "title": {
+      "vi": "Chia để trị",
+      "en": "Divide and conquer"
+    },
+    "summary": {
+      "vi": "Sắp xếp trộn, đếm nghịch thế, định lý thợ (Master theorem), cặp điểm gần nhất, nhân nhanh Karatsuba.",
+      "en": "Merge sort, inversion counting, Master theorem, closest pair and Karatsuba multiplication."
+    },
+    "body": "## Khuôn mẫu\nChia bài toán thành các bài con nhỏ hơn, giải đệ quy, rồi **ghép** kết quả.\n\n## Định lý thợ\n> $T(n) = aT(n/b) + O(n^d)$:\n> - $d > \\log_b a$: $T = O(n^d)$\n> - $d = \\log_b a$: $T = O(n^d \\log n)$\n> - $d < \\log_b a$: $T = O(n^{\\log_b a})$\n\nMerge sort: $a = b = 2$, $d = 1$, nên $O(n\\log n)$.\n\n## Đếm nghịch thế bằng merge sort\nKhi trộn, nếu lấy phần tử từ nửa phải trước, mọi phần tử còn lại ở nửa trái đều lớn hơn nó:\n```cpp\nlong long sortCount(vector<int>& a, int l, int r) {\n    if (r - l <= 1) return 0;\n    int m = (l + r) / 2;\n    long long c = sortCount(a, l, m) + sortCount(a, m, r);\n    vector<int> t; int i = l, j = m;\n    while (i < m || j < r) {\n        if (j == r || (i < m && a[i] <= a[j])) t.push_back(a[i++]);\n        else { c += m - i; t.push_back(a[j++]); }\n    }\n    copy(t.begin(), t.end(), a.begin() + l);\n    return c;\n}\n```\n\n## Cặp điểm gần nhất\nChia theo hoành độ, $\\delta = \\min(\\delta_L, \\delta_R)$, chỉ xét các điểm trong dải rộng $2\\delta$ sắp theo tung độ, mỗi điểm so với tối đa 7 điểm kế tiếp. Tổng $O(n\\log n)$.\n\n## Karatsuba\nNhân hai số $n$ chữ số bằng 3 phép nhân cỡ $n/2$ thay vì 4: $O(n^{\\log_2 3}) \\approx O(n^{1{,}585})$.",
+    "practice": [
+      "inversions",
+      "closest-pair"
+    ]
+  },
+  {
+    "id": "big-integers",
+    "subject": "cs",
+    "group": "basics",
+    "level": 1,
+    "title": {
+      "vi": "Số nguyên lớn và tràn số",
+      "en": "Big integers and overflow"
+    },
+    "summary": {
+      "vi": "Giới hạn int/long long, cách tránh tràn số, cài đặt cộng, trừ, nhân số lớn bằng mảng chữ số.",
+      "en": "int/long long limits, avoiding overflow, implementing big-number addition and multiplication."
+    },
+    "body": "## Giới hạn kiểu dữ liệu\n- `int`: khoảng $\\pm 2{,}1\\cdot10^9$.\n- `long long`: khoảng $\\pm 9{,}2\\cdot10^{18}$.\n- `__int128`: khoảng $\\pm 1{,}7\\cdot10^{38}$ (GCC), không in trực tiếp được.\n\n## Tránh tràn số\n- `a * b` với `a`, `b` kiểu `int` bị tràn **trước** khi gán vào `long long`. Viết `1LL * a * b`.\n- Nhân modulo $10^{18}$: dùng `__int128` hoặc nhân Ấn Độ (cộng dồn từng bit).\n- Cộng nhiều số modulo: lấy mod sau mỗi phép cộng.\n- So sánh $a/b < c/d$ bằng $ad < bc$ để tránh số thực.\n\n## Số lớn bằng mảng chữ số\nLưu các chữ số theo thứ tự **ngược** (hàng đơn vị trước).\n```cpp\nstring add(string a, string b) {\n    reverse(a.begin(), a.end()); reverse(b.begin(), b.end());\n    string r; int carry = 0;\n    for (size_t i = 0; i < max(a.size(), b.size()) || carry; i++) {\n        int s = carry + (i < a.size() ? a[i] - '0' : 0) + (i < b.size() ? b[i] - '0' : 0);\n        r += char('0' + s % 10); carry = s / 10;\n    }\n    reverse(r.begin(), r.end()); return r;\n}\n```\nNhân hai số $n$ chữ số: $O(n^2)$ kiểu nhân tay; dùng cơ số $10^9$ để nhanh hơn 81 lần; số cực lớn dùng FFT.\n\n## Python\nPython có số nguyên không giới hạn, nhưng chậm hơn C++. Với bài số lớn đơn giản, Python thường là lựa chọn nhanh nhất để code.",
+    "practice": [
+      "big-add"
+    ]
   }
 ];

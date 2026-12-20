@@ -230,10 +230,13 @@ export class PracticeHub {
     this.options = options;
     const loaded = readJson<Partial<PracticeFile>>(this.file, {});
     this.data = { submissions: Array.isArray(loaded.submissions) ? loaded.submissions : [], users: loaded.users ?? {} };
-    const raw = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'codeProblemTests.json'), 'utf-8')) as Array<{
-      id: string;
-      tests: Array<{ stdin: string; expectedOutput: string }>;
-    }>;
+    // Hidden tests are split across codeProblemTests*.json to keep each file small.
+    const raw = fs.readdirSync(DATA_SRC)
+      .filter((f) => /^codeProblemTests\d*\.json$/.test(f))
+      .flatMap((f) => JSON.parse(fs.readFileSync(path.join(DATA_SRC, f), 'utf-8')) as Array<{
+        id: string;
+        tests: Array<{ stdin: string; expectedOutput: string }>;
+      }>);
     this.tests = Object.fromEntries(raw.map((p) => [p.id, p.tests]));
     this.quizzes = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8'));
     this.customFile = path.join(dataDir, 'customProblems.json');
@@ -542,6 +545,8 @@ export class PracticeHub {
       language,
       code,
       stopOnFirstFailure: true,
+      // Some problems print large outputs; never cap below twice the largest expected output.
+      maxOutputBytes: Math.max(64 * 1024, 2 * Math.max(0, ...tests.map((t) => Buffer.byteLength(t.expectedOutput, 'utf-8'))) + 4096),
       testCases: tests.map((t, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}`, stdin: t.stdin, expectedOutput: t.expectedOutput })),
     });
     if (result.phase === 'compile' && !result.ok) {

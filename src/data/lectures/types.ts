@@ -36,6 +36,10 @@ export const LECTURE_GROUPS: Record<LectureSubject, Array<{ id: string; vi: stri
     { id: 'number', vi: 'Số học', en: 'Number theory', zh: '数论' },
     { id: 'geometry', vi: 'Hình học', en: 'Geometry', zh: '几何' },
     { id: 'analysis', vi: 'Giải tích', en: 'Analysis', zh: '分析' },
+    { id: 'combinatorics', vi: 'Tổ hợp & xác suất', en: 'Combinatorics & probability', zh: '组合与概率' },
+    { id: 'inequality', vi: 'Bất đẳng thức', en: 'Inequalities', zh: '不等式' },
+    { id: 'sequence', vi: 'Dãy số & tổng', en: 'Sequences & sums', zh: '数列与求和' },
+    { id: 'proof', vi: 'Phương pháp chứng minh & trò chơi', en: 'Proof methods & games', zh: '证明方法与博弈' },
   ],
   physics: [
     { id: 'classical', vi: 'Vật lý cổ điển', en: 'Classical physics', zh: '经典物理' },

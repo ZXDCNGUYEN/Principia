@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Atom, Check, ChevronRight, Cpu, FlaskConical, Pi, Trophy } from 'lucide-react';
+import { ArrowLeft, Atom, ChevronRight, Cpu, FlaskConical, Pi, Trophy } from 'lucide-react';
 import { useI18n } from '../i18n/core';
 import { findLecture, type Lecture, type LectureSubject } from '../data/lectures';
 import { useLecturesDone, useLectureExercises } from '../data/lectures/progress';
@@ -94,6 +94,40 @@ const SubjectPicker: React.FC<{ vi: boolean; onPick: (s: JourneySubject) => void
 const NODE_GAP = 150;
 const xOffset = (i: number) => Math.round(Math.sin(i * 1.15) * 120);
 
+/** Round coin badge: grey rim, coloured face with a darker lower bevel, white tick when all 3 trophies are earned. */
+const shade = (hex: string, f: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, '0')).join('')}`;
+};
+
+const NodeBadge: React.FC<{ n: number; color: string; label: string }> = ({ n, color, label }) => {
+  const id = React.useId().replace(/:/g, '');
+  const face = n === 3 ? color : n > 0 ? shade(color, 0.45) : '#e2e8f0';
+  const low = n === 3 ? shade(color, -0.22) : n > 0 ? shade(color, 0.25) : '#cbd5e1';
+  const text = n > 0 ? (n === 3 ? '#fff' : shade(color, -0.35)) : '#64748b';
+  return (
+    <svg viewBox="0 0 76 76" className="h-full w-full drop-shadow-[0_5px_0_rgba(15,23,42,0.18)]" aria-hidden="true">
+      <defs>
+        <clipPath id={`f${id}`}><circle cx="38" cy="38" r="28" /></clipPath>
+      </defs>
+      <circle cx="38" cy="38" r="36" fill="#e5e7eb" stroke="#9ca3af" strokeWidth="2.5" />
+      <circle cx="38" cy="38" r="31" fill="#f8fafc" stroke="#d1d5db" strokeWidth="1.5" />
+      <g clipPath={`url(#f${id})`}>
+        <rect x="0" y="0" width="76" height="76" fill={face} />
+        <ellipse cx="38" cy="66" rx="34" ry="20" fill={low} />
+        <ellipse cx="30" cy="22" rx="13" ry="6" fill="#fff" opacity="0.28" />
+      </g>
+      <circle cx="38" cy="38" r="28" fill="none" stroke={n > 0 ? shade(color, -0.3) : '#94a3b8'} strokeWidth="2" />
+      {n === 3 ? (
+        <path d="M25 39 L34 48 L52 29" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" />
+      ) : (
+        <text x="38" y="44" textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="17" fill={text}>{label}</text>
+      )}
+    </svg>
+  );
+};
+
 const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l: Lecture) => NodeTrophies; vi: boolean; color: string; onOpen: (l: Lecture) => void }> = ({ stageIndex, lessons, trophies, vi, color, onOpen }) => {
   const height = lessons.length * NODE_GAP + 20;
   const W = 520;
@@ -104,7 +138,7 @@ const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l
       <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" aria-hidden="true">
         {lessons.slice(1).map((_, k) => {
           const i = k + 1;
-          const x1 = cx(i - 1), y1 = cy(i - 1) + 50, x2 = cx(i), y2 = cy(i) - 44;
+          const x1 = cx(i - 1), y1 = cy(i - 1) + 66, x2 = cx(i), y2 = cy(i) - 46;
           const doneBefore = count(trophies(lessons[i - 1])) > 0;
           return <path key={i} d={`M ${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`} fill="none" stroke={doneBefore ? color : '#cbd5e1'} strokeWidth={7} strokeLinecap="round" strokeDasharray="1 16" />;
         })}
@@ -116,9 +150,8 @@ const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l
         return (
           <div key={l.id} className="absolute" style={{ left: `${(cx(i) / W) * 100}%`, top: cy(i) - 36, transform: 'translateX(-50%)' }}>
             <button type="button" onClick={() => onOpen(l)} aria-label={`${stageIndex}.${i} ${vi ? l.title.vi : l.title.en}`}
-              className={`relative flex h-[72px] w-[72px] items-center justify-center rounded-full border-4 shadow-[0_6px_0_rgba(15,23,42,0.18)] transition hover:-translate-y-0.5 active:translate-y-0.5 ${n === 3 ? 'border-white text-white' : n > 0 ? 'border-white bg-white' : 'border-slate-200 bg-white text-slate-500'}`}
-              style={n === 3 ? { background: color } : n > 0 ? { boxShadow: `inset 0 0 0 4px ${color}, 0 6px 0 rgba(15,23,42,0.18)`, color } : undefined}>
-              {n === 3 ? <Check className="h-8 w-8" strokeWidth={3} aria-hidden="true" /> : <span className="font-mono text-lg font-bold">{stageIndex}.{i}</span>}
+              className="relative block h-[76px] w-[76px] rounded-full transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+              <NodeBadge n={n} color={color} label={`${stageIndex}.${i}`} />
             </button>
             <TrophyRow t={t} vi={vi} />
             <button type="button" onClick={() => onOpen(l)} className={`absolute top-3 w-44 text-left sm:w-56 ${leftSide ? 'right-[88px] text-right' : 'left-[88px]'}`}>

@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import express, { type Express, type Request, type Response } from 'express';
 import { readJson, writeJsonAtomic, type AccountStore, type StoredUser } from './accountStore.ts';
 import { LECTURES } from '../src/data/lectures/index.ts';
+import { ratingDeltas } from './communityHub.ts';
 
 export type ExamSubject = 'math' | 'physics' | 'chemistry' | 'cs' | 'ai' | 'mixed';
 export interface Mcq { q: string; o: string[]; a: number; e: string }
@@ -42,8 +43,21 @@ export interface QuizContest {
   id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; div?: Div; start: string; durationMin: number;
   questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number }>;
   rewarded?: boolean;
+  ratingApplied?: boolean;
 }
-interface ExamFile { attempts: Attempt[]; contests: QuizContest[] }
+export type RatedSubject = 'math' | 'physics' | 'chemistry' | 'cs';
+export const RATED_SUBJECTS: RatedSubject[] = ['math', 'physics', 'chemistry', 'cs'];
+export interface KnowledgeRating { rating: number; contests: number; history: Array<{ contestId: string; rating: number; delta: number; rank: number; at: string }> }
+interface ExamFile { attempts: Attempt[]; contests: QuizContest[]; ratings: Record<string, Partial<Record<RatedSubject, KnowledgeRating>>> }
+
+/** Knowledge rating starts here; each division is rated only for players below its cap (like Codeforces). */
+export const KNOWLEDGE_START = 1200;
+export const DIV_CAP: Record<Div, number> = { div4: 1400, div3: 1600, div2: 2100, div1: Infinity, gm: Infinity };
+/** Division that fits a rating best. */
+export function suggestDiv(rating: number | null | undefined): Div {
+  const r = rating ?? 0;
+  return r >= 2400 ? 'gm' : r >= 1900 ? 'div1' : r >= 1400 ? 'div2' : r >= 1200 ? 'div3' : 'div4';
+}
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DATA_SRC = path.resolve(HERE, '..', 'src', 'data');
@@ -113,7 +127,7 @@ export class ExamHub {
     this.store = store;
     this.opts = opts;
     const loaded = readJson<Partial<ExamFile>>(this.file, {});
-    this.data = { attempts: loaded.attempts ?? [], contests: loaded.contests ?? [] };
+    this.data = { attempts: loaded.attempts ?? [], contests: loaded.contests ?? [], ratings: loaded.ratings ?? {} };
     const quiz = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8')) as Record<string, Mcq[]>;
     const extra = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'examBank.json'), 'utf-8')) as Array<Mcq & { s: string; l: string }>;
     this.bank = extra.map((m) => ({ ...m, t: m.l === 'basic' ? 1 : 3 }));
@@ -221,11 +235,53 @@ export class ExamHub {
       .map((r, i) => ({ ...r, rank: i + 1 }));
   }
   private reward(c: QuizContest) {
+    this.applyRating(c);
     if (c.rewarded || this.status(c) !== 'ended') return;
     c.rewarded = true;
     for (const [uid, e] of Object.entries(c.entries)) this.opts.record(uid, `qc:${c.id}`, c.subject, (10 * e.correct) / Math.max(1, c.questions.length), e.correct === c.questions.length);
     this.save();
   }
+  /** Elo update for a finished division contest (only players under the division cap are rated). */
+  private applyRating(c: QuizContest) {
+    if (c.ratingApplied || !c.div || !RATED_SUBJECTS.includes(c.subject as RatedSubject) || this.status(c) !== 'ended') return;
+    c.ratingApplied = true;
+    const subject = c.subject as RatedSubject;
+    const cap = DIV_CAP[c.div];
+    const players = this.standings(c)
+      .map((r) => ({ userId: r.userId, rank: r.rank, rating: this.data.ratings[r.userId]?.[subject]?.rating ?? KNOWLEDGE_START }))
+      .filter((p) => p.rating < cap);
+    const deltas = ratingDeltas(players, 48);
+    const at = new Date(Date.parse(c.start) + c.durationMin * 60_000).toISOString();
+    for (const p of players) {
+      const d = deltas.get(p.userId) ?? 0;
+      const byUser = (this.data.ratings[p.userId] ??= {});
+      const row = (byUser[subject] ??= { rating: KNOWLEDGE_START, contests: 0, history: [] });
+      row.rating = Math.max(0, row.rating + d);
+      row.contests++;
+      row.history.push({ contestId: c.id, rating: row.rating, delta: d, rank: p.rank, at });
+      if (row.history.length > 100) row.history.splice(0, row.history.length - 100);
+    }
+    this.save();
+  }
+
+  /** Knowledge ratings of one user, by subject. */
+  ratingsOf(userId: string): Partial<Record<RatedSubject, KnowledgeRating>> {
+    return this.data.ratings[userId] ?? {};
+  }
+
+  /** All rated users of one subject (or the best subject of each user for 'all'). */
+  ratingRows(subject: RatedSubject | 'all'): Array<{ userId: string; rating: number; contests: number; subject: RatedSubject }> {
+    for (const c of this.data.contests) this.applyRating(c);
+    const rows: Array<{ userId: string; rating: number; contests: number; subject: RatedSubject }> = [];
+    for (const [userId, by] of Object.entries(this.data.ratings)) {
+      const list = (subject === 'all' ? RATED_SUBJECTS : [subject]).map((s) => ({ s, r: by[s] })).filter((x) => x.r && x.r.contests > 0);
+      if (!list.length) continue;
+      const best = list.sort((a, b) => b.r!.rating - a.r!.rating)[0];
+      rows.push({ userId, rating: best.r!.rating, contests: list.reduce((n, x) => n + x.r!.contests, 0), subject: best.s });
+    }
+    return rows.sort((a, b) => b.rating - a.rating);
+  }
+
   private contestView(c: QuizContest, viewer: StoredUser | null) {
     const mine = viewer ? c.entries[viewer.id] : undefined;
     return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, start: c.start, durationMin: c.durationMin, count: c.questions.length, participants: Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null };
@@ -310,6 +366,21 @@ export class ExamHub {
       const past = this.data.contests.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 <= now).sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 40);
       const list = [...live.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)), ...past];
       res.json({ contests: list.map((c) => this.contestView(c, viewer)), canCreate: !!viewer && this.opts.isAdmin(viewer) });
+    });
+
+    app.get('/api/quiz-contests/upcoming', (req, res) => {
+      this.ensureWeekly();
+      const viewer = this.userOf(req);
+      for (const c of this.data.contests) this.reward(c);
+      const now = Date.now();
+      const horizon = now + 8 * 24 * 3600_000;
+      const list = this.data.contests
+        .filter((c) => c.div && Date.parse(c.start) + c.durationMin * 60_000 > now && Date.parse(c.start) < horizon)
+        .sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || DIVS.indexOf(a.div!) - DIVS.indexOf(b.div!));
+      const mine = viewer ? this.ratingsOf(viewer.id) : {};
+      const ratings = Object.fromEntries(RATED_SUBJECTS.map((s) => [s, mine[s]?.rating ?? null]));
+      const suggested = Object.fromEntries(RATED_SUBJECTS.map((s) => [s, suggestDiv(mine[s]?.rating)]));
+      res.json({ now: new Date(now).toISOString(), contests: list.map((c) => this.contestView(c, viewer)), ratings, suggested, signedIn: !!viewer });
     });
 
     app.get('/api/quiz-contests/:id', (req, res) => {

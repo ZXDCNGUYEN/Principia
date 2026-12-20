@@ -1,4 +1,5 @@
 import React from 'react';
+import { UpcomingDivContests } from './UpcomingDivContests';
 import { ArrowRight, CalendarDays, Flame, Lightbulb, Megaphone, PenLine, Rocket, Sparkles, Target, Trophy } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
@@ -25,6 +26,7 @@ interface HomeViewProps {
   dailyGoal: number;
   onOpenPractice?: (id: string) => void;
   onOpenLecture?: (subject: LectureSubject, id: string) => void;
+  onOpenQuizContest?: (id: string | null) => void;
 }
 
 const SUBJECT_ORDER: Subject[] = ['calculus', 'physics', 'chemistry', 'it'];
@@ -57,6 +59,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   dailyGoal,
   onOpenPractice,
   onOpenLecture,
+  onOpenQuizContest,
 }) => {
   const { t, lang, formatNumber } = useI18n();
   const auth = useAuth();
@@ -210,6 +213,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {onOpenPractice && onOpenLecture && (
           <DailyChallenge onOpenPractice={onOpenPractice} onOpenLecture={onOpenLecture} onSelectSample={onSelectSample} />
         )}
+
+        {onOpenQuizContest && <UpcomingDivContests onOpenContest={(id) => onOpenQuizContest(id)} onOpenAll={() => onOpenQuizContest(null)} />}
 
         <HomeLeaderboard onOpenLeaderboard={() => onOpenPage('leaderboard')} onOpenPractice={() => onOpenPage('practice')} />
 

@@ -1,3 +1,4 @@
+import { UpcomingDivContests } from './UpcomingDivContests';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Atom, CheckCircle2, Clock, Cpu, ExternalLink, FlaskConical, History, Library, Pi, Play, Plus, ScrollText, Sparkles, Swords, Trash2, Trophy, XCircle } from 'lucide-react';
 import { useI18n } from '../i18n/core';
@@ -477,6 +478,8 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   }
 
   return (
+    <div className="space-y-6">
+    <UpcomingDivContests onOpenContest={(id) => onOpen(id)} />
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <section>
         <p className="mb-3 text-sm text-slate-600">{vi ? 'Mỗi môn có kỳ thi riêng hằng tuần lúc 20:00: Toán thứ Ba, Vật lý thứ Tư, Hóa học thứ Năm, Tin học thứ Sáu. Mỗi kỳ chia 5 hạng từ Div 4 (dễ) đến Div Grandmaster (khó nhất). Điểm được cộng vào bảng xếp hạng khi kỳ thi kết thúc.' : 'Each subject has its own weekly contest at 20:00 (Vietnam time): Math Tue, Physics Wed, Chemistry Thu, CS Fri, in 5 divisions from Div 4 to Div Grandmaster.'}</p>
@@ -538,6 +541,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           </div>
         </aside>
       )}
+    </div>
     </div>
   );
 };

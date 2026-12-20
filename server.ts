@@ -307,6 +307,33 @@ const examHub = new ExamHub(DATA_ROOT, accountStore, {
   record: (userId, id, subject, score10, correct) => practiceHub.recordExercise(userId, id, subject, score10, correct),
 });
 examHub.register(app);
+// Top players by rating: knowledge (division contests, per subject or best subject) or code contests.
+app.get('/api/ranking/top', (req, res) => {
+  const subject = String(req.query.subject ?? 'all');
+  const rows =
+    subject === 'code'
+      ? communityHub.codeRatingRows().map((r) => ({ ...r, subject: 'code' }))
+      : examHub.ratingRows((['math', 'physics', 'chemistry', 'cs'] as const).find((x) => x === subject) ?? 'all');
+  const out = rows
+    .filter((r) => !adminHub.isUserBlocked(r.userId))
+    .slice(0, 200)
+    .map((r, i) => {
+      const u = accountStore.findById(r.userId);
+      return {
+        rank: i + 1,
+        username: u?.username ?? '—',
+        displayName: u ? u.profile.displayName || u.username : '—',
+        avatarColor: u?.profile.avatarColor ?? '',
+        avatarDataUrl: u?.profile.avatarDataUrl ?? '',
+        school: u?.profile.school ?? '',
+        isAdmin: u ? adminHub.isAdmin(u) : false,
+        rating: r.rating,
+        contests: r.contests,
+        subject: r.subject,
+      };
+    });
+  res.json({ subject, rows: out, total: rows.length });
+});
 const roomHub = new RoomHub(DATA_ROOT, accountStore, {
   isAdmin: (u) => adminHub.isAdmin(u),
   isBlocked: (id) => adminHub.isUserBlocked(id),
@@ -327,7 +354,7 @@ app.get('/api/admin/ai-check', async (req, res) => {
     const r = await sharedKeyPool.executeWithFailover((apiKey) => geminiGenerate(apiKey, { contents: 'Reply with the single word: OK' }), { maxTransientRetries: 0 });
     res.json({ ok: true, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, reply: (r.text ?? '').slice(0, 40) });
   } catch (err) {
-    res.json({ ok: false, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, error: errText(err).replace(/AIza[0-9A-Za-z_-]{20,}/g, '***').slice(0, 600) });
+    res.json({ ok: false, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, error: errText(err).replace(/AIza[0-9A-Za-z_-]{20,}/g, '***').replace(/AQ\.[0-9A-Za-z_.-]{20,}/g, '***').slice(0, 600) });
   }
 });
 

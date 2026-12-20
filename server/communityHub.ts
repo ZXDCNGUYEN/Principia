@@ -222,6 +222,12 @@ export class CommunityHub {
   }
 
   /* -------------------------------- routes -------------------------------- */
+  /** Code-contest ratings of every rated user, best first. */
+  codeRatingRows(): Array<{ userId: string; rating: number; contests: number }> {
+    for (const c of this.data.contests) this.applyRating(c);
+    return Object.entries(this.data.ratings).filter(([, r]) => r.contests > 0).map(([userId, r]) => ({ userId, rating: r.rating, contests: r.contests })).sort((a, b) => b.rating - a.rating);
+  }
+
   register(app: Express) {
     const json = express.json({ limit: '128kb' });
     const need = (req: Request, res: Response): StoredUser | null => {

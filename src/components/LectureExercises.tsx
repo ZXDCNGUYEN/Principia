@@ -3,6 +3,7 @@ import { CheckCircle2, ChevronDown, Code2, ExternalLink, Loader2, NotebookPen, S
 import { markLectureExercise, useLectureExercises } from '../data/lectures/progress';
 import type { Lecture } from '../data/lectures';
 import { CODE_PROBLEMS } from '../data/codeProblems';
+import { externalProblemsFor, PLATFORM_STYLE } from '../data/externalProblems';
 import { useI18n } from '../i18n/core';
 import { exerciseApi, lectureApi, PracticeApiError, type ExerciseGrade, type LectureAiExercise, type LectureCfProblem } from '../practice/api';
 import { MathText } from './MathText';
@@ -15,6 +16,8 @@ const S = {
     ai: 'Bài tự luận (AI chấm)',
     code: 'Bài code chấm tự động',
     cf: 'Bài Codeforces theo chủ đề',
+    ext: 'Bài chọn lọc trên AtCoder và LeetCode',
+    more: 'Tìm thêm bài cùng chủ đề trên:',
     level: ['', 'Cơ bản', 'Vận dụng', 'Nâng cao'],
     placeholder: 'Trình bày lời giải của bạn. Công thức viết trong $...$, ví dụ $x^2+1$.',
     submit: 'Nộp để AI chấm',
@@ -42,6 +45,8 @@ const S = {
     ai: 'Written problems (AI graded)',
     code: 'Auto-judged code problems',
     cf: 'Codeforces problems on this topic',
+    ext: 'Hand-picked problems on AtCoder and LeetCode',
+    more: 'Find more on:',
     level: ['', 'Basic', 'Applied', 'Advanced'],
     placeholder: 'Write your solution. Put math in $...$, e.g. $x^2+1$.',
     submit: 'Submit for AI grading',
@@ -156,6 +161,7 @@ export const LectureExercises: React.FC<{ lecture: Lecture; onOpenPractice: (id:
   const done = new Set(doneMap[lecture.id] ?? []);
   const [data, setData] = useState<{ id: string; ai: LectureAiExercise[]; cf: LectureCfProblem[]; cfSearch?: string; generating: boolean; aiAvailable: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
+  const external = externalProblemsFor(lecture);
   const code = (lecture.practice ?? []).map((id) => CODE_PROBLEMS.find((p) => p.id === id)).filter(Boolean) as typeof CODE_PROBLEMS;
 
   useEffect(() => {
@@ -174,8 +180,9 @@ export const LectureExercises: React.FC<{ lecture: Lecture; onOpenPractice: (id:
   const d = data?.id === lecture.id ? data : null;
   const ai = d?.ai ?? [];
   const cf = d?.cf ?? [];
-  const total = ai.length + cf.length + code.length;
-  const solvedCount = ai.filter((e) => done.has(e.id)).length + cf.filter((p) => done.has(`cf:${p.contestId}${p.index}`)).length;
+  const total = ai.length + cf.length + code.length + external.problems.length;
+  const solvedCount = ai.filter((e) => done.has(e.id)).length + cf.filter((p) => done.has(`cf:${p.contestId}${p.index}`)).length + external.problems.filter((p) => done.has(`${p.platform}:${p.code}`)).length;
+  const markable = ai.length + cf.length + external.problems.length;
 
   return (
     <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby={`ex-${lecture.id}`}>
@@ -187,10 +194,10 @@ export const LectureExercises: React.FC<{ lecture: Lecture; onOpenPractice: (id:
           </h2>
           {total > 0 && <p className="mt-1 text-sm text-slate-600">{s.intro.replace('{n}', String(total))}</p>}
         </div>
-        {ai.length + cf.length > 0 && (
+        {markable > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
             <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-            {s.solved.replace('{d}', String(solvedCount)).replace('{t}', String(ai.length + cf.length))}
+            {s.solved.replace('{d}', String(solvedCount)).replace('{t}', String(markable))}
           </span>
         )}
       </div>
@@ -224,6 +231,28 @@ export const LectureExercises: React.FC<{ lecture: Lecture; onOpenPractice: (id:
         </div>
       )}
 
+      {external.problems.length > 0 && (
+        <div className="mt-5">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-800"><ExternalLink className="h-4 w-4 text-blue-600" aria-hidden="true" />{s.ext} ({external.problems.length})</h3>
+          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+            {external.problems.map((p) => {
+              const key = `${p.platform}:${p.code}`;
+              const isDone = done.has(key);
+              return (
+                <li key={key} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+                  <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${PLATFORM_STYLE[p.platform].cls}`}>{PLATFORM_STYLE[p.platform].label}</span>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 font-medium text-blue-700 hover:underline">{p.name}</a>
+                  <button type="button" aria-pressed={isDone} onClick={() => !isDone && markLectureExercise(lecture.id, key)}
+                    className={`rounded-lg px-2 py-1 text-xs font-semibold ${isDone ? 'bg-emerald-50 text-emerald-700' : 'border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+                    {isDone ? `✓ ${s.marked}` : s.mark}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       {cf.length > 0 && (
         <div className="mt-5">
           <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-800"><ExternalLink className="h-4 w-4 text-blue-600" aria-hidden="true" />{s.cf} ({cf.length})</h3>
@@ -250,11 +279,15 @@ export const LectureExercises: React.FC<{ lecture: Lecture; onOpenPractice: (id:
               );
             })}
           </ul>
-          {d?.cfSearch && (
-            <a href={d.cfSearch} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
-              {s.searchMore} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          )}
+        </div>
+      )}
+      {(external.searches.length > 0 || d?.cfSearch) && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-slate-600">{s.more}</span>
+          {d?.cfSearch && <a href={d.cfSearch} target="_blank" rel="noopener noreferrer" className={`rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-80 ${PLATFORM_STYLE.codeforces.cls}`}>Codeforces ↗</a>}
+          {external.searches.map((x) => (
+            <a key={x.platform} href={x.url} target="_blank" rel="noopener noreferrer" className={`rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-80 ${PLATFORM_STYLE[x.platform].cls}`}>{x.label} ↗</a>
+          ))}
         </div>
       )}
     </section>

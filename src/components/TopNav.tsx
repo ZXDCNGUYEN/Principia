@@ -17,7 +17,7 @@ export type ActiveView =
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
   | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide'
-  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard' | 'subjects';
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard' | 'subjects' | 'masters';
 
 interface TopNavProps {
   activePage: PageKey;

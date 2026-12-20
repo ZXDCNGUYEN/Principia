@@ -41,6 +41,7 @@ const ChatWidget = lazy(() => import('./components/ChatWidget'));
 const InstallBanner = lazy(() => import('./components/InstallBanner'));
 const FlashcardsView = lazy(() => import('./components/FlashcardsView'));
 const SimulationsView = lazy(() => import('./components/SimulationsView'));
+const MastersView = lazy(() => import('./components/MastersView'));
 const ForumView = lazy(() => import('./components/ForumView'));
 const ContestsView = lazy(() => import('./components/ContestsView'));
 import { SideNav } from './components/SideNav';
@@ -90,7 +91,7 @@ const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
   'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen', 'guide',
-  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations', 'exams', 'rooms', 'dashboard', 'subjects',
+  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations', 'exams', 'rooms', 'dashboard', 'subjects', 'masters',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -686,6 +687,7 @@ export default function App() {
             dailyGoal={dailyGoal}
             onOpenPractice={(id) => navigate('practice', id)}
             onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)}
+            onOpenQuizContest={(id) => navigate('exams', id ? `contests/${id}` : 'contests')}
           />
         )}
 
@@ -864,7 +866,8 @@ export default function App() {
           {activeView === 'exercises' && <ExercisesView preset={exercisePreset} />}
           {activeView === 'testgen' && <TestGenView />}
           {activeView === 'flashcards' && <FlashcardsView />}
-          {activeView === 'simulations' && <SimulationsView />}
+          {activeView === 'simulations' && <SimulationsView onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)} />}
+          {activeView === 'masters' && <MastersView onOpenProfile={(u) => navigate('profile', u)} onOpenContests={() => navigate('exams', 'contests')} />}
           {activeView === 'forum' && <ForumView postId={subRoute} onOpen={(id) => navigate('forum', id)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'subjects' && <SubjectsView sub={subRoute ?? null} onNavigate={(s) => navigate('subjects', s ?? undefined)} onOpenLecture={(subj, id) => navigate(LECTURE_VIEW[subj], id)} />}
           {activeView === 'dashboard' && (

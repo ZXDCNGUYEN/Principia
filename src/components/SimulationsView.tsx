@@ -2,8 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Orbit, Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 import { useI18n } from '../i18n/core';
 import { FormulaBlock } from './MathText';
+import { LECTURES, type LectureSubject } from '../data/lectures';
+import { figuresFor, type FigureSpec } from '../data/lectureFigures';
+import { LectureFigure } from './figures';
+import { FourierSeries, GameOfLife, MonteCarloPi } from './sims/MoreSims';
 
-type SimId = 'projectile' | 'pendulum' | 'sorting' | 'pathfinding';
 
 const Slider: React.FC<{ label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange: (v: number) => void }> = ({ label, value, min, max, step = 1, unit = '', onChange }) => (
   <label className="block text-sm">
@@ -301,33 +304,121 @@ export const Pathfinding: React.FC<{ vi: boolean }> = ({ vi }) => {
   );
 };
 
-export const SimulationsView: React.FC = () => {
+const FEATURED: Array<{ id: string; vi: string; en: string; tag: [string, string]; subject: Cat }> = [
+  { id: 'projectile', vi: 'Ném xiên', en: 'Projectile', tag: ['Vật lý 10', 'Physics'], subject: 'physics' },
+  { id: 'pendulum', vi: 'Con lắc đơn', en: 'Pendulum', tag: ['Vật lý 11', 'Physics'], subject: 'physics' },
+  { id: 'fourier', vi: 'Chuỗi Fourier', en: 'Fourier series', tag: ['Toán', 'Math'], subject: 'math' },
+  { id: 'montecarlo', vi: 'Monte Carlo ước lượng π', en: 'Monte Carlo π', tag: ['Xác suất', 'Probability'], subject: 'math' },
+  { id: 'sorting', vi: 'Đua thuật toán sắp xếp', en: 'Sorting race', tag: ['Tin học', 'CS'], subject: 'cs' },
+  { id: 'pathfinding', vi: 'Tìm đường BFS / DFS / A*', en: 'Pathfinding', tag: ['Tin học', 'CS'], subject: 'cs' },
+  { id: 'life', vi: 'Trò chơi cuộc sống', en: 'Game of Life', tag: ['Tin học', 'CS'], subject: 'cs' },
+];
+type Cat = 'all' | 'physics' | 'chemistry' | 'math' | 'cs' | 'ai';
+const CATS: Array<[Cat, string, string]> = [['all', 'Tất cả', 'All'], ['physics', 'Vật lý', 'Physics'], ['chemistry', 'Hóa học', 'Chemistry'], ['math', 'Toán học', 'Math'], ['cs', 'Tin học', 'CS'], ['ai', 'AI', 'AI']];
+
+interface Example { key: string; spec: FigureSpec; subject: Exclude<Cat, 'all'>; lecture: { id: string; subject: LectureSubject; vi: string; en: string } }
+function buildCatalog(): Example[] {
+  const seen = new Set<string>();
+  const out: Example[] = [];
+  for (const l of LECTURES) {
+    for (const spec of figuresFor(l)) {
+      if (['projectile', 'pendulum', 'sortbars', 'pathfinding'].includes(spec.type)) continue;
+      const key = spec.type + JSON.stringify(spec.args ?? {});
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ key, spec, subject: l.subject as Example['subject'], lecture: { id: l.id, subject: l.subject, vi: l.title.vi, en: l.title.en } });
+    }
+  }
+  return out;
+}
+
+export const SimulationsView: React.FC<{ onOpenLecture?: (subject: LectureSubject, id: string) => void }> = ({ onOpenLecture }) => {
   const { lang } = useI18n();
   const vi = lang === 'vi';
-  const [sim, setSim] = useState<SimId>('projectile');
-  const tabs: Array<[SimId, string, string]> = [
-    ['projectile', vi ? 'Ném xiên' : 'Projectile', vi ? 'Vật lý 10' : 'Physics'],
-    ['pendulum', vi ? 'Con lắc đơn' : 'Pendulum', vi ? 'Vật lý 11' : 'Physics'],
-    ['sorting', vi ? 'Thuật toán sắp xếp' : 'Sorting', vi ? 'Tin học' : 'CS'],
-    ['pathfinding', vi ? 'Tìm đường BFS / DFS / A*' : 'Pathfinding', vi ? 'Tin học' : 'CS'],
-  ];
+  const [sim, setSim] = useState<string>('projectile');
+  const [cat, setCat] = useState<Cat>('all');
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const catalog = useMemo(buildCatalog, []);
+  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const list = catalog.filter((e) => (cat === 'all' || e.subject === cat) && (!q.trim() || norm(`${e.spec.vi} ${e.spec.en} ${e.lecture.vi}`).includes(norm(q.trim()))));
+  const featured = FEATURED.filter((f) => cat === 'all' || f.subject === cat);
+  const count = (c: Cat) => (c === 'all' ? catalog.length + FEATURED.length : catalog.filter((e) => e.subject === c).length + FEATURED.filter((f) => f.subject === c).length);
+  const current = open ? catalog.find((e) => e.key === open) : null;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="flex items-center gap-3 font-display text-3xl font-semibold tracking-tight text-slate-950"><Orbit className="h-7 w-7 text-blue-600" aria-hidden="true" />{vi ? 'Mô phỏng tương tác' : 'Interactive simulations'}</h1>
-      <p className="mb-5 mt-1 text-sm text-slate-600">{vi ? 'Kéo thanh trượt để đổi thông số và quan sát kết quả ngay lập tức.' : 'Drag the sliders and watch what changes.'}</p>
-      <div className="mb-5 flex flex-wrap gap-2" role="tablist">
-        {tabs.map(([id, label, tag]) => (
-          <button key={id} role="tab" aria-selected={sim === id} type="button" onClick={() => setSim(id)} className={`rounded-xl border px-4 py-2 text-left text-sm ${sim === id ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-700'}`}>
-            <span className="block font-semibold">{label}</span><span className="text-xs text-slate-500">{tag}</span>
+      <p className="mb-5 mt-1 text-sm text-slate-600">{vi ? `${count('all')} ví dụ mô phỏng cho Vật lý, Hóa học, Toán và Tin học. Kéo thanh trượt, bấm từng bước và quan sát kết quả ngay.` : `${count('all')} interactive examples for physics, chemistry, math and CS.`}</p>
+
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        {CATS.map(([id, v, e]) => (
+          <button key={id} type="button" aria-pressed={cat === id} onClick={() => { setCat(id); setOpen(null); }}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${cat === id ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'}`}>
+            {vi ? v : e} <span className="ml-1 text-xs opacity-70">{count(id)}</span>
           </button>
         ))}
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={vi ? 'Tìm mô phỏng…' : 'Search…'} className="ml-auto w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:w-56" />
       </div>
-      {sim === 'projectile' && <Projectile vi={vi} />}
-      {sim === 'pendulum' && <Pendulum vi={vi} />}
-      {sim === 'sorting' && <Sorting vi={vi} />}
-      {sim === 'pathfinding' && <Pathfinding vi={vi} />}
+
+      {featured.length > 0 && !q.trim() && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-lg font-semibold text-slate-950">{vi ? 'Mô phỏng lớn' : 'Featured'}</h2>
+          <div className="mb-5 flex flex-wrap gap-2" role="tablist">
+            {featured.map((f) => (
+              <button key={f.id} role="tab" aria-selected={sim === f.id} type="button" onClick={() => setSim(f.id)} className={`rounded-xl border px-4 py-2 text-left text-sm ${sim === f.id ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-700'}`}>
+                <span className="block font-semibold">{vi ? f.vi : f.en}</span><span className="text-xs text-slate-500">{vi ? f.tag[0] : f.tag[1]}</span>
+              </button>
+            ))}
+          </div>
+          {featured.some((f) => f.id === sim) && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+              {sim === 'projectile' && <Projectile vi={vi} />}
+              {sim === 'pendulum' && <Pendulum vi={vi} />}
+              {sim === 'sorting' && <Sorting vi={vi} />}
+              {sim === 'pathfinding' && <Pathfinding vi={vi} />}
+              {sim === 'fourier' && <FourierSeries vi={vi} />}
+              {sim === 'montecarlo' && <MonteCarloPi vi={vi} />}
+              {sim === 'life' && <GameOfLife vi={vi} />}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold text-slate-950">{vi ? `Thư viện ví dụ (${list.length})` : `Example library (${list.length})`}</h2>
+        {current && (
+          <div className="mb-6 rounded-2xl border-2 border-blue-200 bg-white p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onClick={() => setOpen(null)} className="text-sm font-semibold text-blue-700 hover:underline">← {vi ? 'Đóng' : 'Close'}</button>
+              {onOpenLecture && (
+                <button type="button" onClick={() => onOpenLecture(current.lecture.subject, current.lecture.id)} className="text-sm font-semibold text-blue-700 hover:underline">
+                  {vi ? 'Mở bài giảng' : 'Open lecture'}: {vi ? current.lecture.vi : current.lecture.en} →
+                </button>
+              )}
+            </div>
+            <LectureFigure spec={current.spec} vi={vi} />
+          </div>
+        )}
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((e) => (
+            <li key={e.key}>
+              <button type="button" onClick={() => { setOpen(e.key); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className={`flex h-full w-full flex-col items-start gap-1 rounded-2xl border bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm ${open === e.key ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-200'}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${SUBJ_TONE[e.subject]}`}>{CATS.find((c) => c[0] === e.subject)?.[vi ? 1 : 2]}</span>
+                <span className="text-sm font-semibold text-slate-900">{vi ? e.spec.vi : e.spec.en}</span>
+                <span className="text-xs text-slate-500">{vi ? 'Trong bài' : 'From'}: {vi ? e.lecture.vi : e.lecture.en}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
+};
+
+const SUBJ_TONE: Record<Exclude<Cat, 'all'>, string> = {
+  physics: 'bg-violet-50 text-violet-700', chemistry: 'bg-amber-50 text-amber-800', math: 'bg-blue-50 text-blue-700', cs: 'bg-emerald-50 text-emerald-700', ai: 'bg-rose-50 text-rose-700',
 };
 
 export default SimulationsView;

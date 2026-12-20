@@ -10,19 +10,20 @@ import { load as loadCards } from '../flashcards/srs';
 import { LECTURES } from '../data/lectures';
 import type { LectureSubject } from '../data/lectures/types';
 import { CODE_PROBLEMS } from '../data/codeProblems';
+import { UpcomingDivContests } from './UpcomingDivContests';
 import { levelFromPoints } from '../utils/progress';
 import { useApi } from '../community/shared';
 import type { PageKey } from '../navigation';
 
-type WidgetId = 'goal' | 'continue' | 'upcoming' | 'activity' | 'review' | 'plan' | 'recent' | 'pomodoro' | 'todo' | 'notes' | 'quick';
-const ALL: WidgetId[] = ['goal', 'continue', 'upcoming', 'quick', 'activity', 'review', 'plan', 'pomodoro', 'todo', 'recent', 'notes'];
+type WidgetId = 'goal' | 'continue' | 'upcoming' | 'activity' | 'review' | 'plan' | 'recent' | 'pomodoro' | 'todo' | 'notes' | 'quick' | 'divs';
+const ALL: WidgetId[] = ['goal', 'continue', 'upcoming', 'divs', 'quick', 'activity', 'review', 'plan', 'pomodoro', 'todo', 'recent', 'notes'];
 const SPAN: Record<WidgetId, string> = {
-  goal: 'xl:col-span-4', continue: 'xl:col-span-4', upcoming: 'xl:col-span-4', quick: 'xl:col-span-12',
+  goal: 'xl:col-span-4', continue: 'xl:col-span-4', upcoming: 'xl:col-span-4', quick: 'xl:col-span-12', divs: 'xl:col-span-12',
   activity: 'xl:col-span-8', review: 'xl:col-span-4', plan: 'xl:col-span-6', pomodoro: 'xl:col-span-3', todo: 'xl:col-span-3',
   recent: 'xl:col-span-6', notes: 'xl:col-span-6',
 };
 const LABEL: Record<WidgetId, [string, string]> = {
-  goal: ['Mục tiêu hôm nay', 'Today’s goal'], continue: ['Học tiếp', 'Continue'], upcoming: ['Sắp diễn ra', 'Coming up'], quick: ['Lối tắt', 'Shortcuts'],
+  goal: ['Mục tiêu hôm nay', 'Today’s goal'], continue: ['Học tiếp', 'Continue'], upcoming: ['Sắp diễn ra', 'Coming up'], quick: ['Lối tắt', 'Shortcuts'], divs: ['Kỳ thi Div sắp tới', 'Upcoming division contests'],
   activity: ['Hoạt động 16 tuần', 'Activity, 16 weeks'], review: ['Ôn tập', 'Review'], plan: ['Lộ trình AI', 'AI plan'], pomodoro: ['Pomodoro', 'Pomodoro'],
   todo: ['Việc cần làm', 'To-do'], recent: ['Bài nộp gần đây', 'Recent submissions'], notes: ['Ghi chú nhanh', 'Quick notes'],
 };
@@ -329,6 +330,12 @@ export const DashboardView: React.FC<{
               ))}
               {!upcoming.length && <li className="text-sm text-slate-500">{vi ? 'Chưa có kỳ thi nào sắp tới.' : 'Nothing scheduled.'}</li>}
             </ul>
+          </Card>
+        )}
+
+        {show('divs') && (
+          <Card id="divs" vi={vi} icon={Swords} cls={`col-span-12 ${cls('divs')}`}>
+            <UpcomingDivContests compact onOpenContest={(id) => onOpenContest('quiz', id)} />
           </Card>
         )}
 

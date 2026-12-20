@@ -1,7 +1,7 @@
 import { NotificationBell } from './NotificationBell';
 import { levelFromPoints } from '../utils/progress';
 import React, { useEffect, useRef, useState } from 'react';
-import { LibraryBig, BarChart3, Check, IdCard, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
+import { LayoutDashboard, Shapes, LibraryBig, BarChart3, Check, IdCard, ChevronDown, Home, Cloud, CloudOff, Flame, Globe, LogOut, Moon, Palette, Plus, Search, Settings, ShieldCheck, Sun, UserCircle2, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { friendlyName } from '../auth/api';
 import { LANGUAGES, useI18n, type Lang } from '../i18n/core';
@@ -209,7 +209,7 @@ const ThemeMenu: React.FC = () => {
       >
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: swatch }} aria-hidden="true" />
         <ModeIcon className={`h-4 w-4 ${mode === 'dark' ? 'text-slate-500' : 'text-amber-500'}`} aria-hidden="true" />
-        <span className="hidden xl:inline">{t('nav.theme')}</span>
+
       </button>
       {open && (
         <div role="dialog" aria-label={t('theme.appearance')} className="menu-pop absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10">
@@ -352,6 +352,17 @@ const UserMenu: React.FC<{ onNavigate: (v: PageKey) => void; syncState: SyncStat
   );
 };
 
+/** Hover / focus label under an icon-only button. */
+const Tip: React.FC<{ text: string }> = ({ text }) => (
+  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg group-hover:block group-focus-visible:block">
+    {text}
+  </span>
+);
+const iconBtn = (active: boolean) =>
+  `group relative inline-flex h-10 shrink-0 items-center justify-center gap-0.5 rounded-xl px-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+    active ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+  }`;
+
 const GroupMenu: React.FC<{
   group: NavGroup;
   active: boolean;
@@ -368,12 +379,12 @@ const GroupMenu: React.FC<{
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-          active ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
-        }`}
+        aria-label={t(GROUP_LABEL_KEY[group.id])}
+        className={iconBtn(active)}
       >
-        {t(GROUP_LABEL_KEY[group.id])}
-        <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <group.icon className="h-5 w-5" aria-hidden="true" />
+        <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        {!open && <Tip text={t(GROUP_LABEL_KEY[group.id])} />}
       </button>
       {open && (
         <div
@@ -517,35 +528,22 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
           <span className="hidden sm:inline">Principia</span>
         </a>
 
-        <nav aria-label={t('nav.primaryNav')} className={`hidden items-center gap-6 ${layout === 'side' ? '' : 'lg:flex'}`}>
-          <button
-            type="button"
-            onClick={() => onOpenPage('home')}
-            aria-current={activePage === 'home' ? 'page' : undefined}
-            className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-              activePage === 'home' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'
-            }`}
-          >
-            {t('nav.home')}
+        <nav aria-label={t('nav.primaryNav')} className={`hidden items-center gap-1 ${layout === 'side' ? '' : 'lg:flex'}`}>
+          <button type="button" onClick={() => onOpenPage('home')} aria-current={activePage === 'home' ? 'page' : undefined} aria-label={t('nav.home')} className={iconBtn(activePage === 'home')}>
+            <Home className="h-5 w-5" aria-hidden="true" />
+            <Tip text={t('nav.home')} />
           </button>
-          <button
-            type="button"
-            onClick={() => onOpenPage('subjects')}
-            aria-current={activePage === 'subjects' ? 'page' : undefined}
-            className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors ${activePage === 'subjects' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'}`}
-          >
-            {t('nav.subjects')}
+          <button type="button" onClick={() => onOpenPage('subjects')} aria-current={activePage === 'subjects' ? 'page' : undefined} aria-label={t('nav.subjects')} className={iconBtn(activePage === 'subjects')}>
+            <Shapes className="h-5 w-5" aria-hidden="true" />
+            <Tip text={t('nav.subjects')} />
           </button>
           {auth.user && (
-            <button
-              type="button"
-              onClick={() => onOpenPage('dashboard')}
-              aria-current={activePage === 'dashboard' ? 'page' : undefined}
-              className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors ${activePage === 'dashboard' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'}`}
-            >
-              {t('nav.dashboard')}
+            <button type="button" onClick={() => onOpenPage('dashboard')} aria-current={activePage === 'dashboard' ? 'page' : undefined} aria-label={t('nav.dashboard')} className={iconBtn(activePage === 'dashboard')}>
+              <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
+              <Tip text={t('nav.dashboard')} />
             </button>
           )}
+          <span className="mx-1 h-6 w-px bg-slate-200" aria-hidden="true" />
           {menuGroups.map((g) => (
             <GroupMenu key={g.id} group={g} active={currentGroup?.id === g.id} activePage={activePage} onOpenPage={onOpenPage} />
           ))}
@@ -610,7 +608,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
               className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
             >
               <UserCircle2 className="h-4 w-4 text-slate-500" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('nav.account')}</span>
+              <span className="hidden sm:inline 2xl:inline">{t('nav.account')}</span>
             </button>
           ) : (
             <span className="h-9 w-9 animate-pulse rounded-full bg-slate-100" aria-hidden="true" />
@@ -619,10 +617,11 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
             type="button"
             onClick={onNewProblem}
             aria-label={t('nav.newProblem')}
+            title={t('nav.newProblem')}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white shadow-sm shadow-blue-900/20 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:text-sm"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('nav.newProblem')}</span>
+            <span className="hidden 2xl:inline">{t('nav.newProblem')}</span>
           </button>
         </div>
       </div>

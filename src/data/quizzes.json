@@ -9457,5 +9457,2000 @@
    "a": 2,
    "e": "(2·6 + 2 − 6)/2 = 4."
   }
+ ],
+ "m-sets-logic": [
+  {
+   "q": "Tập có 5 phần tử có bao nhiêu tập con?",
+   "o": [
+    "10",
+    "25",
+    "32",
+    "120"
+   ],
+   "a": 2,
+   "e": "2⁵ = 32."
+  },
+  {
+   "q": "Mệnh đề nào luôn tương đương với P ⇒ Q?",
+   "o": [
+    "Q ⇒ P",
+    "¬P ⇒ ¬Q",
+    "¬Q ⇒ ¬P",
+    "P ∧ Q"
+   ],
+   "a": 2,
+   "e": "Phản đảo tương đương với mệnh đề gốc."
+  },
+  {
+   "q": "Phủ định của \"∀x, x² ≥ 0\" là?",
+   "o": [
+    "∀x, x² < 0",
+    "∃x, x² < 0",
+    "∃x, x² ≥ 0",
+    "∀x, x² ≤ 0"
+   ],
+   "a": 1,
+   "e": "Đổi lượng từ và phủ định vị từ."
+  },
+  {
+   "q": "|A| = 10, |B| = 7, |A ∩ B| = 3. |A ∪ B| = ?",
+   "o": [
+    "14",
+    "17",
+    "20",
+    "13"
+   ],
+   "a": 0,
+   "e": "10 + 7 − 3."
+  },
+  {
+   "q": "\"x > 2\" là điều kiện gì của \"x > 1\"?",
+   "o": [
+    "Cần",
+    "Đủ",
+    "Cần và đủ",
+    "Không cần không đủ"
+   ],
+   "a": 1,
+   "e": "x > 2 ⇒ x > 1 nên đủ, chiều ngược lại sai."
+  }
+ ],
+ "m-quadratic": [
+  {
+   "q": "Đỉnh của parabol y = x² − 4x + 1 có hoành độ?",
+   "o": [
+    "−2",
+    "2",
+    "4",
+    "1"
+   ],
+   "a": 1,
+   "e": "−b/2a = 4/2."
+  },
+  {
+   "q": "Phương trình x² + 2x + 5 = 0 có?",
+   "o": [
+    "Hai nghiệm",
+    "Nghiệm kép",
+    "Vô nghiệm thực",
+    "Vô số nghiệm"
+   ],
+   "a": 2,
+   "e": "Δ = 4 − 20 < 0."
+  },
+  {
+   "q": "Tập nghiệm của x² − 5x + 6 < 0?",
+   "o": [
+    "(2; 3)",
+    "(−∞; 2) ∪ (3; +∞)",
+    "[2; 3]",
+    "∅"
+   ],
+   "a": 0,
+   "e": "Trong trái dấu a."
+  },
+  {
+   "q": "Nếu x₁, x₂ là nghiệm của 2x² − 6x + 1 = 0 thì x₁ + x₂ = ?",
+   "o": [
+    "3",
+    "−3",
+    "1/2",
+    "6"
+   ],
+   "a": 0,
+   "e": "−b/a = 6/2."
+  },
+  {
+   "q": "Giá trị lớn nhất của S = x(40 − 2x)?",
+   "o": [
+    "400",
+    "200",
+    "100",
+    "160"
+   ],
+   "a": 1,
+   "e": "Tại x = 10."
+  }
+ ],
+ "m-exp-log": [
+  {
+   "q": "log₂ 32 = ?",
+   "o": [
+    "4",
+    "5",
+    "6",
+    "16"
+   ],
+   "a": 1,
+   "e": "2⁵ = 32."
+  },
+  {
+   "q": "log₃ 5 + log₃ 2 = ?",
+   "o": [
+    "log₃ 7",
+    "log₃ 10",
+    "log₃ 3",
+    "log₆ 10"
+   ],
+   "a": 1,
+   "e": "Quy tắc tích."
+  },
+  {
+   "q": "Nghiệm của 2^(x+1) = 8?",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "a": 1,
+   "e": "x + 1 = 3."
+  },
+  {
+   "q": "Bất phương trình (1/2)^x > 4 tương đương?",
+   "o": [
+    "x > −2",
+    "x < −2",
+    "x > 2",
+    "x < 2"
+   ],
+   "a": 1,
+   "e": "Cơ số nhỏ hơn 1 nên đổi chiều: x < log_{1/2} 4 = −2."
+  },
+  {
+   "q": "Lãi 7%/năm, tiền gấp đôi sau khoảng?",
+   "o": [
+    "5 năm",
+    "10 năm",
+    "14 năm",
+    "20 năm"
+   ],
+   "a": 1,
+   "e": "Quy tắc 70: 70/7."
+  }
+ ],
+ "m-statistics": [
+  {
+   "q": "Trung vị của 3, 9, 1, 7, 5?",
+   "o": [
+    "5",
+    "7",
+    "3",
+    "5,5"
+   ],
+   "a": 0,
+   "e": "Sắp xếp 1, 3, 5, 7, 9."
+  },
+  {
+   "q": "Phương sai của 2, 4, 6?",
+   "o": [
+    "4",
+    "8/3",
+    "2",
+    "16"
+   ],
+   "a": 1,
+   "e": "Trung bình 4, (4 + 0 + 4)/3."
+  },
+  {
+   "q": "Nhân mọi số liệu với 3 thì độ lệch chuẩn?",
+   "o": [
+    "Không đổi",
+    "Nhân 3",
+    "Nhân 9",
+    "Cộng 3"
+   ],
+   "a": 1,
+   "e": "Phương sai nhân 9 nên độ lệch chuẩn nhân 3."
+  },
+  {
+   "q": "Số đặc trưng nào ít bị ảnh hưởng bởi giá trị ngoại lai?",
+   "o": [
+    "Trung bình",
+    "Trung vị",
+    "Phương sai",
+    "Khoảng biến thiên"
+   ],
+   "a": 1,
+   "e": "Trung vị chỉ phụ thuộc vị trí."
+  },
+  {
+   "q": "s² = trung bình của x² trừ đi?",
+   "o": [
+    "x̄",
+    "2x̄",
+    "x̄²",
+    "n x̄"
+   ],
+   "a": 2,
+   "e": "s² = mean(x²) − x̄²."
+  }
+ ],
+ "m-lucas-theorem": [
+  {
+   "q": "C(n, k) lẻ khi và chỉ khi?",
+   "o": [
+    "n lẻ",
+    "k & n = k",
+    "k < n/2",
+    "n − k chẵn"
+   ],
+   "a": 1,
+   "e": "Lucas với p = 2."
+  },
+  {
+   "q": "Hàng 7 của tam giác Pascal có bao nhiêu số lẻ?",
+   "o": [
+    "4",
+    "7",
+    "8",
+    "2"
+   ],
+   "a": 2,
+   "e": "7 = 111₂, 2³ = 8."
+  },
+  {
+   "q": "(1 + x)^p ≡ ? (mod p)",
+   "o": [
+    "1 + px",
+    "1 + x^p",
+    "(1 + x)",
+    "x^p"
+   ],
+   "a": 1,
+   "e": "Các hệ số giữa chia hết cho p."
+  },
+  {
+   "q": "C(10, 3) mod 3 = ?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "120"
+   ],
+   "a": 0,
+   "e": "Có chữ số 0 < 1."
+  },
+  {
+   "q": "Theo Kummer, số mũ của p trong C(n, k) bằng?",
+   "o": [
+    "Số chữ số của n",
+    "Số lần nhớ khi cộng k và n − k cơ số p",
+    "n − k",
+    "s(n)"
+   ],
+   "a": 1,
+   "e": "Định lý Kummer."
+  }
+ ],
+ "m-prime-distribution": [
+  {
+   "q": "Định đề Bertrand khẳng định?",
+   "o": [
+    "Có vô hạn số nguyên tố",
+    "Luôn có số nguyên tố giữa n và 2n",
+    "π(x) ~ x/ln x",
+    "Có vô hạn số nguyên tố sinh đôi"
+   ],
+   "a": 1,
+   "e": "n < p ≤ 2n."
+  },
+  {
+   "q": "Cấp số cộng nào chắc chắn chứa vô hạn số nguyên tố?",
+   "o": [
+    "6k + 3",
+    "10k + 5",
+    "10k + 7",
+    "4k + 2"
+   ],
+   "a": 2,
+   "e": "gcd(7, 10) = 1 theo Dirichlet."
+  },
+  {
+   "q": "Khoảng cách trung bình giữa các số nguyên tố gần x là?",
+   "o": [
+    "√x",
+    "ln x",
+    "log₂ x",
+    "x/2"
+   ],
+   "a": 1,
+   "e": "Định lý số nguyên tố."
+  },
+  {
+   "q": "n! + 2, ..., n! + n là?",
+   "o": [
+    "Toàn số nguyên tố",
+    "n − 1 hợp số liên tiếp",
+    "Toàn số chẵn",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "n! + i chia hết cho i."
+  },
+  {
+   "q": "Tổng nghịch đảo các số nguyên tố?",
+   "o": [
+    "Hội tụ về 1",
+    "Hội tụ về π²/6",
+    "Phân kỳ",
+    "Bằng e"
+   ],
+   "a": 2,
+   "e": "Euler chứng minh phân kỳ."
+  }
+ ],
+ "m-discrete-log-bsgs": [
+  {
+   "q": "Độ phức tạp của BSGS?",
+   "o": [
+    "O(m)",
+    "O(√m)",
+    "O(log m)",
+    "O(m log m)"
+   ],
+   "a": 1,
+   "e": "Hai pha √m bước."
+  },
+  {
+   "q": "BSGS viết x dưới dạng?",
+   "o": [
+    "x = i + j",
+    "x = in − j",
+    "x = i·j",
+    "x = i^j"
+   ],
+   "a": 1,
+   "e": "Chia x theo khối n."
+  },
+  {
+   "q": "Nghiệm nhỏ nhất của 2^x ≡ 3 (mod 11)?",
+   "o": [
+    "3",
+    "5",
+    "8",
+    "10"
+   ],
+   "a": 2,
+   "e": "2⁸ = 256 ≡ 3."
+  },
+  {
+   "q": "Hệ mật mã nào dựa trên độ khó của logarit rời rạc?",
+   "o": [
+    "RSA",
+    "Diffie–Hellman",
+    "AES",
+    "SHA-256"
+   ],
+   "a": 1,
+   "e": "Diffie–Hellman."
+  },
+  {
+   "q": "Khi p − 1 chỉ có ước nguyên tố nhỏ, thuật toán nào giải nhanh?",
+   "o": [
+    "Pohlig–Hellman",
+    "Miller–Rabin",
+    "Pollard rho cho phân tích",
+    "Euclid"
+   ],
+   "a": 0,
+   "e": "Pohlig–Hellman."
+  }
+ ],
+ "m-pell": [
+  {
+   "q": "Nghiệm cơ sở của x² − 2y² = 1?",
+   "o": [
+    "(1, 0)",
+    "(3, 2)",
+    "(17, 12)",
+    "(7, 5)"
+   ],
+   "a": 1,
+   "e": "9 − 8 = 1."
+  },
+  {
+   "q": "Nghiệm tiếp theo sau (3, 2)?",
+   "o": [
+    "(5, 4)",
+    "(17, 12)",
+    "(9, 6)",
+    "(99, 70)"
+   ],
+   "a": 1,
+   "e": "(3 + 2√2)² = 17 + 12√2."
+  },
+  {
+   "q": "Liên phân số của √d (d không chính phương)?",
+   "o": [
+    "Hữu hạn",
+    "Tuần hoàn",
+    "Ngẫu nhiên",
+    "Toàn số 1"
+   ],
+   "a": 1,
+   "e": "Định lý Lagrange."
+  },
+  {
+   "q": "Giản phân nào của π là 355/113?",
+   "o": [
+    "Giản phân bậc 1",
+    "Giản phân bậc 3",
+    "Giản phân bậc 0",
+    "Không phải giản phân"
+   ],
+   "a": 1,
+   "e": "[3; 7, 15, 1] cho 355/113."
+  },
+  {
+   "q": "Thuật toán tính liên phân số của số hữu tỷ chính là?",
+   "o": [
+    "Euclid",
+    "Newton",
+    "Sàng Eratosthenes",
+    "Gauss"
+   ],
+   "a": 0,
+   "e": "Lấy phần nguyên và nghịch đảo phần dư."
+  }
+ ],
+ "m-sum-of-squares": [
+  {
+   "q": "Số nguyên tố nào là tổng hai bình phương?",
+   "o": [
+    "7",
+    "11",
+    "13",
+    "19"
+   ],
+   "a": 2,
+   "e": "13 ≡ 1 (mod 4) = 4 + 9."
+  },
+  {
+   "q": "Mọi số tự nhiên là tổng của tối đa bao nhiêu bình phương?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "a": 2,
+   "e": "Định lý Lagrange."
+  },
+  {
+   "q": "Số nào không là tổng ba bình phương?",
+   "o": [
+    "14",
+    "15",
+    "17",
+    "18"
+   ],
+   "a": 1,
+   "e": "15 = 8·1 + 7."
+  },
+  {
+   "q": "21 = 3·7 có là tổng hai bình phương không?",
+   "o": [
+    "Có",
+    "Không",
+    "Chỉ khi xét số âm",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "3 và 7 dạng 4k + 3 với số mũ lẻ."
+  },
+  {
+   "q": "Bình phương modulo 4 nhận giá trị?",
+   "o": [
+    "0, 1",
+    "0, 1, 2",
+    "1, 3",
+    "0, 2"
+   ],
+   "a": 0,
+   "e": "Chẵn² ≡ 0, lẻ² ≡ 1."
+  }
+ ],
+ "m-floor-function": [
+  {
+   "q": "⌊−2,3⌋ = ?",
+   "o": [
+    "−2",
+    "−3",
+    "2",
+    "−2,3"
+   ],
+   "a": 1,
+   "e": "Số nguyên lớn nhất ≤ −2,3."
+  },
+  {
+   "q": "Số bội của 7 trong [1, 100]?",
+   "o": [
+    "13",
+    "14",
+    "15",
+    "16"
+   ],
+   "a": 1,
+   "e": "⌊100/7⌋ = 14."
+  },
+  {
+   "q": "Đẳng thức Hermite với n = 2: ⌊x⌋ + ⌊x + 1/2⌋ = ?",
+   "o": [
+    "⌊x⌋",
+    "⌊2x⌋",
+    "2⌊x⌋",
+    "⌊x/2⌋"
+   ],
+   "a": 1,
+   "e": "Hermite."
+  },
+  {
+   "q": "⌊n/i⌋ (i = 1..n) có khoảng bao nhiêu giá trị khác nhau?",
+   "o": [
+    "n",
+    "n/2",
+    "2√n",
+    "log n"
+   ],
+   "a": 2,
+   "e": "Với i ≤ √n và giá trị ≤ √n."
+  },
+  {
+   "q": "Định lý Beatty yêu cầu 1/α + 1/β = ?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "α"
+   ],
+   "a": 1,
+   "e": "Hai dãy phân hoạch ℕ*."
+  }
+ ],
+ "m-counting-basics": [
+  {
+   "q": "Có bao nhiêu cách xếp 5 bạn vào một hàng?",
+   "o": [
+    "25",
+    "60",
+    "120",
+    "3125"
+   ],
+   "a": 2,
+   "e": "5! = 120."
+  },
+  {
+   "q": "Số nghiệm nguyên không âm của x + y + z = 5?",
+   "o": [
+    "15",
+    "21",
+    "10",
+    "35"
+   ],
+   "a": 1,
+   "e": "C(7, 2) = 21."
+  },
+  {
+   "q": "Chọn 3 người từ 10 người để lập ban (không chức vụ)?",
+   "o": [
+    "720",
+    "120",
+    "30",
+    "1000"
+   ],
+   "a": 1,
+   "e": "C(10,3) = 120."
+  },
+  {
+   "q": "Chọn lớp trưởng, lớp phó, thủ quỹ từ 10 người?",
+   "o": [
+    "120",
+    "720",
+    "1000",
+    "30"
+   ],
+   "a": 1,
+   "e": "A(10,3) = 720."
+  },
+  {
+   "q": "D₄ (số hoán vị không điểm cố định của 4 phần tử) bằng?",
+   "o": [
+    "6",
+    "9",
+    "11",
+    "24"
+   ],
+   "a": 1,
+   "e": "D₄ = 3(D₃ + D₂) = 3(2 + 1) = 9."
+  }
+ ],
+ "m-burnside": [
+  {
+   "q": "Burnside: số quỹ đạo bằng?",
+   "o": [
+    "Tổng |Fix(g)|",
+    "Trung bình |Fix(g)|",
+    "Max |Fix(g)|",
+    "|G|·|X|"
+   ],
+   "a": 1,
+   "e": "Chia cho |G|."
+  },
+  {
+   "q": "Phép quay i bước trên vòng n hạt có bao nhiêu chu trình?",
+   "o": [
+    "i",
+    "n/i",
+    "gcd(i, n)",
+    "n − i"
+   ],
+   "a": 2,
+   "e": "Mỗi chu trình dài n/gcd."
+  },
+  {
+   "q": "Số vòng cổ 3 hạt, 2 màu (chỉ quay)?",
+   "o": [
+    "4",
+    "6",
+    "8",
+    "3"
+   ],
+   "a": 0,
+   "e": "(8 + 2 + 2)/3 = 4."
+  },
+  {
+   "q": "Nhóm nhị diện của n-giác có bao nhiêu phần tử?",
+   "o": [
+    "n",
+    "2n",
+    "n!",
+    "n²"
+   ],
+   "a": 1,
+   "e": "n phép quay và n phép lật."
+  },
+  {
+   "q": "Pólya: với k màu, |Fix(g)| = ?",
+   "o": [
+    "k·c(g)",
+    "k^{c(g)}",
+    "c(g)^k",
+    "k!"
+   ],
+   "a": 1,
+   "e": "Mỗi chu trình tô một màu."
+  }
+ ],
+ "m-generating-functions": [
+  {
+   "q": "Hàm sinh của dãy 1, 1, 1, ... là?",
+   "o": [
+    "1/(1+x)",
+    "1/(1−x)",
+    "eˣ",
+    "1 − x"
+   ],
+   "a": 1,
+   "e": "Chuỗi hình học."
+  },
+  {
+   "q": "Tích hai hàm sinh thường tương ứng với phép gì trên dãy?",
+   "o": [
+    "Cộng từng hạng",
+    "Tích chập",
+    "Nhân từng hạng",
+    "Đạo hàm"
+   ],
+   "a": 1,
+   "e": "Tích Cauchy."
+  },
+  {
+   "q": "Số phân hoạch thành phần lẻ bằng số phân hoạch thành?",
+   "o": [
+    "Phần chẵn",
+    "Phần phân biệt",
+    "Hai phần",
+    "Phần bằng nhau"
+   ],
+   "a": 1,
+   "e": "Định lý Euler."
+  },
+  {
+   "q": "Hàm sinh mũ hợp với bài toán?",
+   "o": [
+    "Không có nhãn",
+    "Có nhãn / có thứ tự",
+    "Chỉ số nguyên tố",
+    "Hình học"
+   ],
+   "a": 1,
+   "e": "Tích chập nhị thức."
+  },
+  {
+   "q": "Số xâu {a,b,c} độ dài n có số chữ a chẵn?",
+   "o": [
+    "3ⁿ/2",
+    "(3ⁿ + 1)/2",
+    "2ⁿ",
+    "(3ⁿ − 1)/2"
+   ],
+   "a": 1,
+   "e": "Từ (e^{3x} + e^x)/2."
+  }
+ ],
+ "m-trees-counting": [
+  {
+   "q": "Số cây có nhãn trên 4 đỉnh?",
+   "o": [
+    "4",
+    "12",
+    "16",
+    "64"
+   ],
+   "a": 2,
+   "e": "4² = 16."
+  },
+  {
+   "q": "Mã Prüfer của cây n đỉnh có độ dài?",
+   "o": [
+    "n",
+    "n − 1",
+    "n − 2",
+    "2n"
+   ],
+   "a": 2,
+   "e": "Xoá n − 2 lá."
+  },
+  {
+   "q": "Đỉnh bậc d xuất hiện trong mã Prüfer bao nhiêu lần?",
+   "o": [
+    "d",
+    "d − 1",
+    "d + 1",
+    "0"
+   ],
+   "a": 1,
+   "e": "Mỗi lần xoá một lá kề."
+  },
+  {
+   "q": "Định lý Kirchhoff dùng ma trận nào?",
+   "o": [
+    "Ma trận kề",
+    "Ma trận Laplace",
+    "Ma trận liên thuộc",
+    "Ma trận đơn vị"
+   ],
+   "a": 1,
+   "e": "L = D − A, xoá một hàng một cột."
+  },
+  {
+   "q": "Số cây khung của K₂,₃?",
+   "o": [
+    "6",
+    "12",
+    "9",
+    "5"
+   ],
+   "a": 1,
+   "e": "m^{n−1} n^{m−1} = 2²·3¹ = 12."
+  }
+ ],
+ "m-extremal-combinatorics": [
+  {
+   "q": "Dilworth: số xích tối thiểu phủ tập bằng?",
+   "o": [
+    "Xích dài nhất",
+    "Đối xích lớn nhất",
+    "Số phần tử",
+    "1"
+   ],
+   "a": 1,
+   "e": "Đối ngẫu với Mirsky."
+  },
+  {
+   "q": "Dãy 10 số phân biệt chắc chắn có dãy con đơn điệu độ dài?",
+   "o": [
+    "3",
+    "4",
+    "5",
+    "10"
+   ],
+   "a": 1,
+   "e": "10 = 3·3 + 1 nên có dãy tăng hoặc giảm độ dài 4."
+  },
+  {
+   "q": "Sperner với n = 4: họ không chứa nhau có tối đa?",
+   "o": [
+    "4",
+    "6",
+    "8",
+    "16"
+   ],
+   "a": 1,
+   "e": "C(4,2) = 6."
+  },
+  {
+   "q": "EKR với n = 6, k = 2 cho tối đa?",
+   "o": [
+    "5",
+    "6",
+    "15",
+    "10"
+   ],
+   "a": 0,
+   "e": "C(5,1) = 5."
+  },
+  {
+   "q": "Bất đẳng thức LYM dùng để chứng minh?",
+   "o": [
+    "Dilworth",
+    "Sperner",
+    "Ramsey",
+    "Hall"
+   ],
+   "a": 1,
+   "e": "Đếm xích tối đại."
+  }
+ ],
+ "m-polynomial-roots": [
+  {
+   "q": "Đa thức bậc 5 hệ số thực có ít nhất bao nhiêu nghiệm thực?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "5"
+   ],
+   "a": 1,
+   "e": "Nghiệm phức đi theo cặp."
+  },
+  {
+   "q": "Nghiệm hữu tỉ p/q của 3x² + ... + 4 thì q chia hết?",
+   "o": [
+    "4",
+    "3",
+    "12",
+    "1"
+   ],
+   "a": 1,
+   "e": "q | hệ số cao nhất."
+  },
+  {
+   "q": "Eisenstein với x³ + 6x + 3 dùng p = ?",
+   "o": [
+    "2",
+    "3",
+    "5",
+    "6"
+   ],
+   "a": 1,
+   "e": "3 | 6, 3 | 3, 9 ∤ 3."
+  },
+  {
+   "q": "Với P hệ số nguyên, a − b chia hết?",
+   "o": [
+    "P(a)P(b)",
+    "P(a) − P(b)",
+    "P(a) + P(b)",
+    "P(ab)"
+   ],
+   "a": 1,
+   "e": "aᵏ − bᵏ chia hết cho a − b."
+  },
+  {
+   "q": "Số dư khi chia P(x) cho x − 2 là?",
+   "o": [
+    "P(0)",
+    "P(2)",
+    "P(−2)",
+    "2"
+   ],
+   "a": 1,
+   "e": "Định lý Bézout."
+  }
+ ],
+ "m-chebyshev-roots-unity": [
+  {
+   "q": "T₂(x) = ?",
+   "o": [
+    "x²",
+    "2x² − 1",
+    "2x²",
+    "x² − 1"
+   ],
+   "a": 1,
+   "e": "cos 2θ = 2cos²θ − 1."
+  },
+  {
+   "q": "Tổng tất cả căn bậc 5 của đơn vị?",
+   "o": [
+    "1",
+    "0",
+    "5",
+    "−1"
+   ],
+   "a": 1,
+   "e": "Tổng các nghiệm của z⁵ − 1 = 0."
+  },
+  {
+   "q": "Hệ số cao nhất của T₄?",
+   "o": [
+    "4",
+    "8",
+    "16",
+    "1"
+   ],
+   "a": 1,
+   "e": "2^{n−1} = 8."
+  },
+  {
+   "q": "∏_{k=1}^{n−1} |1 − ωᵏ| = ?",
+   "o": [
+    "1",
+    "n",
+    "n − 1",
+    "0"
+   ],
+   "a": 1,
+   "e": "Thay x = 1 vào 1 + x + ... + x^{n−1}."
+  },
+  {
+   "q": "Bộ lọc căn đơn vị dùng để tính?",
+   "o": [
+    "Tổng hệ số có chỉ số chia hết cho n",
+    "Nghiệm thực",
+    "Đạo hàm",
+    "Tích phân"
+   ],
+   "a": 0,
+   "e": "Trung bình f(ωʲ)."
+  }
+ ],
+ "m-karamata-uvw": [
+  {
+   "q": "(3, 0, 0) có trội (1, 1, 1) không?",
+   "o": [
+    "Có",
+    "Không",
+    "Chỉ khi f lồi",
+    "Không so được"
+   ],
+   "a": 0,
+   "e": "3 ≥ 1, 3 ≥ 2, 3 = 3."
+  },
+  {
+   "q": "Karamata với f lồi, a ≻ b cho?",
+   "o": [
+    "Σf(a) ≤ Σf(b)",
+    "Σf(a) ≥ Σf(b)",
+    "Bằng nhau",
+    "Không kết luận"
+   ],
+   "a": 1,
+   "e": "Mở rộng Jensen."
+  },
+  {
+   "q": "Kỹ thuật tiếp tuyến dựa trên?",
+   "o": [
+    "Đạo hàm cấp 2",
+    "Đường tiếp tuyến tại điểm đẳng thức",
+    "Cauchy–Schwarz",
+    "Quy nạp"
+   ],
+   "a": 1,
+   "e": "f(x) ≥ f(m) + f′(m)(x − m)."
+  },
+  {
+   "q": "Phương pháp uvw quy về trường hợp nào?",
+   "o": [
+    "a = b = c",
+    "Hai biến bằng nhau hoặc một biến bằng 0",
+    "a > b > c",
+    "abc = 1"
+   ],
+   "a": 1,
+   "e": "Biên của miền (u, v) cố định."
+  },
+  {
+   "q": "w³ trong uvw là?",
+   "o": [
+    "a + b + c",
+    "ab + bc + ca",
+    "abc",
+    "a² + b² + c²"
+   ],
+   "a": 2,
+   "e": "w³ = abc."
+  }
+ ],
+ "m-classic-inequalities-3": [
+  {
+   "q": "Bernoulli: (1 + x)ⁿ ≥ ? (x ≥ −1, n ≥ 1)",
+   "o": [
+    "1 + x",
+    "1 + nx",
+    "nx",
+    "1 + xⁿ"
+   ],
+   "a": 1,
+   "e": "Quy nạp."
+  },
+  {
+   "q": "Nesbitt cho giá trị nhỏ nhất?",
+   "o": [
+    "1",
+    "3/2",
+    "2",
+    "3"
+   ],
+   "a": 1,
+   "e": "Đẳng thức khi a = b = c."
+  },
+  {
+   "q": "Engel: Σ aᵢ²/bᵢ ≥ ?",
+   "o": [
+    "Σaᵢ/Σbᵢ",
+    "(Σaᵢ)²/Σbᵢ",
+    "Σaᵢ²/Σbᵢ²",
+    "(Σaᵢ)/n"
+   ],
+   "a": 1,
+   "e": "Cauchy–Schwarz."
+  },
+  {
+   "q": "Sắp xếp lại: tổng lớn nhất khi?",
+   "o": [
+    "Ngược chiều",
+    "Cùng chiều",
+    "Ngẫu nhiên",
+    "Luôn bằng"
+   ],
+   "a": 1,
+   "e": "Ghép lớn với lớn."
+  },
+  {
+   "q": "Chebyshev cần hai dãy?",
+   "o": [
+    "Cùng chiều",
+    "Ngược chiều",
+    "Dương",
+    "Bằng nhau"
+   ],
+   "a": 0,
+   "e": "Cùng tăng hoặc cùng giảm."
+  }
+ ],
+ "m-arith-geo-sequences": [
+  {
+   "q": "Cấp số cộng u₁ = 2, d = 3. u₁₀ = ?",
+   "o": [
+    "29",
+    "32",
+    "30",
+    "27"
+   ],
+   "a": 0,
+   "e": "2 + 9·3 = 29."
+  },
+  {
+   "q": "Tổng 1 + 2 + ... + 100?",
+   "o": [
+    "5000",
+    "5050",
+    "5100",
+    "10100"
+   ],
+   "a": 1,
+   "e": "100·101/2."
+  },
+  {
+   "q": "Tổng 1 + 1/2 + 1/4 + ...?",
+   "o": [
+    "1",
+    "2",
+    "3/2",
+    "Vô hạn"
+   ],
+   "a": 1,
+   "e": "1/(1 − 1/2)."
+  },
+  {
+   "q": "a, 6, 12 là cấp số nhân thì a = ?",
+   "o": [
+    "3",
+    "2",
+    "0",
+    "4"
+   ],
+   "a": 0,
+   "e": "36 = 12a."
+  },
+  {
+   "q": "Cấp số nhân lùi vô hạn cần?",
+   "o": [
+    "q > 1",
+    "|q| < 1",
+    "q = 1",
+    "q < 0"
+   ],
+   "a": 1,
+   "e": "Để tổng hội tụ."
+  }
+ ],
+ "m-fibonacci": [
+  {
+   "q": "F₁₀ = ?",
+   "o": [
+    "34",
+    "55",
+    "89",
+    "44"
+   ],
+   "a": 1,
+   "e": "0,1,1,2,3,5,8,13,21,34,55."
+  },
+  {
+   "q": "gcd(F₁₂, F₁₈) = ?",
+   "o": [
+    "F₆ = 8",
+    "F₃ = 2",
+    "F₁₂",
+    "1"
+   ],
+   "a": 0,
+   "e": "F_{gcd(12,18)} = F₆."
+  },
+  {
+   "q": "Cassini: F_{n−1}F_{n+1} − F_n² = ?",
+   "o": [
+    "0",
+    "1",
+    "(−1)ⁿ",
+    "n"
+   ],
+   "a": 2,
+   "e": "Định thức ma trận."
+  },
+  {
+   "q": "F₁ + ... + F_n = ?",
+   "o": [
+    "F_{n+1}",
+    "F_{n+2} − 1",
+    "F_n²",
+    "2F_n"
+   ],
+   "a": 1,
+   "e": "Quy nạp."
+  },
+  {
+   "q": "Chu kỳ Pisano của 10?",
+   "o": [
+    "10",
+    "20",
+    "60",
+    "100"
+   ],
+   "a": 2,
+   "e": "π(10) = 60."
+  }
+ ],
+ "m-nonlinear-recurrence": [
+  {
+   "q": "x₁ = 1, x_{n+1} = √(2 + xₙ) hội tụ về?",
+   "o": [
+    "1",
+    "√2",
+    "2",
+    "4"
+   ],
+   "a": 2,
+   "e": "L = √(2 + L)."
+  },
+  {
+   "q": "Dãy đơn điệu và bị chặn thì?",
+   "o": [
+    "Phân kỳ",
+    "Hội tụ",
+    "Tuần hoàn",
+    "Không kết luận"
+   ],
+   "a": 1,
+   "e": "Định lý Weierstrass."
+  },
+  {
+   "q": "x_{n+1} = 2xₙ² − 1 nên đặt?",
+   "o": [
+    "xₙ = tan θ",
+    "xₙ = cos θ",
+    "xₙ = eᶿ",
+    "xₙ = θ²"
+   ],
+   "a": 1,
+   "e": "cos 2θ = 2cos²θ − 1."
+  },
+  {
+   "q": "x_{n+1} = xₙ + 1/xₙ tăng cỡ?",
+   "o": [
+    "n",
+    "√(2n)",
+    "log n",
+    "2ⁿ"
+   ],
+   "a": 1,
+   "e": "Xét bình phương."
+  },
+  {
+   "q": "Nếu f liên tục và dãy hội tụ về L thì?",
+   "o": [
+    "L = 0",
+    "L = f(L)",
+    "L = f′(L)",
+    "L vô hạn"
+   ],
+   "a": 1,
+   "e": "Qua giới hạn hai vế."
+  }
+ ],
+ "m-area-method": [
+  {
+   "q": "Trung tuyến chia tam giác thành hai phần có tỉ số diện tích?",
+   "o": [
+    "1 : 2",
+    "1 : 1",
+    "2 : 1",
+    "1 : 3"
+   ],
+   "a": 1,
+   "e": "Chung đường cao, đáy bằng nhau."
+  },
+  {
+   "q": "Routh với x = y = z = 2, tam giác giữa chiếm?",
+   "o": [
+    "1/4",
+    "1/7",
+    "1/3",
+    "1/9"
+   ],
+   "a": 1,
+   "e": "(8 − 1)² / 7³ = 1/7."
+  },
+  {
+   "q": "Tọa độ tỉ cự của tâm nội tiếp?",
+   "o": [
+    "(1:1:1)",
+    "(a:b:c)",
+    "(a²:b²:c²)",
+    "(sin A:sin B:sin C) bình phương"
+   ],
+   "a": 1,
+   "e": "Tỉ lệ với cạnh đối diện."
+  },
+  {
+   "q": "Hai tam giác chung góc A, AB′ = AB/2, AC′ = AC/3. Tỉ số diện tích?",
+   "o": [
+    "1/5",
+    "1/6",
+    "1/2",
+    "5/6"
+   ],
+   "a": 1,
+   "e": "(1/2)(1/3)."
+  },
+  {
+   "q": "Ba trung tuyến chia tam giác thành 6 tam giác nhỏ có diện tích?",
+   "o": [
+    "Khác nhau",
+    "Bằng nhau",
+    "Tỉ lệ 1:2:3",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "Mỗi phần 1/6."
+  }
+ ],
+ "m-complex-geometry": [
+  {
+   "q": "Trung điểm của a và b?",
+   "o": [
+    "a + b",
+    "(a + b)/2",
+    "ab",
+    "√(ab)"
+   ],
+   "a": 1,
+   "e": "Trung bình cộng."
+  },
+  {
+   "q": "Quay b quanh gốc 90°?",
+   "o": [
+    "−b",
+    "ib",
+    "b̄",
+    "b²"
+   ],
+   "a": 1,
+   "e": "Nhân e^{iπ/2} = i."
+  },
+  {
+   "q": "Tam giác nội tiếp đường tròn đơn vị, trực tâm h = ?",
+   "o": [
+    "0",
+    "a + b + c",
+    "(a + b + c)/3",
+    "abc"
+   ],
+   "a": 1,
+   "e": "O = 0."
+  },
+  {
+   "q": "A, B, C thẳng hàng khi (c − a)/(b − a) là?",
+   "o": [
+    "Thuần ảo",
+    "Số thực",
+    "Bằng 1",
+    "Có môđun 1"
+   ],
+   "a": 1,
+   "e": "Cùng phương."
+  },
+  {
+   "q": "Trên đường tròn đơn vị, ā = ?",
+   "o": [
+    "a",
+    "−a",
+    "1/a",
+    "a²"
+   ],
+   "a": 2,
+   "e": "aā = |a|² = 1."
+  }
+ ],
+ "m-solid-geometry": [
+  {
+   "q": "Thể tích khối chóp?",
+   "o": [
+    "S·h",
+    "S·h/2",
+    "S·h/3",
+    "2S·h"
+   ],
+   "a": 2,
+   "e": "Một phần ba lăng trụ."
+  },
+  {
+   "q": "Đa diện lồi có 8 đỉnh, 12 cạnh. Số mặt?",
+   "o": [
+    "4",
+    "6",
+    "8",
+    "10"
+   ],
+   "a": 1,
+   "e": "8 − 12 + F = 2."
+  },
+  {
+   "q": "Có bao nhiêu khối đa diện đều?",
+   "o": [
+    "4",
+    "5",
+    "6",
+    "Vô số"
+   ],
+   "a": 1,
+   "e": "Khối Platon."
+  },
+  {
+   "q": "Thể tích tứ diện từ tích hỗn hợp?",
+   "o": [
+    "|[u,v,w]|",
+    "|[u,v,w]|/2",
+    "|[u,v,w]|/6",
+    "|[u,v,w]|/3"
+   ],
+   "a": 2,
+   "e": "1/6 thể tích hình hộp."
+  },
+  {
+   "q": "Diện tích mặt cầu bán kính R?",
+   "o": [
+    "πR²",
+    "2πR²",
+    "4πR²",
+    "4πR³/3"
+   ],
+   "a": 2,
+   "e": "S = 4πR²."
+  }
+ ],
+ "m-conics": [
+  {
+   "q": "Elip x²/25 + y²/9 = 1 có c = ?",
+   "o": [
+    "4",
+    "3",
+    "5",
+    "√34"
+   ],
+   "a": 0,
+   "e": "c² = 25 − 9."
+  },
+  {
+   "q": "Tâm sai của parabol?",
+   "o": [
+    "0",
+    "< 1",
+    "1",
+    "> 1"
+   ],
+   "a": 2,
+   "e": "MF = d(M, Δ)."
+  },
+  {
+   "q": "Hypebol x²/a² − y²/b² = 1 có tiệm cận?",
+   "o": [
+    "y = ±(a/b)x",
+    "y = ±(b/a)x",
+    "x = ±a",
+    "y = ±b"
+   ],
+   "a": 1,
+   "e": "Bỏ số 1."
+  },
+  {
+   "q": "Tổng khoảng cách từ điểm trên elip tới hai tiêu điểm?",
+   "o": [
+    "2b",
+    "2a",
+    "2c",
+    "a + b"
+   ],
+   "a": 1,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "Tia song song trục parabol phản xạ đi qua?",
+   "o": [
+    "Đỉnh",
+    "Tiêu điểm",
+    "Đường chuẩn",
+    "Gốc tọa độ"
+   ],
+   "a": 1,
+   "e": "Tính chất quang học."
+  }
+ ],
+ "m-pick-lattice": [
+  {
+   "q": "Đa giác có I = 4, B = 6. Diện tích?",
+   "o": [
+    "6",
+    "7",
+    "9",
+    "10"
+   ],
+   "a": 0,
+   "e": "4 + 3 − 1 = 6."
+  },
+  {
+   "q": "Số điểm nguyên trên đoạn (0,0)–(6,4)?",
+   "o": [
+    "2",
+    "3",
+    "5",
+    "7"
+   ],
+   "a": 1,
+   "e": "gcd(6,4) + 1 = 3."
+  },
+  {
+   "q": "Helly trong mặt phẳng: cần mọi bao nhiêu tập giao nhau?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "Tất cả"
+   ],
+   "a": 1,
+   "e": "d + 1 = 3."
+  },
+  {
+   "q": "Ít nhất bao nhiêu điểm (vị trí tổng quát) để chắc có tứ giác lồi?",
+   "o": [
+    "4",
+    "5",
+    "6",
+    "9"
+   ],
+   "a": 1,
+   "e": "Happy Ending."
+  },
+  {
+   "q": "Tam giác đỉnh nguyên tối thiểu (không chứa điểm nguyên khác) có diện tích?",
+   "o": [
+    "1",
+    "1/2",
+    "1/4",
+    "2"
+   ],
+   "a": 1,
+   "e": "I = 0, B = 3."
+  }
+ ],
+ "m-lhopital-asymptotic": [
+  {
+   "q": "lim_{x→0} (x − sin x)/x³ = ?",
+   "o": [
+    "0",
+    "1/6",
+    "1/3",
+    "1"
+   ],
+   "a": 1,
+   "e": "L'Hôpital ba lần."
+  },
+  {
+   "q": "1 − cos x tương đương với?",
+   "o": [
+    "x",
+    "x²",
+    "x²/2",
+    "2x"
+   ],
+   "a": 2,
+   "e": "Khai triển Taylor."
+  },
+  {
+   "q": "lim (1 + 3/n)ⁿ = ?",
+   "o": [
+    "3",
+    "e",
+    "e³",
+    "1"
+   ],
+   "a": 2,
+   "e": "e^{lim 3}."
+  },
+  {
+   "q": "Hàm nào tăng nhanh nhất?",
+   "o": [
+    "n¹⁰⁰",
+    "2ⁿ",
+    "n!",
+    "n log n"
+   ],
+   "a": 2,
+   "e": "n! ≫ 2ⁿ ≫ đa thức."
+  },
+  {
+   "q": "Hₙ = 1 + 1/2 + ... + 1/n xấp xỉ?",
+   "o": [
+    "n",
+    "ln n",
+    "√n",
+    "n/2"
+   ],
+   "a": 1,
+   "e": "ln n + γ."
+  }
+ ],
+ "m-multivariable": [
+  {
+   "q": "Gradient chỉ hướng?",
+   "o": [
+    "Giảm nhanh nhất",
+    "Tăng nhanh nhất",
+    "Song song đường mức",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Đạo hàm theo hướng lớn nhất."
+  },
+  {
+   "q": "D < 0 tại điểm dừng nghĩa là?",
+   "o": [
+    "Cực đại",
+    "Cực tiểu",
+    "Điểm yên ngựa",
+    "Chưa biết"
+   ],
+   "a": 2,
+   "e": "Ma trận Hesse không xác định dấu."
+  },
+  {
+   "q": "max xy với x + y = 10?",
+   "o": [
+    "20",
+    "25",
+    "50",
+    "100"
+   ],
+   "a": 1,
+   "e": "x = y = 5."
+  },
+  {
+   "q": "∫_{−∞}^{∞} e^{−x²} dx = ?",
+   "o": [
+    "1",
+    "π",
+    "√π",
+    "2"
+   ],
+   "a": 2,
+   "e": "Đổi sang toạ độ cực."
+  },
+  {
+   "q": "Trong toạ độ cực, dA = ?",
+   "o": [
+    "dr dθ",
+    "r dr dθ",
+    "r² dr dθ",
+    "dθ"
+   ],
+   "a": 1,
+   "e": "Jacobian bằng r."
+  }
+ ],
+ "m-integral-applications": [
+  {
+   "q": "Thể tích quay y = f(x) quanh Ox?",
+   "o": [
+    "∫f dx",
+    "π∫f² dx",
+    "2π∫xf dx",
+    "∫f² dx"
+   ],
+   "a": 1,
+   "e": "Mỗi lát là hình tròn."
+  },
+  {
+   "q": "lim (1/(n+1) + ... + 1/(2n)) = ?",
+   "o": [
+    "1",
+    "ln 2",
+    "1/2",
+    "0"
+   ],
+   "a": 1,
+   "e": "Tổng Riemann của 1/(1 + x)."
+  },
+  {
+   "q": "Diện tích dưới y = x² trên [0, 3]?",
+   "o": [
+    "3",
+    "9",
+    "27",
+    "6"
+   ],
+   "a": 1,
+   "e": "x³/3 từ 0 đến 3."
+  },
+  {
+   "q": "Công kéo giãn lò xo đoạn x?",
+   "o": [
+    "kx",
+    "kx²",
+    "kx²/2",
+    "2kx"
+   ],
+   "a": 2,
+   "e": "∫kx dx."
+  },
+  {
+   "q": "Độ dài đường cong dùng?",
+   "o": [
+    "∫f dx",
+    "∫√(1 + f′²) dx",
+    "∫f′ dx",
+    "π∫f² dx"
+   ],
+   "a": 1,
+   "e": "Pythagoras vi phân."
+  }
+ ],
+ "m-expectation": [
+  {
+   "q": "Kỳ vọng tổng hai xúc xắc?",
+   "o": [
+    "6",
+    "7",
+    "12",
+    "3,5"
+   ],
+   "a": 1,
+   "e": "3,5 + 3,5."
+  },
+  {
+   "q": "E[X + Y] = E[X] + E[Y] cần?",
+   "o": [
+    "X, Y độc lập",
+    "Không cần điều kiện gì",
+    "X = Y",
+    "X, Y ≥ 0"
+   ],
+   "a": 1,
+   "e": "Tuyến tính luôn đúng."
+  },
+  {
+   "q": "Số điểm cố định trung bình của hoán vị ngẫu nhiên?",
+   "o": [
+    "0",
+    "1",
+    "n/2",
+    "ln n"
+   ],
+   "a": 1,
+   "e": "n · 1/n."
+  },
+  {
+   "q": "Xác suất thành công 1/6, số lần thử trung bình?",
+   "o": [
+    "3",
+    "6",
+    "36",
+    "1/6"
+   ],
+   "a": 1,
+   "e": "1/p."
+  },
+  {
+   "q": "Thu thập đủ n loại phiếu cần trung bình?",
+   "o": [
+    "n",
+    "n²",
+    "n·Hₙ",
+    "2ⁿ"
+   ],
+   "a": 2,
+   "e": "Tổng n/(n − k)."
+  }
+ ],
+ "m-bayes-conditional": [
+  {
+   "q": "P(A|B) = ?",
+   "o": [
+    "P(A)P(B)",
+    "P(A∩B)/P(B)",
+    "P(B)/P(A)",
+    "P(A) + P(B)"
+   ],
+   "a": 1,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "Monty Hall: đổi cửa thắng với xác suất?",
+   "o": [
+    "1/3",
+    "1/2",
+    "2/3",
+    "1"
+   ],
+   "a": 2,
+   "e": "Cửa còn lại giữ 2/3."
+  },
+  {
+   "q": "Bao nhiêu người thì xác suất trùng ngày sinh vượt 50%?",
+   "o": [
+    "23",
+    "50",
+    "183",
+    "366"
+   ],
+   "a": 0,
+   "e": "Nghịch lý ngày sinh."
+  },
+  {
+   "q": "A, B độc lập khi?",
+   "o": [
+    "P(A∩B) = 0",
+    "P(A∩B) = P(A)P(B)",
+    "P(A) = P(B)",
+    "A ⊂ B"
+   ],
+   "a": 1,
+   "e": "Định nghĩa."
+  },
+  {
+   "q": "Bayes dùng để?",
+   "o": [
+    "Tính kỳ vọng",
+    "Đảo chiều xác suất có điều kiện",
+    "Đếm hoán vị",
+    "Tính tích phân"
+   ],
+   "a": 1,
+   "e": "Từ P(A|B) suy ra P(B|A)."
+  }
+ ],
+ "sos-dp": [
+  {
+   "q": "Độ phức tạp SOS DP?",
+   "o": [
+    "O(3ⁿ)",
+    "O(n·2ⁿ)",
+    "O(4ⁿ)",
+    "O(2ⁿ)"
+   ],
+   "a": 1,
+   "e": "n bit, mỗi bit duyệt 2ⁿ mặt nạ."
+  },
+  {
+   "q": "Duyệt mọi tập con của mọi mặt nạ tốn?",
+   "o": [
+    "O(2ⁿ)",
+    "O(3ⁿ)",
+    "O(n²)",
+    "O(n!)"
+   ],
+   "a": 1,
+   "e": "Mỗi bit có 3 trạng thái."
+  },
+  {
+   "q": "Tính tổng trên tập cha thì điều kiện bit là?",
+   "o": [
+    "Bit i bật",
+    "Bit i tắt",
+    "Không cần",
+    "Bit 0"
+   ],
+   "a": 1,
+   "e": "Cộng từ m | (1 << i)."
+  },
+  {
+   "q": "Phép ngược của SOS (zeta) là?",
+   "o": [
+    "FFT",
+    "Möbius (trừ thay cộng)",
+    "NTT",
+    "XOR"
+   ],
+   "a": 1,
+   "e": "Bao hàm loại trừ."
+  },
+  {
+   "q": "SOS DP giúp tính tích chập loại nào?",
+   "o": [
+    "Cộng",
+    "OR / AND",
+    "Nhân",
+    "Max-plus"
+   ],
+   "a": 1,
+   "e": "Zeta transform."
+  }
+ ],
+ "convex-hull-trick": [
+  {
+   "q": "CHT tối ưu DP dạng?",
+   "o": [
+    "dp[i] = min(dp[j] + b_j·x_i)",
+    "dp[i] = dp[i−1] + 1",
+    "Knapsack",
+    "LCS"
+   ],
+   "a": 0,
+   "e": "Mỗi j là một đường thẳng."
+  },
+  {
+   "q": "Nếu hệ số góc và truy vấn đều đơn điệu, độ phức tạp?",
+   "o": [
+    "O(n²)",
+    "O(n log n)",
+    "O(n)",
+    "O(n√n)"
+   ],
+   "a": 2,
+   "e": "Deque với con trỏ."
+  },
+  {
+   "q": "Hệ số góc không đơn điệu thì dùng?",
+   "o": [
+    "Sparse table",
+    "Li Chao Tree",
+    "DSU",
+    "Trie"
+   ],
+   "a": 1,
+   "e": "Hoặc LineContainer."
+  },
+  {
+   "q": "Vì sao dùng nhân chéo thay vì chia?",
+   "o": [
+    "Nhanh hơn",
+    "Tránh sai số số thực",
+    "Ít bộ nhớ",
+    "Bắt buộc"
+   ],
+   "a": 1,
+   "e": "So sánh giao điểm chính xác."
+  },
+  {
+   "q": "Đường thẳng l2 bị bỏ khi?",
+   "o": [
+    "Có hệ số góc lớn nhất",
+    "Không bao giờ là min",
+    "Đi qua gốc",
+    "Song song l1"
+   ],
+   "a": 1,
+   "e": "Nằm trên bao dưới."
+  }
+ ],
+ "parallel-binary-search": [
+  {
+   "q": "Chặt nhị phân song song cần điều kiện gì?",
+   "o": [
+    "Truy vấn độc lập và đơn điệu theo thời gian",
+    "Đồ thị là cây",
+    "Mảng đã sắp xếp",
+    "Không cần"
+   ],
+   "a": 0,
+   "e": "Đã đúng thì đúng mãi."
+  },
+  {
+   "q": "Mỗi vòng quét các cập nhật bao nhiêu lần?",
+   "o": [
+    "q lần",
+    "Một lần",
+    "log m lần",
+    "m lần"
+   ],
+   "a": 1,
+   "e": "Dùng chung cho mọi truy vấn."
+  },
+  {
+   "q": "Số vòng cần?",
+   "o": [
+    "O(1)",
+    "O(log m)",
+    "O(q)",
+    "O(m)"
+   ],
+   "a": 1,
+   "e": "Như chặt nhị phân thường."
+  },
+  {
+   "q": "Bài Meteors (POI 2011) dùng cấu trúc nào?",
+   "o": [
+    "Fenwick cập nhật đoạn",
+    "Trie",
+    "Suffix array",
+    "Heap"
+   ],
+   "a": 0,
+   "e": "Cộng đoạn trên vòng tròn."
+  },
+  {
+   "q": "Tên tiếng Trung của kỹ thuật?",
+   "o": [
+    "莫队",
+    "整体二分",
+    "树剖",
+    "点分治"
+   ],
+   "a": 1,
+   "e": "Chặt nhị phân tổng thể."
+  }
  ]
 }

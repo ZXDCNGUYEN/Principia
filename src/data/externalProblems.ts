@@ -3,9 +3,11 @@
  * AtCoder Library practice contest), LeetCode, plus topic search links for VNOJ, LQDOJ, CodeChef
  * and AtCoder. Codeforces problems are picked on the server from the Codeforces API.
  */
-export type Platform = 'atcoder' | 'leetcode' | 'vnoj' | 'lqdoj' | 'codechef' | 'codeforces';
+export type Platform = 'atcoder' | 'leetcode' | 'vnoj' | 'lqdoj' | 'codechef' | 'codeforces' | 'cses' | 'aoj' | 'luogu' | 'spoj' | 'cppro' | 'kattis' | 'timus' | 'loj' | 'wiki';
 export interface ExternalProblem { platform: Platform; code: string; name: string; url: string }
 export interface ExternalSearch { platform: Platform; label: string; url: string }
+
+import { MORE_BY_ID } from './externalProblems2.ts';
 
 const DP: Record<string, string> = {
   a: 'Frog 1', b: 'Frog 2', c: 'Vacation', d: 'Knapsack 1', e: 'Knapsack 2', f: 'LCS', g: 'Longest Path', h: 'Grid 1', i: 'Coins', j: 'Sushi', k: 'Stones', l: 'Deque', m: 'Candies',
@@ -116,7 +118,8 @@ const ID_KW: Record<string, [string, string]> = {
 
 export function externalProblemsFor(lecture: { id: string; subject: string; group: string; title: { en: string } }): { problems: ExternalProblem[]; searches: ExternalSearch[] } {
   if (lecture.subject !== 'cs') return { problems: [], searches: [] };
-  const problems = BY_ID[lecture.id] ?? [];
+  const seen = new Set<string>();
+  const problems = [...(BY_ID[lecture.id] ?? []), ...(MORE_BY_ID[lecture.id] ?? [])].filter((p) => !seen.has(p.url) && !!seen.add(p.url));
   const [kw, tag] = ID_KW[lecture.id] ?? GROUP_KW[lecture.group] ?? [lecture.title.en, 'array'];
   const q = encodeURIComponent(kw);
   const titleQ = encodeURIComponent(lecture.title.en.replace(/\(.*?\)/g, '').trim());
@@ -126,7 +129,23 @@ export function externalProblemsFor(lecture: { id: string; subject: string; grou
     { platform: 'leetcode', label: 'LeetCode', url: `https://leetcode.com/problem-list/${tag}/` },
     { platform: 'atcoder', label: 'AtCoder', url: `https://www.google.com/search?q=${encodeURIComponent('site:atcoder.jp/contests')}+${titleQ}` },
     { platform: 'codechef', label: 'CodeChef', url: `https://www.google.com/search?q=${encodeURIComponent('site:codechef.com/problems')}+${titleQ}` },
+    { platform: 'cppro', label: 'CPPRO OJ', url: `https://www.google.com/search?q=${encodeURIComponent('site:oj.cppro.vn')}+${q}` },
+    { platform: 'cses', label: 'CSES', url: `https://www.google.com/search?q=${encodeURIComponent('site:cses.fi/problemset')}+${titleQ}` },
+    { platform: 'luogu', label: 'Luogu (Trung Quốc)', url: `https://www.luogu.com.cn/problem/list?keyword=${titleQ}` },
+    { platform: 'aoj', label: 'AOJ (Nhật Bản)', url: `https://www.google.com/search?q=${encodeURIComponent('site:onlinejudge.u-aizu.ac.jp')}+${titleQ}` },
+    { platform: 'loj', label: 'LibreOJ', url: `https://www.google.com/search?q=${encodeURIComponent('site:loj.ac')}+${titleQ}` },
+    { platform: 'kattis', label: 'Kattis (châu Âu)', url: `https://www.google.com/search?q=${encodeURIComponent('site:open.kattis.com/problems')}+${titleQ}` },
+    { platform: 'timus', label: 'Timus (Nga)', url: `https://www.google.com/search?q=${encodeURIComponent('site:acm.timus.ru')}+${titleQ}` },
+    { platform: 'spoj', label: 'SPOJ', url: `https://www.google.com/search?q=${encodeURIComponent('site:spoj.com/problems')}+${titleQ}` },
   ];
+  const wikis: ExternalSearch[] = [
+    { platform: 'wiki', label: 'VNOI Wiki', url: `https://www.google.com/search?q=${encodeURIComponent('site:wiki.vnoi.info')}+${titleQ}` },
+    { platform: 'wiki', label: 'cp-algorithms', url: `https://www.google.com/search?q=${encodeURIComponent('site:cp-algorithms.com')}+${titleQ}` },
+    { platform: 'wiki', label: 'OI Wiki', url: `https://www.google.com/search?q=${encodeURIComponent('site:oi-wiki.org')}+${titleQ}` },
+    { platform: 'wiki', label: 'USACO Guide', url: `https://www.google.com/search?q=${encodeURIComponent('site:usaco.guide')}+${titleQ}` },
+    { platform: 'wiki', label: 'e-maxx', url: `https://www.google.com/search?q=${encodeURIComponent('site:e-maxx.ru')}+${titleQ}` },
+  ];
+  searches.push(...wikis);
   return { problems, searches };
 }
 
@@ -137,4 +156,13 @@ export const PLATFORM_STYLE: Record<Platform, { label: string; cls: string }> = 
   lqdoj: { label: 'LQDOJ', cls: 'bg-emerald-100 text-emerald-900' },
   codechef: { label: 'CodeChef', cls: 'bg-orange-100 text-orange-900' },
   codeforces: { label: 'Codeforces', cls: 'bg-sky-100 text-sky-900' },
+  cses: { label: 'CSES', cls: 'bg-indigo-100 text-indigo-900' },
+  aoj: { label: 'AOJ', cls: 'bg-rose-100 text-rose-900' },
+  luogu: { label: 'Luogu', cls: 'bg-red-100 text-red-900' },
+  spoj: { label: 'SPOJ', cls: 'bg-lime-100 text-lime-900' },
+  cppro: { label: 'CPPRO', cls: 'bg-violet-100 text-violet-900' },
+  kattis: { label: 'Kattis', cls: 'bg-yellow-100 text-yellow-900' },
+  timus: { label: 'Timus', cls: 'bg-stone-200 text-stone-900' },
+  loj: { label: 'LibreOJ', cls: 'bg-teal-100 text-teal-900' },
+  wiki: { label: 'Wiki', cls: 'bg-fuchsia-100 text-fuchsia-900' },
 };

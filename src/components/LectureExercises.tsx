@@ -16,7 +16,7 @@ const S = {
     ai: 'Bài tự luận (AI chấm)',
     code: 'Bài code chấm tự động',
     cf: 'Bài Codeforces theo chủ đề',
-    ext: 'Bài chọn lọc trên AtCoder và LeetCode',
+    ext: 'Bài chọn lọc trên CSES, AtCoder, LeetCode, Luogu, AOJ, SPOJ, VNOJ',
     more: 'Tìm thêm bài cùng chủ đề trên:',
     level: ['', 'Cơ bản', 'Vận dụng', 'Nâng cao'],
     placeholder: 'Trình bày lời giải của bạn. Công thức viết trong $...$, ví dụ $x^2+1$.',
@@ -45,7 +45,7 @@ const S = {
     ai: 'Written problems (AI graded)',
     code: 'Auto-judged code problems',
     cf: 'Codeforces problems on this topic',
-    ext: 'Hand-picked problems on AtCoder and LeetCode',
+    ext: 'Hand-picked problems on CSES, AtCoder, LeetCode, Luogu, AOJ, SPOJ, VNOJ',
     more: 'Find more on:',
     level: ['', 'Basic', 'Applied', 'Advanced'],
     placeholder: 'Write your solution. Put math in $...$, e.g. $x^2+1$.',
@@ -285,8 +285,16 @@ export const LectureExercises: React.FC<{ lecture: Lecture; onOpenPractice: (id:
         <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-slate-600">{s.more}</span>
           {d?.cfSearch && <a href={d.cfSearch} target="_blank" rel="noopener noreferrer" className={`rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-80 ${PLATFORM_STYLE.codeforces.cls}`}>Codeforces ↗</a>}
-          {external.searches.map((x) => (
-            <a key={x.platform} href={x.url} target="_blank" rel="noopener noreferrer" className={`rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-80 ${PLATFORM_STYLE[x.platform].cls}`}>{x.label} ↗</a>
+          {external.searches.filter((x) => x.platform !== 'wiki').map((x) => (
+            <a key={x.label} href={x.url} target="_blank" rel="noopener noreferrer" className={`rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-80 ${PLATFORM_STYLE[x.platform].cls}`}>{x.label} ↗</a>
+          ))}
+        </div>
+      )}
+      {external.searches.some((x) => x.platform === 'wiki') && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-slate-600">{lang === 'vi' ? 'Đọc thêm lý thuyết:' : 'Read more theory:'}</span>
+          {external.searches.filter((x) => x.platform === 'wiki').map((x) => (
+            <a key={x.label} href={x.url} target="_blank" rel="noopener noreferrer" className={`rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-80 ${PLATFORM_STYLE.wiki.cls}`}>{x.label} ↗</a>
           ))}
         </div>
       )}

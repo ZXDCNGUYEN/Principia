@@ -6,6 +6,7 @@ import { useLecturesDone, useLectureExercises } from '../data/lectures/progress'
 import { JOURNEYS, journeyOf, type Journey, type JourneyStage, type JourneySubject } from '../data/journeys';
 import { practiceApi } from '../practice/api';
 import { loadStoredToken } from '../auth/api';
+import { useToast } from './Toasts';
 
 const SUBJECT_STYLE: Record<JourneySubject, { icon: React.ComponentType<{ className?: string }>; ring: string; bg: string; text: string; bar: string }> = {
   math: { icon: Pi, ring: 'ring-blue-200', bg: 'bg-blue-600', text: 'text-blue-700', bar: 'bg-blue-600' },
@@ -101,11 +102,14 @@ const shade = (hex: string, f: number) => {
   return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, '0')).join('')}`;
 };
 
-const NodeBadge: React.FC<{ n: number; color: string; label: string }> = ({ n, color, label }) => {
+type NodeState = 'locked' | 'current' | 'done';
+/** A lesson is finished once it is studied and its quiz is passed; the next lesson then unlocks. */
+const finished = (t: NodeTrophies) => t.read && t.quiz;
+
+const NodeBadge: React.FC<{ state: NodeState; color: string; label: string }> = ({ state, color, label }) => {
   const id = React.useId().replace(/:/g, '');
-  const face = n === 3 ? color : n > 0 ? shade(color, 0.45) : '#e2e8f0';
-  const low = n === 3 ? shade(color, -0.22) : n > 0 ? shade(color, 0.25) : '#cbd5e1';
-  const text = n > 0 ? (n === 3 ? '#fff' : shade(color, -0.35)) : '#64748b';
+  const face = state === 'locked' ? '#e2e8f0' : color;
+  const low = state === 'locked' ? '#cbd5e1' : shade(color, -0.22);
   return (
     <svg viewBox="0 0 76 76" className="h-full w-full drop-shadow-[0_5px_0_rgba(15,23,42,0.18)]" aria-hidden="true">
       <defs>
@@ -118,17 +122,22 @@ const NodeBadge: React.FC<{ n: number; color: string; label: string }> = ({ n, c
         <ellipse cx="38" cy="66" rx="34" ry="20" fill={low} />
         <ellipse cx="30" cy="22" rx="13" ry="6" fill="#fff" opacity="0.28" />
       </g>
-      <circle cx="38" cy="38" r="28" fill="none" stroke={n > 0 ? shade(color, -0.3) : '#94a3b8'} strokeWidth="2" />
-      {n === 3 ? (
+      <circle cx="38" cy="38" r="28" fill="none" stroke={state === 'locked' ? '#94a3b8' : shade(color, -0.3)} strokeWidth="2" />
+      {state === 'done' ? (
         <path d="M25 39 L34 48 L52 29" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" />
+      ) : state === 'locked' ? (
+        <g fill="none" stroke="#64748b" strokeWidth="3.5" strokeLinejoin="round">
+          <rect x="28" y="36" width="20" height="15" rx="2.5" fill="#94a3b8" stroke="#64748b" />
+          <path d="M32 36 v-5 a6 6 0 0 1 12 0 v5" />
+        </g>
       ) : (
-        <text x="38" y="44" textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="17" fill={text}>{label}</text>
+        <text x="38" y="44" textAnchor="middle" fontFamily="ui-monospace, monospace" fontWeight="700" fontSize="17" fill="#fff">{label}</text>
       )}
     </svg>
   );
 };
 
-const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l: Lecture) => NodeTrophies; vi: boolean; color: string; onOpen: (l: Lecture) => void }> = ({ stageIndex, lessons, trophies, vi, color, onOpen }) => {
+const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l: Lecture) => NodeTrophies; vi: boolean; color: string; onOpen: (l: Lecture) => void; onLocked: (l: Lecture, prev: Lecture) => void }> = ({ stageIndex, lessons, trophies, vi, color, onOpen, onLocked }) => {
   const height = lessons.length * NODE_GAP + 20;
   const W = 520;
   const cx = (i: number) => W / 2 + xOffset(i);
@@ -139,22 +148,24 @@ const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l
         {lessons.slice(1).map((_, k) => {
           const i = k + 1;
           const x1 = cx(i - 1), y1 = cy(i - 1) + 66, x2 = cx(i), y2 = cy(i) - 46;
-          const doneBefore = count(trophies(lessons[i - 1])) > 0;
+          const doneBefore = finished(trophies(lessons[i - 1]));
           return <path key={i} d={`M ${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`} fill="none" stroke={doneBefore ? color : '#cbd5e1'} strokeWidth={7} strokeLinecap="round" strokeDasharray="1 16" />;
         })}
       </svg>
       {lessons.map((l, i) => {
         const t = trophies(l);
-        const n = count(t);
+        const state: NodeState = finished(t) ? 'done' : i === 0 || finished(trophies(lessons[i - 1])) ? 'current' : 'locked';
+        const go = () => (state === 'locked' ? onLocked(l, lessons[i - 1]) : onOpen(l));
         const leftSide = xOffset(i) > 0;
         return (
           <div key={l.id} className="absolute" style={{ left: `${(cx(i) / W) * 100}%`, top: cy(i) - 36, transform: 'translateX(-50%)' }}>
-            <button type="button" onClick={() => onOpen(l)} aria-label={`${stageIndex}.${i} ${vi ? l.title.vi : l.title.en}`}
-              className="relative block h-[76px] w-[76px] rounded-full transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
-              <NodeBadge n={n} color={color} label={`${stageIndex}.${i}`} />
+            <button type="button" onClick={go} aria-label={`${stageIndex}.${i} ${vi ? l.title.vi : l.title.en}${state === 'locked' ? (vi ? ' (đang khoá)' : ' (locked)') : ''}`}
+              className={`relative block h-[76px] w-[76px] rounded-full transition focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${state === 'locked' ? 'cursor-not-allowed' : 'hover:-translate-y-0.5 active:translate-y-0.5'}`}>
+              {state === 'current' && <span className="absolute -inset-1.5 animate-ping rounded-full opacity-30" style={{ background: color }} aria-hidden="true" />}
+              <NodeBadge state={state} color={color} label={`${stageIndex}.${i}`} />
             </button>
             <TrophyRow t={t} vi={vi} />
-            <button type="button" onClick={() => onOpen(l)} className={`absolute top-3 w-44 text-left sm:w-56 ${leftSide ? 'right-[88px] text-right' : 'left-[88px]'}`}>
+            <button type="button" onClick={go} className={`absolute top-3 w-44 text-left sm:w-56 ${leftSide ? 'right-[88px] text-right' : 'left-[88px]'} ${state === 'locked' ? 'opacity-60' : ''}`}>
               <span className="block font-mono text-[11px] text-slate-500">{stageIndex}.{i} · {l.level === 1 ? (vi ? 'Cơ bản' : 'Basic') : l.level === 2 ? (vi ? 'Trung bình' : 'Intermediate') : vi ? 'Nâng cao' : 'Advanced'}</span>
               <span className="block font-display text-base font-semibold leading-snug text-slate-950 hover:underline sm:text-lg">{vi ? l.title.vi : l.title.en}</span>
             </button>
@@ -168,6 +179,7 @@ const StagePath: React.FC<{ stageIndex: number; lessons: Lecture[]; trophies: (l
 const STROKE: Record<JourneySubject, string> = { math: '#2563eb', cs: '#059669', physics: '#7c3aed', chemistry: '#f59e0b' };
 
 const JourneyView: React.FC<{ journey: Journey; vi: boolean; trophies: (l: Lecture) => NodeTrophies; onBack: () => void; onSwitch: (s: JourneySubject) => void; onOpen: (s: LectureSubject, id: string) => void }> = ({ journey, vi, trophies, onBack, onSwitch, onOpen }) => {
+  const toast = useToast();
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const stages = useMemo(() => journey.stages.map((s) => ({ stage: s, lessons: stageLectures(s) })).filter((x) => x.lessons.length > 0), [journey]);
   const st = SUBJECT_STYLE[journey.subject];
@@ -232,7 +244,7 @@ const JourneyView: React.FC<{ journey: Journey; vi: boolean; trophies: (l: Lectu
                 </div>
               </div>
               <div className="pt-10">
-                <StagePath stageIndex={i} lessons={lessons} trophies={trophies} vi={vi} color={color} onOpen={(l) => onOpen(l.subject, l.id)} />
+                <StagePath stageIndex={i} lessons={lessons} trophies={trophies} vi={vi} color={color} onOpen={(l) => onOpen(l.subject, l.id)} onLocked={(_l, prev) => toast.push(vi ? `Bài này đang khoá. Học xong bài “${prev.title.vi}” và đạt từ 80% trắc nghiệm để mở. Bạn vẫn làm bài tập trong mục Bài giảng được.` : `Locked. Finish “${prev.title.en}” and score 80%+ on its quiz to unlock.`, 'info')} />
               </div>
             </section>
           );

@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/core';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from './Toasts';
 import { MathText } from './MathText';
-import { EXAM_LIBRARY, type ExamEntry, type ExamSubject } from '../data/examLibrary';
+import { EXAM_LIBRARY, type ExamEntry, type ExamScope, type ExamSubject } from '../data/examLibrary';
 import { SignInPrompt, UserChip, errText, useApi, type PubUser } from '../community/shared';
 
 type Tab = 'library' | 'mock' | 'contests';
@@ -140,8 +140,15 @@ const Review: React.FC<{ vi: boolean; questions: PubQ[]; answers: number[] | nul
 /* ------------------------------------------------------------------ */
 const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void }> = ({ vi, onPractice }) => {
   const [subject, setSubject] = useState<ExamSubject>('math');
+  const [scope, setScope] = useState<ExamScope | 'all'>('all');
+  const [q, setQ] = useState('');
   const L = vi ? 'vi' : 'en';
-  const list = EXAM_LIBRARY.filter((e) => e.subject === subject);
+  const ORDER: ExamScope[] = ['school', 'national', 'regional', 'international', 'online'];
+  const inSubject = EXAM_LIBRARY.filter((e) => e.subject === subject);
+  const needle = q.trim().toLowerCase();
+  const list = inSubject
+    .filter((e) => (scope === 'all' || e.scope === scope) && (!needle || `${e.name.vi} ${e.name.en} ${e.desc[L]}`.toLowerCase().includes(needle)))
+    .sort((a, b) => ORDER.indexOf(a.scope) - ORDER.indexOf(b.scope));
   return (
     <div>
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -157,6 +164,17 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void }> 
           );
         })}
       </div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {(['all', ...ORDER] as const).filter((sc) => sc === 'all' || inSubject.some((e) => e.scope === sc)).map((sc) => (
+          <button key={sc} type="button" aria-pressed={scope === sc} onClick={() => setScope(sc)}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${scope === sc ? 'bg-blue-600 text-white ring-blue-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'}`}>
+            {sc === 'all' ? (vi ? `Tất cả (${inSubject.length})` : `All (${inSubject.length})`) : `${SCOPE_LABEL[sc][vi ? 0 : 1]} (${inSubject.filter((e) => e.scope === sc).length})`}
+          </button>
+        ))}
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={vi ? 'Tìm kỳ thi: VOI, ICPC, JOI…' : 'Search: VOI, ICPC, JOI…'} aria-label={vi ? 'Tìm kỳ thi' : 'Search exams'}
+          className="ml-auto w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm sm:w-64" />
+      </div>
+      {list.length === 0 && <p className="text-sm text-slate-500">{vi ? 'Không có kỳ thi phù hợp.' : 'No matching exams.'}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {list.map((e) => (
           <article key={e.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">

@@ -1,14 +1,14 @@
 import React, { useMemo } from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, Check, CheckCircle2, ChevronRight, Circle, Code2, Lightbulb, MessageCircleQuestion } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Check, CheckCircle2, ChevronRight, Circle, Lightbulb, MessageCircleQuestion } from 'lucide-react';
 import { useLecturesDone } from '../data/lectures/progress';
 import { LectureQuiz } from './LectureQuiz';
+import { LectureExercises } from './LectureExercises';
 import { LectureFigures } from './figures';
 import { figuresFor } from '../data/lectureFigures';
 import { AiTutorPanel } from './AiTutorPanel';
 import { useI18n } from '../i18n/core';
 import { MathText } from './MathText';
 import { LECTURE_GROUPS, findLecture, lecturesOf, type Lecture, type LectureSubject } from '../data/lectures';
-import { CODE_PROBLEMS } from '../data/codeProblems';
 
 const S = {
   vi: {
@@ -238,7 +238,6 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
     );
   }
 
-  const practice = (current.practice ?? []).map((id) => CODE_PROBLEMS.find((p) => p.id === id)).filter(Boolean) as typeof CODE_PROBLEMS;
   const prev = idx > 0 ? all[idx - 1] : undefined;
   const next = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : undefined;
 
@@ -328,6 +327,8 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
 
         <LectureQuiz lectureId={current.id} best={quiz[current.id]} />
 
+        <LectureExercises lecture={current} onOpenPractice={onOpenPractice} />
+
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
           <button type="button" onClick={() => toggle(current.id)} aria-pressed={done.has(current.id)}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${done.has(current.id) ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`}>
@@ -337,17 +338,7 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
           <div className="min-w-[200px] flex-1">{progressBar}</div>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {practice.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-950"><Code2 className="h-4 w-4 text-blue-600" aria-hidden="true" />{s.practice}</p>
-              <ul className="space-y-1">
-                {practice.map((p) => (
-                  <li key={p.id}><button type="button" onClick={() => onOpenPractice(p.id)} className="text-sm text-blue-700 hover:underline">{lang === 'vi' ? p.title.vi : p.title.en}</button></li>
-                ))}
-              </ul>
-            </div>
-          )}
+        <div className="mt-3 grid gap-3">
           <button type="button" onClick={() => onAskTutor(subject, s.askPrompt.replace('{t}', title(current)))} className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-left text-sm font-semibold text-blue-700 hover:bg-blue-100">
             <MessageCircleQuestion className="h-5 w-5 shrink-0" aria-hidden="true" />{s.ask}
           </button>

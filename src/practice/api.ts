@@ -122,7 +122,7 @@ export const practiceApi = {
       body: { lectures },
     }),
   quiz: (lectureId: string, answers: number[]) =>
-    call<{ correct: number; total: number; results: Array<{ ok: boolean; answer: number }>; best: number; gained: number }>(
+    call<{ correct: number; total: number; results: Array<{ ok: boolean; answer: number; e?: string }>; best: number; gained: number }>(
       `/api/quiz/${encodeURIComponent(lectureId)}`,
       { method: 'POST', body: { answers } }
     ),
@@ -246,4 +246,26 @@ export const chatApi = {
   send: (channel: ChatChannel, text: string, replyTo?: string) =>
     call<{ message: ChatMessage }>(`/api/chat/${channel}`, { method: 'POST', body: { text, replyTo } }),
   remove: (id: string) => call<{ ok: boolean }>(`/api/chat/message/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
+/* ---------------------------- Lecture extras ---------------------------- */
+
+export interface LectureCfProblem { contestId: number; index: string; name: string; rating?: number; tags: string[]; url: string }
+export interface LectureAiExercise { id: string; title: string; statement: string; level: 1 | 2 | 3 }
+
+export const lectureApi = {
+  quiz: (id: string) =>
+    call<{ questions: Array<{ q: string; o: string[] }>; total: number; ai: number; generating: boolean; aiAvailable: boolean }>(
+      `/api/lecture/${encodeURIComponent(id)}/quiz`
+    ),
+  exercises: (id: string) =>
+    call<{
+      ai: LectureAiExercise[];
+      cf: LectureCfProblem[];
+      cfSearch?: string;
+      cfTags?: string[];
+      cfRange?: [number, number];
+      generating: boolean;
+      aiAvailable: boolean;
+    }>(`/api/lecture/${encodeURIComponent(id)}/exercises`),
 };

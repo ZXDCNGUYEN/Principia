@@ -90,7 +90,7 @@ interface PracticeFile {
   users: Record<string, UserProgress>;
 }
 
-interface QuizQuestion {
+export interface QuizQuestion {
   q: string;
   o: string[];
   a: number;
@@ -223,6 +223,7 @@ export class PracticeHub {
   private queue: Promise<unknown> = Promise.resolve();
   private queued = 0;
   private saveTimer: NodeJS.Timeout | null = null;
+  private extraQuiz: (id: string) => QuizQuestion[] = () => [];
 
   constructor(dataDir: string, store: AccountStore, options: PracticeHubOptions = {}) {
     this.file = path.join(dataDir, 'practice.json');
@@ -572,6 +573,16 @@ export class PracticeHub {
 
   /* ------------------------------- routes ------------------------------ */
 
+  /** Hand-written questions of a lecture (used by LectureExtrasHub). */
+  baseQuiz(id: string): QuizQuestion[] {
+    return this.quizzes[id] ?? [];
+  }
+
+  /** Extra (AI-written) questions appended after the hand-written ones when grading. */
+  setExtraQuiz(fn: (id: string) => QuizQuestion[]) {
+    this.extraQuiz = fn;
+  }
+
   register(app: Express) {
     const json = express.json({ limit: '64kb' });
 
@@ -816,10 +827,11 @@ export class PracticeHub {
     });
 
     app.post('/api/quiz/:lectureId', json, (req, res) => {
-      const questions = this.quizzes[req.params.lectureId];
-      if (!questions) return void res.status(404).json({ error: 'unknown_lecture' });
+      const base = this.quizzes[req.params.lectureId];
+      if (!base) return void res.status(404).json({ error: 'unknown_lecture' });
+      const questions = [...base, ...this.extraQuiz(req.params.lectureId)];
       const answers = Array.isArray((req.body as { answers?: unknown })?.answers) ? ((req.body as { answers: unknown[] }).answers) : [];
-      const results = questions.map((q, i) => ({ ok: answers[i] === q.a, answer: q.a }));
+      const results = questions.map((q, i) => ({ ok: answers[i] === q.a, answer: q.a, e: q.e }));
       const correct = results.filter((r) => r.ok).length;
       const user = this.userOf(req);
       let gained = 0;
@@ -833,6 +845,7 @@ export class PracticeHub {
           gained = correct * QUIZ_POINTS_PER_CORRECT;
         } else {
           prev.attempts++;
+          prev.total = questions.length;
           if (correct > prev.best) {
             gained = (correct - prev.best) * QUIZ_POINTS_PER_CORRECT;
             prev.best = correct;

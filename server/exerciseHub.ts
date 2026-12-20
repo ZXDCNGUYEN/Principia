@@ -105,6 +105,8 @@ export class ExerciseHub {
   private bank: Exercise[];
   private aiFile: string;
   private aiItems: Exercise[];
+  private lectureFile: string;
+  private lectureItems: Exercise[];
   private store: AccountStore;
   private options: ExerciseHubOptions;
   private last = new Map<string, number>();
@@ -116,10 +118,18 @@ export class ExerciseHub {
     this.bank = raw.map((e) => ({ ...e, source: 'bank' as const }));
     this.aiFile = path.join(dataDir, 'exercises-ai.json');
     this.aiItems = readJson<Exercise[]>(this.aiFile, []);
+    this.lectureFile = path.join(dataDir, 'exercises-lecture.json');
+    this.lectureItems = readJson<Exercise[]>(this.lectureFile, []);
+  }
+
+  /** Exercises written for lectures (kept separately so the generic AI pool can rotate). */
+  addLectureItems(items: Exercise[]) {
+    this.lectureItems.push(...items);
+    writeJsonAtomic(this.lectureFile, this.lectureItems);
   }
 
   find(id: string): Exercise | undefined {
-    return this.bank.find((e) => e.id === id) ?? this.aiItems.find((e) => e.id === id);
+    return this.bank.find((e) => e.id === id) ?? this.aiItems.find((e) => e.id === id) ?? this.lectureItems.find((e) => e.id === id);
   }
 
   bankList() {

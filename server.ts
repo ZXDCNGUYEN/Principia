@@ -21,6 +21,8 @@ import { registerAiAsk } from './server/aiAsk.ts';
 import { ExamHub } from './server/examHub.ts';
 import { RoomHub } from './server/roomHub.ts';
 import { registerAiRoadmap } from './server/aiRoadmap.ts';
+import { LectureExtrasHub } from './server/lectureExtrasHub.ts';
+import { LECTURES } from './src/data/lectures/index.ts';
 import {
   buildLanguageDirective,
   buildSocraticSystemInstruction,
@@ -207,6 +209,27 @@ const MCQ_SCHEMA = {
   },
   required: ['questions'],
 };
+const LECTURE_EX_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    exercises: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING, description: 'Short title (3 to 8 words).' },
+          statement: { type: Type.STRING, description: 'Full problem statement; math in $...$ LaTeX.' },
+          answer: { type: Type.STRING, description: 'Final answer(s) only, short; math in $...$.' },
+          solution: { type: Type.STRING, description: 'Complete step-by-step solution; math in $...$.' },
+          level: { type: Type.INTEGER, description: '1 = basic, 2 = applied, 3 = advanced.' },
+        },
+        required: ['title', 'statement', 'answer', 'solution', 'level'],
+      },
+    },
+  },
+  required: ['exercises'],
+};
+
 const ROADMAP_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -257,6 +280,26 @@ const exerciseHub = new ExerciseHub(
   }
 );
 exerciseHub.register(app);
+const lectureExtrasHub = new LectureExtrasHub(DATA_ROOT, accountStore, {
+  ai: aiJson,
+  mcqSchema: MCQ_SCHEMA,
+  exSchema: LECTURE_EX_SCHEMA,
+  isAdmin: (u) => adminHub.isAdmin(u),
+  lectures: LECTURES.map((l) => ({
+    id: l.id,
+    subject: l.subject,
+    group: l.group,
+    level: l.level,
+    title: l.title.vi,
+    summary: l.summary.vi,
+    headings: l.body.split('\n').filter((x) => x.startsWith('## ')).map((x) => x.slice(3).trim()).slice(0, 12),
+  })),
+  baseQuiz: (id) => practiceHub.baseQuiz(id),
+  addExercises: (items) => exerciseHub.addLectureItems(items),
+  findExercise: (id) => exerciseHub.find(id),
+});
+practiceHub.setExtraQuiz((id) => lectureExtrasHub.extraQuiz(id));
+lectureExtrasHub.register(app);
 const examHub = new ExamHub(DATA_ROOT, accountStore, {
   ai: aiJson,
   schema: MCQ_SCHEMA,

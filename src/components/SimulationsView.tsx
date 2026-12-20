@@ -30,7 +30,7 @@ function useAnimation(running: boolean, tick: (dt: number) => void) {
 }
 
 /* ------------------------------ projectile ------------------------------ */
-const Projectile: React.FC<{ vi: boolean }> = ({ vi }) => {
+export const Projectile: React.FC<{ vi: boolean }> = ({ vi }) => {
   const [v0, setV0] = useState(20);
   const [angle, setAngle] = useState(45);
   const [g, setG] = useState(9.8);
@@ -114,7 +114,7 @@ const Projectile: React.FC<{ vi: boolean }> = ({ vi }) => {
 };
 
 /* ------------------------------- pendulum ------------------------------- */
-const Pendulum: React.FC<{ vi: boolean }> = ({ vi }) => {
+export const Pendulum: React.FC<{ vi: boolean }> = ({ vi }) => {
   const [L, setL] = useState(2);
   const [theta0, setTheta0] = useState(30);
   const [damp, setDamp] = useState(0);
@@ -199,7 +199,7 @@ function sortFrames(algo: string, input: number[]): Frame[] {
   f.push({ a: [...a], hi: [] });
   return f;
 }
-const Sorting: React.FC<{ vi: boolean }> = ({ vi }) => {
+export const Sorting: React.FC<{ vi: boolean }> = ({ vi }) => {
   const [algo, setAlgo] = useState('quick');
   const [n, setN] = useState(40);
   const [seed, setSeed] = useState(1);
@@ -243,7 +243,7 @@ const Sorting: React.FC<{ vi: boolean }> = ({ vi }) => {
 
 /* ------------------------------ pathfinding ----------------------------- */
 const R = 18, C = 36;
-const Pathfinding: React.FC<{ vi: boolean }> = ({ vi }) => {
+export const Pathfinding: React.FC<{ vi: boolean }> = ({ vi }) => {
   const [walls, setWalls] = useState<Set<number>>(() => new Set([...Array(12)].map((_, k) => (3 + k) * C + 17)));
   const [algo, setAlgo] = useState<'bfs' | 'dfs' | 'astar'>('bfs');
   const [order, setOrder] = useState<number[]>([]);

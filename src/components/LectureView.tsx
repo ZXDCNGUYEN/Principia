@@ -2,6 +2,8 @@ import React, { useMemo } from 'react';
 import { ArrowLeft, ArrowRight, BookOpenCheck, Check, CheckCircle2, ChevronRight, Circle, Code2, Lightbulb, MessageCircleQuestion } from 'lucide-react';
 import { useLecturesDone } from '../data/lectures/progress';
 import { LectureQuiz } from './LectureQuiz';
+import { LectureFigures } from './figures';
+import { figuresFor } from '../data/lectureFigures';
 import { AiTutorPanel } from './AiTutorPanel';
 import { useI18n } from '../i18n/core';
 import { MathText } from './MathText';
@@ -253,6 +255,7 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
         <p className="mt-2 text-sm text-slate-600">{lang === 'vi' ? current.summary.vi : current.summary.en}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{s.level[current.level - 1]}</span>
+          {figuresFor(current).length > 0 && <button type="button" onClick={() => document.getElementById('figures')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700 hover:bg-blue-100">{lang === 'vi' ? `${figuresFor(current).length} hình minh họa ↓` : `${figuresFor(current).length} figures ↓`}</button>}
           {lang !== 'vi' && <span className="text-slate-500">{s.langNote}</span>}
         </div>
 
@@ -313,6 +316,13 @@ export const LectureView: React.FC<Props> = ({ subject, lectureId, onOpenLecture
             </section>
           ))}
         </div>
+
+        {figuresFor(current).length > 0 && (
+          <section id="figures" className="mt-8 scroll-mt-28">
+            <h2 className="mb-3 text-xl font-semibold text-slate-950">{lang === 'vi' ? 'Hình minh họa tương tác' : 'Interactive figures'}</h2>
+            <LectureFigures specs={figuresFor(current)} vi={lang === 'vi'} />
+          </section>
+        )}
 
         <div className="mt-6"><AiTutorPanel lectureId={current.id} storageKey={current.id} /></div>
 

@@ -92,3 +92,40 @@ export function useLecturesDone() {
   }, []);
   return { done, quiz, toggle };
 }
+
+const EX_KEY = 'principia_lecture_ex_v1';
+export type LectureExercises = Record<string, string[]>;
+
+export function readLectureExercises(): LectureExercises {
+  try {
+    const raw = JSON.parse(localStorage.getItem(EX_KEY) ?? '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Records that an exercise of a lecture was solved on this device. */
+export function markLectureExercise(lectureId: string, exerciseId: string) {
+  const all = readLectureExercises();
+  const list = new Set(all[lectureId] ?? []);
+  if (list.has(exerciseId)) return;
+  list.add(exerciseId);
+  all[lectureId] = [...list];
+  localStorage.setItem(EX_KEY, JSON.stringify(all));
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function useLectureExercises() {
+  const [ex, setEx] = useState<LectureExercises>(readLectureExercises);
+  useEffect(() => {
+    const sync = () => setEx(readLectureExercises());
+    window.addEventListener(EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+  return ex;
+}

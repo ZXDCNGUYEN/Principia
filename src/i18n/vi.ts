@@ -140,6 +140,7 @@ export const vi: Dictionary = {
     contests: 'Kỳ thi',
     exams: 'Đề thi',
     dashboard: 'Bảng điều khiển',
+    subjects: 'Môn học',
     aiOn: 'AI đã kết nối',
     aiOff: 'AI chưa có khoá',
     collapseSidebar: 'Thu gọn',
@@ -210,6 +211,7 @@ export const vi: Dictionary = {
   navDesc: {
     'simulations': 'Vật lý và thuật toán chạy từng bước',
     'classes': 'Giáo viên giao bài, theo dõi tiến độ học sinh',
+    'subjects': 'Chọn Toán, Tin, Lý hoặc Hóa và đi theo hành trình từng chặng',
     'dashboard': 'Mọi thứ của bạn trên một màn hình: mục tiêu, lịch thi, tiến độ, việc cần làm',
     'exams': 'Kho đề Toán, Lý, Hóa, Tin; thi thử có giờ; kỳ thi kiến thức',
     'rooms': 'Phòng học nhóm: cùng giải bài, trò chuyện, ghi chú chung',

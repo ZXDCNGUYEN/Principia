@@ -17,7 +17,7 @@ export type ActiveView =
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
   | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide'
-  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard';
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard' | 'subjects';
 
 interface TopNavProps {
   activePage: PageKey;
@@ -527,6 +527,14 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
             }`}
           >
             {t('nav.home')}
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenPage('subjects')}
+            aria-current={activePage === 'subjects' ? 'page' : undefined}
+            className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors ${activePage === 'subjects' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'}`}
+          >
+            {t('nav.subjects')}
           </button>
           {auth.user && (
             <button

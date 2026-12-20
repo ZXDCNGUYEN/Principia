@@ -143,6 +143,7 @@ export const en = {
     contests: 'Contests',
     exams: 'Exams',
     dashboard: 'Dashboard',
+    subjects: 'Subjects',
     aiOn: 'AI connected',
     aiOff: 'AI not configured',
     collapseSidebar: 'Collapse',
@@ -213,6 +214,7 @@ export const en = {
   navDesc: {
     'simulations': 'Physics and step-by-step algorithms',
     'classes': 'Teachers assign work and follow progress',
+    'subjects': 'Pick math, CS, physics or chemistry and follow its journey stage by stage',
     'dashboard': 'Everything at a glance: goals, upcoming contests, progress, to-dos',
     'exams': 'Exam archive, timed mock exams and knowledge contests',
     'rooms': 'Group study rooms: solve together, chat, shared notes',

@@ -1,4 +1,4 @@
-import { Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench , Bot, Brain, MessagesSquare, Orbit, Swords, Users, ScrollText, UsersRound, LayoutDashboard } from 'lucide-react';
+import { Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench , Bot, Brain, MessagesSquare, Orbit, Swords, Users, ScrollText, UsersRound, LayoutDashboard, Shapes } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
@@ -10,7 +10,7 @@ export type PageKey =
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
   | 'progress' | 'settings' | 'admin'
-  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard';
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard' | 'subjects';
 export type GroupId = 'learn' | 'lectures' | 'community' | 'library' | 'tools' | 'account';
 type Icon = ComponentType<{ className?: string }>;
 
@@ -28,6 +28,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: GraduationCap,
     inMenu: true,
     pages: [
+      { key: 'subjects', icon: Shapes },
       { key: 'guide', icon: Rocket },
       { key: 'studio', icon: Compass },
       { key: 'curriculum', icon: School },
@@ -111,6 +112,7 @@ export const PAGE_LABEL_KEY = {
   submissions: 'nav.submissions',
   profile: 'nav.profile',
   'lectures-cs': 'nav.lecturesCs',
+  subjects: 'nav.subjects',
   'lectures-math': 'nav.lecturesMath',
   'lectures-physics': 'nav.lecturesPhysics',
   'lectures-chem': 'nav.lecturesChem',

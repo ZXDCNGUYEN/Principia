@@ -140,6 +140,7 @@ export const zh: Dictionary = {
     contests: '比赛',
     exams: '试题',
     dashboard: '仪表盘',
+    subjects: '学科',
     aiOn: 'AI 已连接',
     aiOff: 'AI 未配置',
     collapseSidebar: '收起',
@@ -210,6 +211,7 @@ export const zh: Dictionary = {
   navDesc: {
     'simulations': '物理与算法逐步演示',
     'classes': '教师布置作业并跟踪进度',
+    'subjects': '选择数学、信息学、物理或化学，按阶段学习',
     'dashboard': '一屏总览：目标、比赛、进度、待办',
     'exams': '试题库、限时模拟考试与知识竞赛',
     'rooms': '小组学习室：一起解题、聊天、共享笔记',

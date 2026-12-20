@@ -205,6 +205,7 @@ const ThemeMenu: React.FC = () => {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={t('nav.theme')}
+        data-tour="theme"
         className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:text-sm"
       >
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: swatch }} aria-hidden="true" />
@@ -244,6 +245,7 @@ const UserMenu: React.FC<{ onNavigate: (v: PageKey) => void; syncState: SyncStat
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('nav.accountMenu')}
+        data-tour="account"
         className="flex items-center gap-1.5 rounded-full p-0.5 pr-1.5 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         <span className="relative">
@@ -380,6 +382,7 @@ const GroupMenu: React.FC<{
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t(GROUP_LABEL_KEY[group.id])}
+        data-tour={`group-${group.id}`}
         className={iconBtn(active)}
       >
         <group.icon className="h-5 w-5" aria-hidden="true" />
@@ -514,7 +517,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header data-tour="nav" className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:gap-6">
         <a
           href="#"
@@ -533,7 +536,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
             <Home className="h-5 w-5" aria-hidden="true" />
             <Tip text={t('nav.home')} />
           </button>
-          <button type="button" onClick={() => onOpenPage('subjects')} aria-current={activePage === 'subjects' ? 'page' : undefined} aria-label={t('nav.subjects')} className={iconBtn(activePage === 'subjects')}>
+          <button type="button" onClick={() => onOpenPage('subjects')} aria-current={activePage === 'subjects' ? 'page' : undefined} aria-label={t('nav.subjects')} data-tour="subjects" className={iconBtn(activePage === 'subjects')}>
             <Shapes className="h-5 w-5" aria-hidden="true" />
             <Tip text={t('nav.subjects')} />
           </button>
@@ -581,6 +584,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
               type="button"
               onClick={onOpenSearch}
               aria-label={t('nav.search')}
+              data-tour="search"
               title={`${t('nav.search')} (Ctrl + K)`}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             >
@@ -605,6 +609,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
             <button
               type="button"
               onClick={() => auth.openAuth('login')}
+              data-tour="account"
               className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
             >
               <UserCircle2 className="h-4 w-4 text-slate-500" aria-hidden="true" />
@@ -617,6 +622,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
             type="button"
             onClick={onNewProblem}
             aria-label={t('nav.newProblem')}
+            data-tour="new"
             title={t('nav.newProblem')}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white shadow-sm shadow-blue-900/20 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:text-sm"
           >

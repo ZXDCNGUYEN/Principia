@@ -11452,5 +11452,1259 @@
    "a": 1,
    "e": "Chặt nhị phân tổng thể."
   }
+ ],
+ "m-amgm-sos": [
+  {
+   "q": "a ≥ 2, min của a + 1/a là?",
+   "o": [
+    "2",
+    "5/2",
+    "3",
+    "9/4"
+   ],
+   "a": 1,
+   "e": "Điểm rơi a = 2."
+  },
+  {
+   "q": "a/(1+b²) ≥ ? (AM-GM ngược dấu)",
+   "o": [
+    "a − ab/2",
+    "a − b",
+    "a/2",
+    "a − ab"
+   ],
+   "a": 0,
+   "e": "1 + b² ≥ 2b."
+  },
+  {
+   "q": "SOS đưa hiệu về dạng?",
+   "o": [
+    "Tích các nhân tử",
+    "Tổng Sₐ(b − c)²...",
+    "Phân thức",
+    "Đa thức bậc 1"
+   ],
+   "a": 1,
+   "e": "Tổng bình phương có trọng số."
+  },
+  {
+   "q": "a² + b² + c² − ab − bc − ca có Sₐ = ?",
+   "o": [
+    "1",
+    "1/2",
+    "2",
+    "0"
+   ],
+   "a": 1,
+   "e": "Chia đôi tổng bình phương."
+  },
+  {
+   "q": "Điểm rơi là gì?",
+   "o": [
+    "Giá trị biến tại dấu bằng",
+    "Giá trị nhỏ nhất",
+    "Nghiệm phương trình",
+    "Điểm uốn"
+   ],
+   "a": 0,
+   "e": "Đoán dấu bằng trước khi tách."
+  }
+ ],
+ "m-irrational-equations": [
+  {
+   "q": "√f = g tương đương với?",
+   "o": [
+    "f = g²",
+    "g ≥ 0 và f = g²",
+    "f ≥ 0",
+    "g = f²"
+   ],
+   "a": 1,
+   "e": "Cần g ≥ 0."
+  },
+  {
+   "q": "Nhân liên hợp cần biết trước?",
+   "o": [
+    "Nghiệm nhẩm được",
+    "Đạo hàm",
+    "Miền giá trị",
+    "Số nghiệm"
+   ],
+   "a": 0,
+   "e": "Để tách nhân tử (x − x₀)."
+  },
+  {
+   "q": "Nghiệm của √(x+3) + √(3x+1) = 4?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "5"
+   ],
+   "a": 1,
+   "e": "2 + 2 = 4."
+  },
+  {
+   "q": "max √(x−2) + √(4−x) = ?",
+   "o": [
+    "√2",
+    "2",
+    "4",
+    "1"
+   ],
+   "a": 1,
+   "e": "Cauchy–Schwarz, dấu bằng x = 3."
+  },
+  {
+   "q": "f(t) = t³ + t dùng để?",
+   "o": [
+    "Đưa về f(u) = f(v) ⇒ u = v",
+    "Tính đạo hàm",
+    "Bình phương",
+    "Lượng giác hoá"
+   ],
+   "a": 0,
+   "e": "f đồng biến."
+  }
+ ],
+ "m-systems-of-equations": [
+  {
+   "q": "Hệ đối xứng loại 1 đặt ẩn phụ nào?",
+   "o": [
+    "x − y, xy",
+    "S = x + y, P = xy",
+    "x/y",
+    "x², y²"
+   ],
+   "a": 1,
+   "e": "Theo định lý Vi-ét."
+  },
+  {
+   "q": "Điều kiện để có x, y thực từ S, P?",
+   "o": [
+    "S ≥ P",
+    "S² ≥ 4P",
+    "P ≥ 0",
+    "S > 0"
+   ],
+   "a": 1,
+   "e": "Δ ≥ 0."
+  },
+  {
+   "q": "Hệ đối xứng loại 2 thường làm gì đầu tiên?",
+   "o": [
+    "Cộng vế",
+    "Trừ vế theo vế",
+    "Nhân vế",
+    "Bình phương"
+   ],
+   "a": 1,
+   "e": "Ra nhân tử x − y."
+  },
+  {
+   "q": "Hệ đẳng cấp bậc 2 đặt?",
+   "o": [
+    "x = ty",
+    "x = t + y",
+    "x = t²",
+    "xy = t"
+   ],
+   "a": 0,
+   "e": "Chia để khử y."
+  },
+  {
+   "q": "x³ + 3x = y³ + 3y suy ra?",
+   "o": [
+    "x = −y",
+    "x = y",
+    "xy = 1",
+    "Không kết luận"
+   ],
+   "a": 1,
+   "e": "Hàm đồng biến."
+  }
+ ],
+ "m-inequations": [
+  {
+   "q": "(x−1)²(x−2) ≥ 0 có nghiệm?",
+   "o": [
+    "x ≥ 2",
+    "x ≥ 2 hoặc x = 1",
+    "x ≥ 1",
+    "Mọi x"
+   ],
+   "a": 1,
+   "e": "Nghiệm bội chẵn x = 1 không đổi dấu."
+  },
+  {
+   "q": "√f < g cần điều kiện nào?",
+   "o": [
+    "g > 0, f ≥ 0, f < g²",
+    "f < g²",
+    "g ≥ 0",
+    "f > 0"
+   ],
+   "a": 0,
+   "e": "Ba điều kiện."
+  },
+  {
+   "q": "|x − 2| < 3 có nghiệm?",
+   "o": [
+    "−1 < x < 5",
+    "x < 5",
+    "x > −1",
+    "1 < x < 5"
+   ],
+   "a": 0,
+   "e": "−3 < x − 2 < 3."
+  },
+  {
+   "q": "(1/2)ˣ > (1/2)³ ⇔ ?",
+   "o": [
+    "x > 3",
+    "x < 3",
+    "x = 3",
+    "Mọi x"
+   ],
+   "a": 1,
+   "e": "Cơ số nhỏ hơn 1 đổi chiều."
+  },
+  {
+   "q": "m ≥ g(x) với mọi x ∈ D khi?",
+   "o": [
+    "m ≥ min g",
+    "m ≥ max g",
+    "m ≤ max g",
+    "m = g"
+   ],
+   "a": 1,
+   "e": "Cô lập tham số."
+  }
+ ],
+ "m-lagrange-interpolation": [
+  {
+   "q": "Có bao nhiêu đa thức bậc ≤ 2 qua 3 điểm có hoành độ phân biệt?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "Vô số"
+   ],
+   "a": 1,
+   "e": "Duy nhất."
+  },
+  {
+   "q": "Đa thức qua (0,1), (1,3), (2,7)?",
+   "o": [
+    "x² + x + 1",
+    "2x + 1",
+    "x² + 1",
+    "3x + 1"
+   ],
+   "a": 0,
+   "e": "Kiểm tra trực tiếp."
+  },
+  {
+   "q": "Lᵢ(xⱼ) với j ≠ i bằng?",
+   "o": [
+    "1",
+    "0",
+    "yᵢ",
+    "xᵢ"
+   ],
+   "a": 1,
+   "e": "Đa thức cơ sở."
+  },
+  {
+   "q": "Δ^{n+1}P với P bậc n bằng?",
+   "o": [
+    "P",
+    "0",
+    "1",
+    "n!"
+   ],
+   "a": 1,
+   "e": "Mỗi lần sai phân giảm một bậc."
+  },
+  {
+   "q": "1² + 2² + ... + n² = ?",
+   "o": [
+    "n(n+1)/2",
+    "n(n+1)(2n+1)/6",
+    "n³/3",
+    "(n(n+1)/2)²"
+   ],
+   "a": 1,
+   "e": "Nội suy từ vài giá trị."
+  }
+ ],
+ "m-trig-equations": [
+  {
+   "q": "Nghiệm của cos x = cos α?",
+   "o": [
+    "x = α + kπ",
+    "x = ±α + k2π",
+    "x = π − α",
+    "x = α"
+   ],
+   "a": 1,
+   "e": "Công thức cơ bản."
+  },
+  {
+   "q": "a sin x + b cos x = c có nghiệm khi?",
+   "o": [
+    "a + b ≥ c",
+    "a² + b² ≥ c²",
+    "c ≤ 1",
+    "a = b"
+   ],
+   "a": 1,
+   "e": "Biên độ ≥ |c|."
+  },
+  {
+   "q": "Đặt t = sin x + cos x thì sin x cos x = ?",
+   "o": [
+    "t²",
+    "(t² − 1)/2",
+    "(1 − t²)/2",
+    "t/2"
+   ],
+   "a": 1,
+   "e": "t² = 1 + 2 sin x cos x."
+  },
+  {
+   "q": "Phương trình đẳng cấp bậc 2 chia cho?",
+   "o": [
+    "sin x",
+    "cos² x",
+    "tan x",
+    "2"
+   ],
+   "a": 1,
+   "e": "Đưa về theo tan x."
+  },
+  {
+   "q": "4x³ − 3x = m nên đặt?",
+   "o": [
+    "x = tan t",
+    "x = cos t",
+    "x = eᵗ",
+    "x = t²"
+   ],
+   "a": 1,
+   "e": "cos 3t = 4cos³t − 3cos t."
+  }
+ ],
+ "m-exp-log-equations": [
+  {
+   "q": "4ˣ − 3·2ˣ + 2 = 0 có tập nghiệm?",
+   "o": [
+    "{1, 2}",
+    "{0, 1}",
+    "{0}",
+    "{2}"
+   ],
+   "a": 1,
+   "e": "t = 2ˣ ∈ {1, 2}."
+  },
+  {
+   "q": "3ˣ + 4ˣ = 5ˣ có nghiệm?",
+   "o": [
+    "x = 1",
+    "x = 2",
+    "x = 3",
+    "Vô nghiệm"
+   ],
+   "a": 1,
+   "e": "Hàm nghịch biến sau khi chia 5ˣ."
+  },
+  {
+   "q": "log_a b · log_b a = ?",
+   "o": [
+    "0",
+    "1",
+    "ab",
+    "a/b"
+   ],
+   "a": 1,
+   "e": "Đổi cơ số."
+  },
+  {
+   "q": "(2+√3)ˣ và (2−√3)ˣ có quan hệ?",
+   "o": [
+    "Bằng nhau",
+    "Nghịch đảo nhau",
+    "Đối nhau",
+    "Không liên quan"
+   ],
+   "a": 1,
+   "e": "Tích bằng 1."
+  },
+  {
+   "q": "Điều kiện của log_a f(x)?",
+   "o": [
+    "f > 0, a > 0, a ≠ 1",
+    "f ≥ 0",
+    "a > 1",
+    "f ≠ 0"
+   ],
+   "a": 0,
+   "e": "Định nghĩa logarit."
+  }
+ ],
+ "m-incircle-lemmas": [
+  {
+   "q": "AE (tiếp điểm nội tiếp trên CA) bằng?",
+   "o": [
+    "s − a",
+    "s − b",
+    "s",
+    "a/2"
+   ],
+   "a": 0,
+   "e": "Tiếp tuyến từ A."
+  },
+  {
+   "q": "Bổ đề trung điểm cung: MB = MC = MI = ?",
+   "o": [
+    "MA",
+    "MI_A",
+    "MO",
+    "R"
+   ],
+   "a": 1,
+   "e": "B, I, C, I_A đồng viên tâm M."
+  },
+  {
+   "q": "OI² = ?",
+   "o": [
+    "R² + 2Rr",
+    "R² − 2Rr",
+    "R² − r²",
+    "2Rr"
+   ],
+   "a": 1,
+   "e": "Hệ thức Euler."
+  },
+  {
+   "q": "Hệ quả của Euler?",
+   "o": [
+    "R ≥ 2r",
+    "r ≥ R",
+    "R = 2r",
+    "R ≤ r"
+   ],
+   "a": 0,
+   "e": "OI² ≥ 0."
+  },
+  {
+   "q": "Đường tròn chín điểm tiếp xúc với?",
+   "o": [
+    "Đường tròn ngoại tiếp",
+    "Đường tròn nội tiếp và bàng tiếp",
+    "Các cạnh",
+    "Không gì"
+   ],
+   "a": 1,
+   "e": "Định lý Feuerbach."
+  }
+ ],
+ "m-orthocenter-lemmas": [
+  {
+   "q": "AH = ? (M trung điểm BC)",
+   "o": [
+    "OM",
+    "2OM",
+    "3OM",
+    "OM/2"
+   ],
+   "a": 1,
+   "e": "Từ Sylvester."
+  },
+  {
+   "q": "Điểm đối xứng H qua BC nằm trên?",
+   "o": [
+    "Đường tròn ngoại tiếp",
+    "Đường tròn nội tiếp",
+    "Đường thẳng Euler",
+    "Trung trực BC"
+   ],
+   "a": 0,
+   "e": "Góc nội tiếp."
+  },
+  {
+   "q": "Đường đối trung từ A chia BC theo tỉ lệ?",
+   "o": [
+    "AB/AC",
+    "AB²/AC²",
+    "1",
+    "AC/AB"
+   ],
+   "a": 1,
+   "e": "Tính chất đối trung."
+  },
+  {
+   "q": "Ptolemy: AB·CD + AD·BC = ?",
+   "o": [
+    "AC·BD",
+    "AB·BC",
+    "0",
+    "AC + BD"
+   ],
+   "a": 0,
+   "e": "Với tứ giác nội tiếp."
+  },
+  {
+   "q": "OH = ? OG",
+   "o": [
+    "2",
+    "3",
+    "1",
+    "3/2"
+   ],
+   "a": 1,
+   "e": "Đường thẳng Euler."
+  }
+ ],
+ "p-electrostatics-gauss": [
+  {
+   "q": "Điện trường bên trong vật dẫn cân bằng?",
+   "o": [
+    "kQ/r²",
+    "0",
+    "σ/ε₀",
+    "Vô hạn"
+   ],
+   "a": 1,
+   "e": "Điện tích nằm ở mặt ngoài."
+  },
+  {
+   "q": "Mặt phẳng vô hạn mật độ σ tạo E = ?",
+   "o": [
+    "σ/ε₀",
+    "σ/(2ε₀)",
+    "kσ",
+    "2σ/ε₀"
+   ],
+   "a": 1,
+   "e": "Định lý Gauss."
+  },
+  {
+   "q": "Hai tụ C₁, C₂ nối tiếp có C = ?",
+   "o": [
+    "C₁ + C₂",
+    "C₁C₂/(C₁ + C₂)",
+    "√(C₁C₂)",
+    "(C₁ + C₂)/2"
+   ],
+   "a": 1,
+   "e": "Nghịch đảo cộng."
+  },
+  {
+   "q": "Ảnh của q qua mặt phẳng dẫn nối đất?",
+   "o": [
+    "q",
+    "−q đối xứng qua mặt",
+    "−q/2",
+    "2q"
+   ],
+   "a": 1,
+   "e": "Giữ thế bằng 0 trên mặt."
+  },
+  {
+   "q": "Mật độ năng lượng điện trường?",
+   "o": [
+    "ε₀E",
+    "ε₀E²/2",
+    "E²",
+    "qE"
+   ],
+   "a": 1,
+   "e": "w = ε₀E²/2."
+  }
+ ],
+ "p-noninertial-frames": [
+  {
+   "q": "Lực quán tính trong hệ có gia tốc a₀?",
+   "o": [
+    "ma₀",
+    "−ma₀",
+    "0",
+    "mg"
+   ],
+   "a": 1,
+   "e": "Ngược chiều gia tốc hệ."
+  },
+  {
+   "q": "Thang máy đi lên nhanh dần, trọng lượng biểu kiến?",
+   "o": [
+    "m(g − a)",
+    "m(g + a)",
+    "mg",
+    "0"
+   ],
+   "a": 1,
+   "e": "Cộng lực quán tính hướng xuống."
+  },
+  {
+   "q": "Lực Coriolis có sinh công không?",
+   "o": [
+    "Có",
+    "Không",
+    "Chỉ khi quay",
+    "Tuỳ hướng"
+   ],
+   "a": 1,
+   "e": "Vuông góc với vận tốc."
+  },
+  {
+   "q": "Vật rơi tự do bị lệch về hướng nào?",
+   "o": [
+    "Tây",
+    "Đông",
+    "Bắc",
+    "Nam"
+   ],
+   "a": 1,
+   "e": "Do Coriolis."
+  },
+  {
+   "q": "Lực ly tâm có độ lớn?",
+   "o": [
+    "mωr",
+    "mω²r",
+    "mω/r",
+    "2mωv"
+   ],
+   "a": 1,
+   "e": "m ω² r."
+  }
+ ],
+ "p-variable-mass": [
+  {
+   "q": "Tsiolkovsky: Δv = ?",
+   "o": [
+    "u·m₀/m_f",
+    "u·ln(m₀/m_f)",
+    "u(m₀ − m_f)",
+    "gt"
+   ],
+   "a": 1,
+   "e": "Tích phân phương trình phản lực."
+  },
+  {
+   "q": "Lực giữ băng chuyền nhận cát lưu lượng μ, vận tốc v?",
+   "o": [
+    "μv²",
+    "μv",
+    "μg",
+    "μv/2"
+   ],
+   "a": 1,
+   "e": "F = dp/dt."
+  },
+  {
+   "q": "Băng chuyền: phần công suất thành nhiệt?",
+   "o": [
+    "0",
+    "Một nửa",
+    "Toàn bộ",
+    "Một phần tư"
+   ],
+   "a": 1,
+   "e": "P = μv², động năng tăng μv²/2."
+  },
+  {
+   "q": "Va chạm mềm có e = ?",
+   "o": [
+    "1",
+    "0",
+    "0,5",
+    "−1"
+   ],
+   "a": 1,
+   "e": "Dính nhau."
+  },
+  {
+   "q": "Tên lửa nhiều tầng có lợi vì?",
+   "o": [
+    "Nhiên liệu tốt hơn",
+    "Bỏ được khối lượng vỏ rỗng",
+    "u lớn hơn",
+    "Giảm trọng lực"
+   ],
+   "a": 1,
+   "e": "Tỉ số khối lượng mỗi tầng lớn."
+  }
+ ],
+ "p-coupled-oscillations": [
+  {
+   "q": "Tắt dần tới hạn khi?",
+   "o": [
+    "β < ω₀",
+    "β = ω₀",
+    "β > ω₀",
+    "β = 0"
+   ],
+   "a": 1,
+   "e": "Về cân bằng nhanh nhất không dao động."
+  },
+  {
+   "q": "Hệ số phẩm chất Q = ?",
+   "o": [
+    "ω₀/(2β)",
+    "2β/ω₀",
+    "β·ω₀",
+    "ω₀²"
+   ],
+   "a": 0,
+   "e": "Đỉnh cộng hưởng nhọn khi Q lớn."
+  },
+  {
+   "q": "Mode cùng pha của hai con lắc liên kết có tần số?",
+   "o": [
+    "0",
+    "ω₀",
+    "2ω₀",
+    "√(ω₀² + 2k′/m)"
+   ],
+   "a": 1,
+   "e": "Lò xo nối không bị kéo."
+  },
+  {
+   "q": "Tần số phách của f₁ và f₂?",
+   "o": [
+    "f₁ + f₂",
+    "|f₁ − f₂|",
+    "f₁f₂",
+    "(f₁ + f₂)/2"
+   ],
+   "a": 1,
+   "e": "Biên độ biến thiên chậm."
+  },
+  {
+   "q": "Tìm mode chuẩn bằng?",
+   "o": [
+    "det(K − ω²M) = 0",
+    "Định luật Ohm",
+    "Bảo toàn khối lượng",
+    "Gauss"
+   ],
+   "a": 0,
+   "e": "Bài toán trị riêng."
+  }
+ ],
+ "p-fluid-dynamics": [
+  {
+   "q": "Torricelli: vận tốc nước qua lỗ ở độ sâu h?",
+   "o": [
+    "gh",
+    "√(2gh)",
+    "2gh",
+    "√(gh)"
+   ],
+   "a": 1,
+   "e": "Từ Bernoulli."
+  },
+  {
+   "q": "Lưu lượng Poiseuille tỉ lệ với?",
+   "o": [
+    "R",
+    "R²",
+    "R³",
+    "R⁴"
+   ],
+   "a": 3,
+   "e": "Q = πR⁴Δp/(8ηL)."
+  },
+  {
+   "q": "Lực Stokes lên quả cầu?",
+   "o": [
+    "6πηrv",
+    "4πηrv",
+    "ηrv",
+    "πr²v"
+   ],
+   "a": 0,
+   "e": "Chuyển động chậm."
+  },
+  {
+   "q": "Áp suất phụ trong bong bóng xà phòng?",
+   "o": [
+    "2σ/R",
+    "4σ/R",
+    "σ/R",
+    "σR"
+   ],
+   "a": 1,
+   "e": "Hai mặt."
+  },
+  {
+   "q": "Ống mao dẫn càng nhỏ thì nước dâng?",
+   "o": [
+    "Thấp hơn",
+    "Cao hơn",
+    "Không đổi",
+    "Không dâng"
+   ],
+   "a": 1,
+   "e": "h tỉ lệ 1/r."
+  }
+ ],
+ "p-heat-engines-entropy": [
+  {
+   "q": "Hiệu suất Carnot giữa 600 K và 300 K?",
+   "o": [
+    "25%",
+    "50%",
+    "75%",
+    "100%"
+   ],
+   "a": 1,
+   "e": "1 − 300/600."
+  },
+  {
+   "q": "Quá trình đoạn nhiệt có Q = ?",
+   "o": [
+    "A",
+    "0",
+    "nC_VΔT",
+    "pΔV"
+   ],
+   "a": 1,
+   "e": "Không trao đổi nhiệt."
+  },
+  {
+   "q": "γ của khí đơn nguyên tử?",
+   "o": [
+    "7/5",
+    "5/3",
+    "4/3",
+    "1"
+   ],
+   "a": 1,
+   "e": "C_V = 3R/2."
+  },
+  {
+   "q": "Hiệu suất Otto phụ thuộc vào?",
+   "o": [
+    "Tỉ số nén",
+    "Khối lượng khí",
+    "Áp suất ngoài",
+    "Màu nhiên liệu"
+   ],
+   "a": 0,
+   "e": "η = 1 − r^{1−γ}."
+  },
+  {
+   "q": "Entropy hệ cô lập?",
+   "o": [
+    "Luôn giảm",
+    "Không giảm",
+    "Luôn bằng 0",
+    "Tuần hoàn"
+   ],
+   "a": 1,
+   "e": "Nguyên lý II."
+  }
+ ],
+ "p-atomic-spectra": [
+  {
+   "q": "Năng lượng mức n = 2 của hidro?",
+   "o": [
+    "−13,6 eV",
+    "−3,4 eV",
+    "−1,51 eV",
+    "−6,8 eV"
+   ],
+   "a": 1,
+   "e": "−13,6/4."
+  },
+  {
+   "q": "Dãy Balmer nằm chủ yếu ở vùng?",
+   "o": [
+    "Tử ngoại",
+    "Khả kiến",
+    "Hồng ngoại",
+    "Tia X"
+   ],
+   "a": 1,
+   "e": "n₁ = 2."
+  },
+  {
+   "q": "Bán kính quỹ đạo Bohr tỉ lệ với?",
+   "o": [
+    "n",
+    "n²",
+    "1/n",
+    "1/n²"
+   ],
+   "a": 1,
+   "e": "r = n²a₀/Z."
+  },
+  {
+   "q": "Moseley: √f tỉ lệ với?",
+   "o": [
+    "Z",
+    "Z − 1",
+    "Z²",
+    "A"
+   ],
+   "a": 1,
+   "e": "Electron còn lại che chắn."
+  },
+  {
+   "q": "Laser cần điều kiện gì?",
+   "o": [
+    "Đảo mật độ",
+    "Nhiệt độ cao",
+    "Chân không",
+    "Từ trường"
+   ],
+   "a": 0,
+   "e": "Để phát xạ kích thích chiếm ưu thế."
+  }
+ ],
+ "ch-thermochem-hess": [
+  {
+   "q": "ΔH < 0 nghĩa là phản ứng?",
+   "o": [
+    "Thu nhiệt",
+    "Tỏa nhiệt",
+    "Không đổi",
+    "Tự xảy ra"
+   ],
+   "a": 1,
+   "e": "Hệ mất năng lượng."
+  },
+  {
+   "q": "Định luật Hess nói ΔH phụ thuộc?",
+   "o": [
+    "Đường đi",
+    "Trạng thái đầu và cuối",
+    "Xúc tác",
+    "Thời gian"
+   ],
+   "a": 1,
+   "e": "Hàm trạng thái."
+  },
+  {
+   "q": "ΔH của H₂ + Cl₂ → 2HCl (436, 243, 432)?",
+   "o": [
+    "+185",
+    "−185",
+    "−247",
+    "+247"
+   ],
+   "a": 1,
+   "e": "679 − 864."
+  },
+  {
+   "q": "Δ_fH° của O₂(k)?",
+   "o": [
+    "0",
+    "−286",
+    "+249",
+    "−110"
+   ],
+   "a": 0,
+   "e": "Đơn chất bền."
+  },
+  {
+   "q": "Năng lượng mạng MgO so với NaCl?",
+   "o": [
+    "Nhỏ hơn",
+    "Lớn hơn nhiều",
+    "Bằng",
+    "Không so được"
+   ],
+   "a": 1,
+   "e": "Ion 2+, 2− và bán kính nhỏ."
+  }
+ ],
+ "ch-ph-buffer": [
+  {
+   "q": "pH CH₃COOH 0,1 M (Ka = 1,8·10⁻⁵) khoảng?",
+   "o": [
+    "1",
+    "2,87",
+    "4,74",
+    "7"
+   ],
+   "a": 1,
+   "e": "√(Ka·C)."
+  },
+  {
+   "q": "Henderson–Hasselbalch: pH = ?",
+   "o": [
+    "pKa + log([A⁻]/[HA])",
+    "pKa − log C",
+    "7 + pKa",
+    "log Ka"
+   ],
+   "a": 0,
+   "e": "Công thức đệm."
+  },
+  {
+   "q": "Dung dịch NH₄Cl có môi trường?",
+   "o": [
+    "Axit",
+    "Bazơ",
+    "Trung tính",
+    "Tuỳ nồng độ"
+   ],
+   "a": 0,
+   "e": "NH₄⁺ là axit yếu."
+  },
+  {
+   "q": "Nửa điểm tương đương của axit yếu có pH = ?",
+   "o": [
+    "7",
+    "pKa",
+    "14 − pKa",
+    "0"
+   ],
+   "a": 1,
+   "e": "[HA] = [A⁻]."
+  },
+  {
+   "q": "Chuẩn độ axit yếu bằng bazơ mạnh nên dùng?",
+   "o": [
+    "Metyl da cam",
+    "Phenolphtalein",
+    "Quỳ",
+    "Không cần"
+   ],
+   "a": 1,
+   "e": "Điểm tương đương > 7."
+  }
+ ],
+ "ch-crystal-structure": [
+  {
+   "q": "Số nguyên tử trong ô mạng fcc?",
+   "o": [
+    "1",
+    "2",
+    "4",
+    "8"
+   ],
+   "a": 2,
+   "e": "8·1/8 + 6·1/2."
+  },
+  {
+   "q": "Số phối trí của mạng bcc?",
+   "o": [
+    "6",
+    "8",
+    "12",
+    "4"
+   ],
+   "a": 1,
+   "e": "Tâm khối có 8 đỉnh lân cận."
+  },
+  {
+   "q": "Độ đặc khít của fcc?",
+   "o": [
+    "52%",
+    "68%",
+    "74%",
+    "90%"
+   ],
+   "a": 2,
+   "e": "Đặc khít nhất."
+  },
+  {
+   "q": "Trong NaCl, Na⁺ chiếm lỗ nào?",
+   "o": [
+    "Tứ diện",
+    "Bát diện",
+    "Lập phương",
+    "Không có"
+   ],
+   "a": 1,
+   "e": "Phối trí 6."
+  },
+  {
+   "q": "Liên hệ a và r trong bcc?",
+   "o": [
+    "a = 2r",
+    "a√2 = 4r",
+    "a√3 = 4r",
+    "a = 4r"
+   ],
+   "a": 2,
+   "e": "Tiếp xúc theo đường chéo khối."
+  }
+ ],
+ "ch-stereochemistry": [
+  {
+   "q": "Cacbon bất đối gắn mấy nhóm khác nhau?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "a": 2,
+   "e": "Bốn nhóm khác nhau."
+  },
+  {
+   "q": "Nhóm nào ưu tiên cao nhất theo CIP?",
+   "o": [
+    "−OH",
+    "−Br",
+    "−CH₃",
+    "−H"
+   ],
+   "a": 1,
+   "e": "Số hiệu nguyên tử lớn nhất."
+  },
+  {
+   "q": "Hợp chất meso có quang hoạt không?",
+   "o": [
+    "Có",
+    "Không",
+    "Tuỳ dung môi",
+    "Chỉ ở nhiệt độ cao"
+   ],
+   "a": 1,
+   "e": "Có mặt phẳng đối xứng."
+  },
+  {
+   "q": "2 trung tâm bất đối, không meso: số đồng phân lập thể tối đa?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "8"
+   ],
+   "a": 2,
+   "e": "2²."
+  },
+  {
+   "q": "Nhóm thế lớn trên xiclohexan dạng ghế ưu tiên vị trí?",
+   "o": [
+    "Axial",
+    "Equatorial",
+    "Không ưu tiên",
+    "Mặt phẳng"
+   ],
+   "a": 1,
+   "e": "Tránh tương tác 1,3-diaxial."
+  }
+ ],
+ "ch-aromatic": [
+  {
+   "q": "Quy tắc Hückel: hệ thơm có bao nhiêu electron π?",
+   "o": [
+    "4n",
+    "4n + 2",
+    "2n",
+    "n + 2"
+   ],
+   "a": 1,
+   "e": "Benzen có 6."
+  },
+  {
+   "q": "Nhóm −NO₂ định hướng vị trí?",
+   "o": [
+    "ortho/para",
+    "meta",
+    "Không định hướng",
+    "ipso"
+   ],
+   "a": 1,
+   "e": "Hút electron mạnh."
+  },
+  {
+   "q": "−OH là nhóm?",
+   "o": [
+    "Phản hoạt hoá, meta",
+    "Hoạt hoá, ortho/para",
+    "Phản hoạt hoá, o/p",
+    "Trung tính"
+   ],
+   "a": 1,
+   "e": "Đẩy electron qua cộng hưởng."
+  },
+  {
+   "q": "Bước chậm của SEAr là?",
+   "o": [
+    "Tạo E⁺",
+    "E⁺ tấn công tạo phức σ",
+    "Tách H⁺",
+    "Hoà tan"
+   ],
+   "a": 1,
+   "e": "Phá vỡ tính thơm tạm thời."
+  },
+  {
+   "q": "Halogen trên vòng benzen là nhóm?",
+   "o": [
+    "Hoạt hoá, meta",
+    "Phản hoạt hoá yếu, ortho/para",
+    "Hoạt hoá mạnh",
+    "Meta"
+   ],
+   "a": 1,
+   "e": "Trường hợp đặc biệt."
+  }
+ ],
+ "ch-organic-synthesis": [
+  {
+   "q": "Grignard + xeton cho?",
+   "o": [
+    "Ancol bậc 1",
+    "Ancol bậc 2",
+    "Ancol bậc 3",
+    "Axit"
+   ],
+   "a": 2,
+   "e": "C=O của xeton có 2 nhóm R."
+  },
+  {
+   "q": "Diels–Alder tạo vòng mấy cạnh?",
+   "o": [
+    "4",
+    "5",
+    "6",
+    "8"
+   ],
+   "a": 2,
+   "e": "Cộng [4+2]."
+  },
+  {
+   "q": "Phản ứng Wittig tạo ra?",
+   "o": [
+    "Ancol",
+    "Anken",
+    "Este",
+    "Amin"
+   ],
+   "a": 1,
+   "e": "Thay C=O bằng C=C."
+  },
+  {
+   "q": "Bảo vệ nhóm cacbonyl bằng?",
+   "o": [
+    "Axetal",
+    "Boc",
+    "Este",
+    "Nitrin"
+   ],
+   "a": 0,
+   "e": "Etylen glicol / H⁺."
+  },
+  {
+   "q": "NaBH₄ có khử este không?",
+   "o": [
+    "Có",
+    "Không (thường)",
+    "Chỉ este vòng",
+    "Luôn luôn"
+   ],
+   "a": 1,
+   "e": "Chất khử yếu, chọn lọc."
+  }
  ]
 }

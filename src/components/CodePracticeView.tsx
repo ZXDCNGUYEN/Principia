@@ -64,6 +64,9 @@ const PX = {
     search: 'Tìm bài theo tên hoặc thẻ…',
     custom: 'Bài do admin thêm',
     count: '{n} bài',
+    topic: 'Chủ đề',
+    allTopics: 'Mọi chủ đề',
+    more: 'Xem thêm {n} bài',
     rate_limited: 'Bạn nộp hơi nhanh, đợi vài giây rồi nộp lại nhé.',
     judge_busy: 'Máy chấm đang bận, thử lại sau ít giây.',
   },
@@ -80,6 +83,9 @@ const PX = {
     showEditorial: 'Show editorial',
     editorialWarn: 'You have not solved this yet. Try a bit longer first: you learn more that way.',
     search: 'Search by name or tag…',
+    topic: 'Topic',
+    allTopics: 'All topics',
+    more: 'Show {n} more',
     custom: 'Added by an admin',
     count: '{n} problems',
     rate_limited: 'You are submitting too fast. Wait a few seconds.',
@@ -98,6 +104,9 @@ const PX = {
     showEditorial: '查看题解',
     editorialWarn: '你还没有解出这道题。再试一试吧，过早看题解收获会更少。',
     search: '按名称或标签搜索…',
+    topic: '主题',
+    allTopics: '全部主题',
+    more: '再显示 {n} 题',
     custom: '管理员添加',
     count: '{n} 题',
     rate_limited: '提交太快了，请稍等几秒。',
@@ -147,6 +156,8 @@ export const CodePracticeView: React.FC<{
   const [selectedId, setSelectedId] = useState<string>(initialProblemId || CODE_PROBLEMS[0].id);
   const [solved, setSolved] = useState<Record<string, true>>(readSolved);
   const [search, setSearch] = useState('');
+  const [topic, setTopic] = useState('all');
+  const [shown, setShown] = useState(80);
   const [custom, setCustom] = useState<Array<CodeProblem & { sample?: { stdin: string; expectedOutput: string } }>>([]);
   useEffect(() => {
     fetch('/api/practice/custom-problems')
@@ -192,9 +203,16 @@ export const CodePracticeView: React.FC<{
     return allProblems.filter(
       (p) =>
         (filter === 'all' || p.difficulty === filter) &&
+        (topic === 'all' || p.tags[0] === topic) &&
         (!q || p.title.vi.toLowerCase().includes(q) || p.title.en.toLowerCase().includes(q) || p.id.includes(q) || p.tags.some((tag) => tag.toLowerCase().includes(q)))
     );
-  }, [filter, search, allProblems]);
+  }, [filter, search, topic, allProblems]);
+  const topics = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const p of allProblems) if (p.tags[0]) c.set(p.tags[0], (c.get(p.tags[0]) ?? 0) + 1);
+    return [...c.entries()].sort((a, b) => b[1] - a[1]);
+  }, [allProblems]);
+  useEffect(() => setShown(80), [filter, search, topic]);
 
   useEffect(() => {
     if (initialProblemId) setSelectedId(initialProblemId);
@@ -277,7 +295,22 @@ export const CodePracticeView: React.FC<{
             aria-label={P.search}
             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
           />
-          <p className="text-xs text-slate-500">{P.count.replace('{n}', String(list.length))}</p>
+          <div className="flex items-center gap-2">
+            <select
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              aria-label={P.topic}
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 focus:border-blue-400 focus:outline-none"
+            >
+              <option value="all">{P.allTopics}</option>
+              {topics.map(([k, n]) => (
+                <option key={k} value={k}>
+                  {k} ({n})
+                </option>
+              ))}
+            </select>
+            <p className="shrink-0 text-xs text-slate-500">{P.count.replace('{n}', String(list.length))}</p>
+          </div>
           <div role="radiogroup" aria-label={t('practice.filterAria')} className="flex flex-wrap gap-1.5">
             {(['all', 'easy', 'medium', 'hard'] as const).map((d) => (
               <button
@@ -295,7 +328,7 @@ export const CodePracticeView: React.FC<{
             ))}
           </div>
           <ul className="max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white">
-            {list.map((p, i) => {
+            {list.slice(0, shown).map((p, i) => {
               const active = p.id === problem.id;
               return (
                 <li key={p.id} className={i ? 'border-t border-slate-100' : ''}>
@@ -324,6 +357,13 @@ export const CodePracticeView: React.FC<{
                 </li>
               );
             })}
+            {list.length > shown && (
+              <li className="border-t border-slate-100">
+                <button type="button" onClick={() => setShown((x) => x + 120)} className="w-full px-4 py-3 text-center text-sm font-semibold text-blue-700 hover:bg-blue-50">
+                  {P.more.replace('{n}', String(Math.min(120, list.length - shown)))}
+                </button>
+              </li>
+            )}
           </ul>
         </aside>
 

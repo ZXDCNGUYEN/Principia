@@ -6,6 +6,8 @@
  */
 import { CODE_PROBLEMS_3 } from './codeProblems3.ts';
 import { CODE_PROBLEMS_4 } from './codeProblems4.ts';
+import { CODE_PROBLEMS_5 } from './codeProblems5.ts';
+import { CODE_PROBLEMS_6 } from './codeProblems6.ts';
 
 export type CodeDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -338,4 +340,6 @@ export const CODE_PROBLEMS: CodeProblem[] = [
   },
   ...CODE_PROBLEMS_3,
   ...CODE_PROBLEMS_4,
+  ...CODE_PROBLEMS_5,
+  ...CODE_PROBLEMS_6,
 ];

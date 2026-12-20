@@ -57,7 +57,7 @@ const SubjectPicker: React.FC<{ vi: boolean; onPick: (s: JourneySubject) => void
   <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
     <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{vi ? 'Chọn môn học' : 'Choose a subject'}</h1>
     <p className="mt-2 max-w-2xl text-slate-600">{vi ? 'Mỗi môn là một hành trình chia theo chặng, từ kiến thức nền tảng đến kỳ thi quốc tế. Mỗi bài có hình minh họa, câu hỏi trắc nghiệm và bài tập.' : 'Each subject is a journey in stages, from the basics to international olympiads, with figures, quizzes and exercises in every lesson.'}</p>
-    <div className="mt-8 grid gap-5 sm:grid-cols-2">
+    <div className="mt-8 grid gap-5 sm:grid-cols-2" data-tour="journey">
       {ORDER.map((s) => {
         const j = journeyOf(s)!;
         const st = SUBJECT_STYLE[s];

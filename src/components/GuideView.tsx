@@ -138,7 +138,7 @@ function readDone(): Set<string> {
   }
 }
 
-export const GuideView: React.FC<{ onOpenPage: (page: PageKey) => void }> = ({ onOpenPage }) => {
+export const GuideView: React.FC<{ onOpenPage: (page: PageKey) => void; onStartTour?: () => void }> = ({ onOpenPage, onStartTour }) => {
   const { lang } = useI18n();
   const k = lang === 'vi' ? 'vi' : lang === 'zh' ? 'zh' : 'en';
   const t = T[k];
@@ -175,6 +175,11 @@ export const GuideView: React.FC<{ onOpenPage: (page: PageKey) => void }> = ({ o
         {t.title}
       </h1>
       <p className="mt-1 max-w-2xl text-sm text-slate-600">{t.sub}</p>
+      {onStartTour && (
+        <button type="button" onClick={onStartTour} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
+          <Compass className="h-4 w-4" aria-hidden="true" />{k === 'vi' ? 'Tham quan nhanh: chỉ từng phần trên màn hình (1 phút)' : k === 'zh' ? '快速导览（1 分钟）' : 'Quick tour of the screen (1 min)'}
+        </button>
+      )}
       <div className="mt-4 max-w-md">
         <div className="flex justify-between text-xs text-slate-600">
           <span>{t.progress.replace('{d}', String(Math.min(done.size, STEPS.length))).replace('{n}', String(STEPS.length))}</span>
@@ -261,7 +266,7 @@ const W = {
 };
 
 /** Shown once to first-time visitors. */
-export const WelcomeCard: React.FC<{ onOpenGuide: () => void }> = ({ onOpenGuide }) => {
+export const WelcomeCard: React.FC<{ onOpenGuide: () => void; onStartTour?: () => void }> = ({ onOpenGuide, onStartTour }) => {
   const { lang } = useI18n();
   const w = W[lang === 'vi' ? 'vi' : lang === 'zh' ? 'zh' : 'en'];
   const [show, setShow] = useState(() => !localStorage.getItem(WELCOME_KEY));
@@ -285,7 +290,12 @@ export const WelcomeCard: React.FC<{ onOpenGuide: () => void }> = ({ onOpenGuide
           <MessagesSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-700" aria-hidden="true" />
           {w.chat}
         </p>
-        <div className="mt-5 flex gap-2">
+        {onStartTour && (
+          <button type="button" onClick={() => { close(); onStartTour(); }} className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+            <Compass className="h-4 w-4" aria-hidden="true" />{lang === 'vi' ? 'Tham quan nhanh 1 phút' : 'Quick 1-minute tour'}
+          </button>
+        )}
+        <div className="mt-2 flex gap-2">
           <button type="button" onClick={() => { close(); onOpenGuide(); }} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
             {w.go}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

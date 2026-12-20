@@ -43,13 +43,75 @@ export const UserChip: React.FC<{ u: PubUser; onOpen?: (username: string) => voi
   </button>
 );
 
+/* ------------------------------------------------------------------ */
+/* Rating ranks in the style of Codeforces, CodeChef and AtCoder       */
+/* ------------------------------------------------------------------ */
+export type RatingStyle = 'cf' | 'cc' | 'ac';
+export interface RankTier { min: number; vi: string; en: string; text: string; dot: string; stars?: number }
+
+/** Codeforces ranks and colours. */
+export const CF_TIERS: RankTier[] = [
+  { min: 3000, vi: 'Đại kiện tướng huyền thoại', en: 'Legendary Grandmaster', text: 'text-red-600', dot: 'bg-red-600' },
+  { min: 2600, vi: 'Đại kiện tướng quốc tế', en: 'International Grandmaster', text: 'text-red-600', dot: 'bg-red-600' },
+  { min: 2400, vi: 'Đại kiện tướng', en: 'Grandmaster', text: 'text-red-600', dot: 'bg-red-500' },
+  { min: 2300, vi: 'Kiện tướng quốc tế', en: 'International Master', text: 'text-orange-500', dot: 'bg-orange-500' },
+  { min: 2100, vi: 'Kiện tướng', en: 'Master', text: 'text-orange-500', dot: 'bg-orange-400' },
+  { min: 1900, vi: 'Ứng viên kiện tướng', en: 'Candidate Master', text: 'text-violet-600', dot: 'bg-violet-500' },
+  { min: 1600, vi: 'Chuyên gia', en: 'Expert', text: 'text-blue-600', dot: 'bg-blue-500' },
+  { min: 1400, vi: 'Thành thạo', en: 'Specialist', text: 'text-cyan-600', dot: 'bg-cyan-500' },
+  { min: 1200, vi: 'Học viên', en: 'Pupil', text: 'text-green-600', dot: 'bg-green-500' },
+  { min: -Infinity, vi: 'Tân binh', en: 'Newbie', text: 'text-slate-500', dot: 'bg-slate-400' },
+];
+/** CodeChef stars. */
+export const CC_TIERS: RankTier[] = [
+  { min: 2500, vi: '7 sao', en: '7★', text: 'text-red-600', dot: 'bg-red-600', stars: 7 },
+  { min: 2200, vi: '6 sao', en: '6★', text: 'text-orange-500', dot: 'bg-orange-500', stars: 6 },
+  { min: 2000, vi: '5 sao', en: '5★', text: 'text-amber-500', dot: 'bg-amber-400', stars: 5 },
+  { min: 1800, vi: '4 sao', en: '4★', text: 'text-violet-600', dot: 'bg-violet-500', stars: 4 },
+  { min: 1600, vi: '3 sao', en: '3★', text: 'text-blue-600', dot: 'bg-blue-500', stars: 3 },
+  { min: 1400, vi: '2 sao', en: '2★', text: 'text-green-600', dot: 'bg-green-500', stars: 2 },
+  { min: -Infinity, vi: '1 sao', en: '1★', text: 'text-slate-500', dot: 'bg-slate-400', stars: 1 },
+];
+/** AtCoder colours (AtCoder uses a lower scale; Principia maps its rating 1:1). */
+export const AC_TIERS: RankTier[] = [
+  { min: 2800, vi: 'Đỏ', en: 'Red', text: 'text-red-600', dot: 'bg-red-600' },
+  { min: 2400, vi: 'Cam', en: 'Orange', text: 'text-orange-500', dot: 'bg-orange-500' },
+  { min: 2000, vi: 'Vàng', en: 'Yellow', text: 'text-yellow-600', dot: 'bg-yellow-400' },
+  { min: 1600, vi: 'Lam', en: 'Blue', text: 'text-blue-600', dot: 'bg-blue-600' },
+  { min: 1200, vi: 'Xanh ngọc', en: 'Cyan', text: 'text-cyan-600', dot: 'bg-cyan-500' },
+  { min: 800, vi: 'Xanh lá', en: 'Green', text: 'text-green-700', dot: 'bg-green-600' },
+  { min: 400, vi: 'Nâu', en: 'Brown', text: 'text-amber-800', dot: 'bg-amber-700' },
+  { min: -Infinity, vi: 'Xám', en: 'Gray', text: 'text-slate-500', dot: 'bg-slate-400' },
+];
+export const RATING_STYLES: Record<RatingStyle, { label: string; tiers: RankTier[] }> = {
+  cf: { label: 'Codeforces', tiers: CF_TIERS },
+  cc: { label: 'CodeChef', tiers: CC_TIERS },
+  ac: { label: 'AtCoder', tiers: AC_TIERS },
+};
+export function rankOf(r: number, style: RatingStyle = 'cf'): RankTier {
+  return RATING_STYLES[style].tiers.find((t) => r >= t.min)!;
+}
+const STYLE_KEY = 'principia_rating_style_v1';
+export function useRatingStyle(): [RatingStyle, (s: RatingStyle) => void] {
+  const [style, setStyle] = React.useState<RatingStyle>(() => {
+    try { const v = localStorage.getItem(STYLE_KEY); return v === 'cc' || v === 'ac' ? v : 'cf'; } catch { return 'cf'; }
+  });
+  const set = (s: RatingStyle) => { setStyle(s); try { localStorage.setItem(STYLE_KEY, s); } catch { /* ignore */ } };
+  return [style, set];
+}
+/** A name coloured by rank; Legendary Grandmasters get the black first letter, like Codeforces. */
+export const RatedName: React.FC<{ name: string; rating: number; style?: RatingStyle; className?: string }> = ({ name, rating, style = 'cf', className = '' }) => {
+  const t = rankOf(rating, style);
+  if (style === 'cf' && rating >= 3000 && name) return <span className={`font-semibold ${t.text} ${className}`}><span className="text-slate-950 dark:text-white">{name[0]}</span>{name.slice(1)}</span>;
+  return <span className={`font-semibold ${t.text} ${className}`}>{name}{style === 'cc' && t.stars ? <span className="ml-1 text-xs">{'★'.repeat(t.stars)}</span> : null}</span>;
+};
+
 export function ratingColor(r: number): string {
-  return r >= 2100 ? 'text-rose-600' : r >= 1900 ? 'text-violet-600' : r >= 1600 ? 'text-blue-600' : r >= 1400 ? 'text-cyan-600' : r >= 1200 ? 'text-emerald-600' : 'text-slate-500';
+  return rankOf(r, 'cf').text;
 }
 export function ratingTitle(r: number, vi: boolean): string {
-  const t: Array<[number, string, string]> = [[2100, 'Đại kiện tướng', 'Grandmaster'], [1900, 'Kiện tướng', 'Master'], [1600, 'Chuyên gia', 'Expert'], [1400, 'Thành thạo', 'Specialist'], [1200, 'Học viên', 'Pupil'], [0, 'Tân binh', 'Newbie']];
-  const row = t.find(([m]) => r >= m)!;
-  return vi ? row[1] : row[2];
+  const t = rankOf(r, 'cf');
+  return vi ? t.vi : t.en;
 }
 
 export const SignInPrompt: React.FC<{ vi: boolean; text?: string }> = ({ vi, text }) => {

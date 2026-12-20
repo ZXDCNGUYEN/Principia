@@ -33,6 +33,60 @@ export interface Exercise {
   solution: string;
   source: 'bank' | 'ai';
   createdAt?: string;
+  /** Expected numbers for instant grading (any order). Kept secret like the answer. */
+  numeric?: number[];
+  /** 0 = exact match; otherwise relative tolerance (with a small absolute slack for rounding). */
+  tol?: number;
+}
+
+/** Pulls the numbers out of a typed answer: "x = 2,5; y = -3/4" -> [2.5, -0.75]. */
+export function extractNumbers(text: string): number[] {
+  const t = text
+    .replace(/\u2212/g, '-')
+    .replace(/[A-Za-z]+_?\{?\d+\}?/g, ' ')
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/(\d)\s*(?:\\cdot|\*|×|x)\s*10\s*\^\s*\{?\s*(-?\d+)\s*\}?/g, '$1e$2');
+  const out: number[] = [];
+  const re = /-?\d+(?:\.\d+)?(?:e-?\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?/gi;
+  for (const m of t.matchAll(re)) {
+    const [a, b] = m[0].split('/').map((x) => Number(x.trim()));
+    const v = b === undefined ? a : b ? a / b : NaN;
+    if (Number.isFinite(v)) out.push(v);
+  }
+  return out;
+}
+
+/** Instant grading for exercises with numeric answers: each expected value must appear among the typed numbers. */
+export function gradeNumeric(expected: number[], tol: number, typed: string): GradeResult {
+  const got = extractNumbers(typed);
+  if (got.length > Math.max(expected.length * 3, expected.length + 4)) {
+    return { score: 0, verdict: 'incorrect', summary: 'Bài làm có quá nhiều số. Chỉ ghi các đáp số, cách nhau bằng dấu chấm phẩy.', finalAnswerCorrect: false, steps: [], advice: '' };
+  }
+  const used = new Set<number>();
+  const close = (a: number, b: number) => (tol === 0 ? Math.abs(a - b) < 1e-9 : Math.abs(a - b) <= Math.max(tol * Math.abs(b), 0.005 + 1e-9));
+  let hit = 0;
+  for (const e of expected) {
+    const i = got.findIndex((g, k) => !used.has(k) && close(g, e));
+    if (i >= 0) {
+      used.add(i);
+      hit++;
+    }
+  }
+  const score = Math.round((hit / expected.length) * 20) / 2;
+  const verdict = hit === expected.length ? 'correct' : hit ? 'partial' : 'incorrect';
+  return {
+    score,
+    verdict,
+    summary:
+      verdict === 'correct'
+        ? 'Đáp số chính xác.'
+        : got.length === 0
+          ? 'Không đọc được số nào trong bài làm. Hãy ghi đáp số, nhiều đáp số cách nhau bằng dấu chấm phẩy.'
+          : `Đúng ${hit}/${expected.length} đáp số.`,
+    finalAnswerCorrect: verdict === 'correct',
+    steps: [],
+    advice: verdict === 'correct' ? '' : 'Xem lại lời giải tham khảo bên dưới, kiểm tra đơn vị và cách làm tròn.',
+  };
 }
 
 export interface GradeResult {
@@ -78,8 +132,8 @@ function langName(lang: unknown): string {
 }
 
 export function publicExercise(e: Exercise) {
-  const { answer: _a, solution: _s, ...rest } = e;
-  return rest;
+  const { answer: _a, solution: _s, numeric, tol: _t, ...rest } = e;
+  return { ...rest, ...(numeric ? { quick: numeric.length } : {}) };
 }
 
 /** Keeps the model's grade inside the expected ranges. */
@@ -114,8 +168,10 @@ export class ExerciseHub {
   constructor(dataDir: string, store: AccountStore, options: ExerciseHubOptions) {
     this.store = store;
     this.options = options;
-    const raw = JSON.parse(fs.readFileSync(path.join(HERE, 'exercise-bank.json'), 'utf-8')) as Array<Omit<Exercise, 'source'>>;
-    this.bank = raw.map((e) => ({ ...e, source: 'bank' as const }));
+    const files = fs.readdirSync(HERE).filter((f) => /^exercise-bank(-\d+)?\.json$/.test(f)).sort();
+    this.bank = files.flatMap((f) =>
+      (JSON.parse(fs.readFileSync(path.join(HERE, f), 'utf-8')) as Array<Omit<Exercise, 'source'>>).map((e) => ({ ...e, source: 'bank' as const }))
+    );
     this.aiFile = path.join(dataDir, 'exercises-ai.json');
     this.aiItems = readJson<Exercise[]>(this.aiFile, []);
     this.lectureFile = path.join(dataDir, 'exercises-lecture.json');
@@ -142,9 +198,9 @@ export class ExerciseHub {
     return this.store.resolveToken(bearer(req))?.user ?? null;
   }
 
-  private throttle(key: string): number {
+  private throttle(key: string, gap = GAP_MS): number {
     const last = this.last.get(key) ?? 0;
-    const wait = GAP_MS - (Date.now() - last);
+    const wait = gap - (Date.now() - last);
     if (wait > 0) return wait;
     this.last.set(key, Date.now());
     if (this.last.size > 5000) this.last.clear();
@@ -227,11 +283,21 @@ export class ExerciseHub {
     });
 
     app.post('/api/exercise/grade', async (req, res) => {
-      if (!this.options.ai) return void res.status(503).json({ error: 'ai_unavailable' });
       const body = (req.body ?? {}) as Record<string, unknown>;
       const ex = this.find(str(body.id, 40));
       if (!ex) return void res.status(404).json({ error: 'not_found' });
       const answer = str(body.answer, 8000);
+      if (ex.numeric?.length && answer && !body.imageDataUrl) {
+        const user = this.userOf(req, res);
+        const wait = this.throttle(`quick|${user?.id ?? res.locals.adminVisitorId ?? req.ip}`, 1500);
+        if (wait) return void res.status(429).json({ error: 'rate_limited', retryAfterMs: wait });
+        const grade = gradeNumeric(ex.numeric, ex.tol ?? 0.01, answer);
+        let gained = 0;
+        let best = grade.score;
+        if (user) ({ gained, best } = this.options.recordScore(user.id, ex.id, ex.subject, grade.score, grade.finalAnswerCorrect));
+        return void res.json({ grade, gained, best, answer: ex.answer, solution: ex.solution, quick: true });
+      }
+      if (!this.options.ai) return void res.status(503).json({ error: 'ai_unavailable' });
       const imageDataUrl = typeof body.imageDataUrl === 'string' ? body.imageDataUrl : '';
       let image: { mimeType: string; data: string } | undefined;
       if (imageDataUrl) {

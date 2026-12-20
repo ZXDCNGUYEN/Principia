@@ -52,6 +52,7 @@ const ExamsView = lazy(() => import('./components/ExamsView'));
 const StudyRoomsView = lazy(() => import('./components/StudyRoomsView'));
 const ClassesView = lazy(() => import('./components/ClassesView'));
 const GuideView = lazy(() => import('./components/GuideView'));
+const GuidedTour = lazy(() => import('./components/GuidedTour'));
 const WelcomeCard = lazy(() => import('./components/GuideView').then((m) => ({ default: m.WelcomeCard })));
 
 import type { ExercisePreset } from './components/ExercisesView';
@@ -134,6 +135,7 @@ export default function App() {
   const [noticeDismissed, setNoticeDismissed] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -883,7 +885,7 @@ export default function App() {
           {activeView === 'rooms' && <StudyRoomsView roomId={subRoute ?? null} onOpen={(id) => navigate('rooms', id ?? undefined)} onOpenProblem={(id) => navigate('practice', id)} />}
           {activeView === 'contests' && <ContestsView contestId={subRoute} onOpen={(id) => navigate('contests', id)} onOpenProblem={(id) => navigate('practice', id)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'classes' && <ClassesView classId={subRoute} onOpen={(id) => navigate('classes', id)} onGo={(v, sub) => navigate(v as ActiveView, sub)} onOpenProfile={(u) => navigate('profile', u)} />}
-          {activeView === 'guide' && <GuideView onOpenPage={openPage} />}
+          {activeView === 'guide' && <GuideView onOpenPage={openPage} onStartTour={() => setTourOpen(true)} />}
           {lectureSubject && (
             <LectureView
               subject={lectureSubject}
@@ -958,7 +960,8 @@ export default function App() {
       <Suspense fallback={null}>
         <ChatWidget />
         <InstallBanner />
-        {!localStorage.getItem('principia_welcome_seen_v1') && <WelcomeCard onOpenGuide={() => navigate('guide')} />}
+        {!localStorage.getItem('principia_welcome_seen_v1') && <WelcomeCard onOpenGuide={() => navigate('guide')} onStartTour={() => setTourOpen(true)} />}
+        {tourOpen && <GuidedTour open={tourOpen} onClose={() => setTourOpen(false)} onOpenPage={openPage} />}
       </Suspense>
       <AuthModal />
     </div>

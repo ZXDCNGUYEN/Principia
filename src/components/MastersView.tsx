@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Crown, Medal, Trophy } from 'lucide-react';
 import { Avatar } from './Avatar';
-import { ratingColor, ratingTitle, useApi } from '../community/shared';
+import { RATING_STYLES, RatedName, rankOf, useApi, useRatingStyle, type RatingStyle } from '../community/shared';
 import { useI18n } from '../i18n/core';
 
 type Tab = 'all' | 'math' | 'physics' | 'chemistry' | 'cs' | 'code';
@@ -16,14 +16,6 @@ const TABS: Array<{ id: Tab; vi: string; en: string }> = [
   { id: 'code', vi: 'Thi code', en: 'Code contests' },
 ];
 const SUBJ_VI: Record<string, string> = { math: 'Toán', physics: 'Lý', chemistry: 'Hóa', cs: 'Tin', code: 'Code' };
-const TIERS: Array<[number, string, string, string]> = [
-  [2100, 'Đại kiện tướng', 'Grandmaster', 'bg-rose-500'],
-  [1900, 'Kiện tướng', 'Master', 'bg-violet-500'],
-  [1600, 'Chuyên gia', 'Expert', 'bg-blue-500'],
-  [1400, 'Thành thạo', 'Specialist', 'bg-cyan-500'],
-  [1200, 'Học viên', 'Pupil', 'bg-emerald-500'],
-  [0, 'Tân binh', 'Newbie', 'bg-slate-400'],
-];
 const HIGH = 1600;
 
 export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; onOpenContests: () => void }> = ({ onOpenProfile, onOpenContests }) => {
@@ -34,6 +26,9 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
   const [highOnly, setHighOnly] = useState(true);
   const [data, setData] = useState<{ rows: Row[]; total: number } | null>(null);
   const [err, setErr] = useState(false);
+  const [style, setStyle] = useRatingStyle();
+  const tiers = RATING_STYLES[style].tiers;
+  const tierName = (r: number) => { const t = rankOf(r, style); return vi ? t.vi : t.en; };
 
   useEffect(() => {
     setData(null);
@@ -58,11 +53,37 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
             : 'The highest-rated players. Knowledge rating comes from the division contests of each subject (starts at 1200); code rating from programming contests (starts at 1500).'}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {TIERS.map(([min, tv, te, dot]) => (
-            <span key={min} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs"><span className={`h-2 w-2 rounded-full ${dot}`} />{vi ? tv : te} {min > 0 ? `${min}+` : ''}</span>
+          {[...tiers].reverse().map((t) => (
+            <span key={t.min} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs"><span className={`h-2 w-2 rounded-full ${t.dot}`} />{vi ? t.vi : t.en} {Number.isFinite(t.min) ? `${t.min}+` : ''}</span>
+          ))}
+        </div>
+        <div className="mt-4 inline-flex rounded-xl bg-white/10 p-1" role="group" aria-label={vi ? 'Kiểu xếp hạng' : 'Rank style'}>
+          {(Object.keys(RATING_STYLES) as RatingStyle[]).map((k) => (
+            <button key={k} type="button" aria-pressed={style === k} onClick={() => setStyle(k)}
+              className={`rounded-lg px-3 py-1 text-xs font-semibold ${style === k ? 'bg-white text-slate-900' : 'text-white/80 hover:text-white'}`}>
+              {vi ? `Kiểu ${RATING_STYLES[k].label}` : `${RATING_STYLES[k].label} style`}
+            </button>
           ))}
         </div>
       </header>
+
+      {data && data.rows.length > 0 && (
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4" aria-label={vi ? 'Phân bố rating' : 'Rating distribution'}>
+          <h2 className="text-sm font-semibold text-slate-800">{vi ? 'Phân bố rating' : 'Rating distribution'}</h2>
+          <div className="mt-3 flex h-28 items-end gap-1">
+            {(() => {
+              const lo = 800, step = 100, n = 24;
+              const bins = Array.from({ length: n }, (_, i) => data.rows.filter((r) => { const b = Math.min(n - 1, Math.max(0, Math.floor((r.rating - lo) / step))); return b === i; }).length);
+              const max = Math.max(1, ...bins);
+              return bins.map((c, i) => {
+                const from = lo + i * step;
+                return <div key={i} title={`${from}–${from + step - 1}: ${c}`} className={`flex-1 rounded-t ${rankOf(from, style).dot}`} style={{ height: `${Math.max(c ? 6 : 2, (c / max) * 100)}%`, opacity: c ? 1 : 0.25 }} />;
+              });
+            })()}
+          </div>
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500"><span>800</span><span>1600</span><span>2400</span><span>3200</span></div>
+        </section>
+      )}
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {TABS.map((t) => (
@@ -103,9 +124,9 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
               <button key={r.username} type="button" onClick={() => onOpenProfile(r.username)} className="flex flex-col items-center text-center">
                 {i === 0 && <Crown className="mb-1 h-6 w-6 text-amber-400" aria-hidden="true" />}
                 <Avatar name={r.displayName} imageUrl={r.avatarDataUrl || undefined} color={r.avatarColor || undefined} size={i === 0 ? 64 : 52} />
-                <span className="mt-2 max-w-full truncate text-sm font-semibold text-slate-900">{r.displayName}</span>
-                <span className={`text-sm font-bold ${ratingColor(r.rating)}`}>{r.rating}</span>
-                <span className="text-[11px] text-slate-500">{ratingTitle(r.rating, vi)}</span>
+                <RatedName name={r.displayName} rating={r.rating} style={style} className="mt-2 max-w-full truncate text-sm" />
+                <span className={`text-sm font-bold ${rankOf(r.rating, style).text}`}>{r.rating}</span>
+                <span className="text-[11px] text-slate-500">{tierName(r.rating)}</span>
                 <div className={`mt-2 flex w-full items-start justify-center rounded-t-2xl bg-gradient-to-b from-slate-100 to-slate-50 pt-3 ring-1 ring-slate-200 ${h}`}>
                   <Medal className={`h-8 w-8 ${medal}`} aria-label={`#${r.rank}`} />
                 </div>
@@ -128,12 +149,12 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
                   <td className="px-4 py-2">
                     <button type="button" onClick={() => onOpenProfile(r.username)} className="inline-flex items-center gap-2 hover:text-blue-700">
                       <Avatar name={r.displayName} imageUrl={r.avatarDataUrl || undefined} color={r.avatarColor || undefined} size={26} />
-                      <span className="font-medium">{r.displayName}</span>
+                      <RatedName name={r.displayName} rating={r.rating} style={style} />
                       {r.school && <span className="hidden text-xs text-slate-500 sm:inline">· {r.school}</span>}
                     </button>
                   </td>
-                  <td className={`px-4 py-2 font-semibold ${ratingColor(r.rating)}`}>{ratingTitle(r.rating, vi)}{tab === 'all' && <span className="ml-1 text-xs font-normal text-slate-500">({SUBJ_VI[r.subject] ?? r.subject})</span>}</td>
-                  <td className={`px-4 py-2 font-mono font-bold ${ratingColor(r.rating)}`}>{r.rating}</td>
+                  <td className={`px-4 py-2 font-semibold ${rankOf(r.rating, style).text}`}>{tierName(r.rating)}{tab === 'all' && <span className="ml-1 text-xs font-normal text-slate-500">({SUBJ_VI[r.subject] ?? r.subject})</span>}</td>
+                  <td className={`px-4 py-2 font-mono font-bold ${rankOf(r.rating, style).text}`}>{r.rating}</td>
                   <td className="px-4 py-2 text-slate-600">{r.contests}</td>
                 </tr>
               ))}

@@ -187,6 +187,8 @@ export interface ExerciseItem {
   title: string;
   statement: string;
   source: 'bank' | 'ai';
+  /** Number of expected numeric answers: graded instantly without AI. */
+  quick?: number;
 }
 
 export interface ExerciseGrade {
@@ -209,7 +211,7 @@ export const exerciseApi = {
   generate: (body: { subject: ExSubject; track: ExTrack; grade?: number; topic?: string; level?: number; lang?: string }) =>
     call<{ exercise: ExerciseItem }>('/api/exercise/generate', { method: 'POST', body }),
   grade: (body: { id: string; answer: string; imageDataUrl?: string; lang?: string }) =>
-    call<{ grade: ExerciseGrade; gained: number; best: number; answer: string; solution: string }>('/api/exercise/grade', { method: 'POST', body }),
+    call<{ grade: ExerciseGrade; gained: number; best: number; answer: string; solution: string; quick?: boolean }>('/api/exercise/grade', { method: 'POST', body }),
 };
 
 /* ---------------------------- Test generator ---------------------------- */

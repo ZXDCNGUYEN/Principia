@@ -27,6 +27,13 @@ const S = {
     allGrades: 'Mọi lớp',
     grade: 'Lớp {g}',
     tabBank: 'Ngân hàng bài',
+    quick: 'Chấm ngay',
+    quickPh: 'Ghi đáp số. Nhiều đáp số thì cách nhau bằng dấu chấm phẩy, ví dụ: 12; 840. Dấu thập phân dùng dấu phẩy hoặc dấu chấm đều được.',
+    quickNote: 'Bài này chấm tự động theo đáp số, không cần AI.',
+    searchBank: 'Tìm bài…',
+    allTopics: 'Mọi chủ đề',
+    more: 'Xem thêm {n} bài',
+    count: '{n} bài',
     tabAi: 'Gia sư ra bài mới',
     tabWeb: 'Nguồn bài trên mạng',
     noBank: 'Chưa có bài trong mục này. Hãy thử "Gia sư ra bài mới".',
@@ -73,6 +80,13 @@ const S = {
     allGrades: 'All grades',
     grade: 'Grade {g}',
     tabBank: 'Problem bank',
+    quick: 'Instant',
+    quickPh: 'Type the answer. Separate several answers with semicolons, e.g. 12; 840.',
+    quickNote: 'This problem is graded instantly from the final answer, no AI needed.',
+    searchBank: 'Search…',
+    allTopics: 'All topics',
+    more: 'Show {n} more',
+    count: '{n} problems',
     tabAi: 'New problem from the tutor',
     tabWeb: 'Online sources',
     noBank: 'No problems here yet. Try “New problem from the tutor”.',
@@ -200,10 +214,24 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
     };
   }, [subject, track]);
 
-  const bankShown = useMemo(
+  const [bankTopic, setBankTopic] = useState('all');
+  const [bankQ, setBankQ] = useState('');
+  const [bankN, setBankN] = useState(60);
+  const bankByGrade = useMemo(
     () => (bank ?? []).filter((e) => track === 'chuyen' || !grade || e.grade === grade).sort((a, b) => (a.grade ?? 0) - (b.grade ?? 0)),
     [bank, grade, track]
   );
+  const bankTopics = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const e of bankByGrade) c.set(e.topic, (c.get(e.topic) ?? 0) + 1);
+    return [...c.entries()].sort((a, b) => b[1] - a[1]);
+  }, [bankByGrade]);
+  const bankShown = useMemo(() => {
+    const q = bankQ.trim().toLowerCase();
+    return bankByGrade.filter((e) => (bankTopic === 'all' || e.topic === bankTopic) && (!q || e.title.toLowerCase().includes(q) || e.topic.toLowerCase().includes(q)));
+  }, [bankByGrade, bankTopic, bankQ]);
+  useEffect(() => setBankN(60), [bankTopic, bankQ, grade, subject, track]);
+  useEffect(() => setBankTopic('all'), [subject, track, grade]);
 
   const open = (e: ExerciseItem) => {
     setCurrent(e);
@@ -251,7 +279,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-xs font-semibold ${active ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'}`;
 
-  const list = tab === 'ai' ? aiItems : bankShown;
+  const list = tab === 'ai' ? aiItems : bankShown.slice(0, bankN);
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6">
@@ -364,6 +392,30 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
               ))}
             </div>
           ) : (
+            <>
+            {tab === 'bank' && bank && bankByGrade.length > 0 && (
+              <div className="space-y-2">
+                <input
+                  type="search"
+                  value={bankQ}
+                  onChange={(e) => setBankQ(e.target.value)}
+                  placeholder={s.searchBank}
+                  aria-label={s.searchBank}
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
+                />
+                <div className="flex items-center gap-2">
+                  <select value={bankTopic} onChange={(e) => setBankTopic(e.target.value)} aria-label={s.allTopics} className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700">
+                    <option value="all">{s.allTopics}</option>
+                    {bankTopics.map(([k, n]) => (
+                      <option key={k} value={k}>
+                        {k} ({n})
+                      </option>
+                    ))}
+                  </select>
+                  <span className="shrink-0 text-xs text-slate-500">{s.count.replace('{n}', String(bankShown.length))}</span>
+                </div>
+              </div>
+            )}
             <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               {tab === 'bank' && !bank && (
                 <li className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500">
@@ -379,11 +431,20 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
                       {e.grade ? `${s.grade.replace('{g}', String(e.grade))} · ` : ''}
                       {e.topic} · {s.levelTag[e.level - 1]}
                       {e.source === 'ai' ? ` · ${s.ai}` : ''}
+                      {e.quick ? <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-px font-semibold text-emerald-700 ring-1 ring-emerald-200">{s.quick}</span> : null}
                     </span>
                   </button>
                 </li>
               ))}
+              {tab === 'bank' && bankShown.length > bankN && (
+                <li className="border-t border-slate-100">
+                  <button type="button" onClick={() => setBankN((x) => x + 100)} className="w-full px-4 py-3 text-center text-sm font-semibold text-blue-700 hover:bg-blue-50">
+                    {s.more.replace('{n}', String(Math.min(100, bankShown.length - bankN)))}
+                  </button>
+                </li>
+              )}
             </ul>
+            </>
           )}
         </aside>
 
@@ -403,6 +464,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
                 </p>
                 <h2 className="mt-1 text-xl font-semibold text-slate-950">{current.title}</h2>
                 <MathText text={current.statement} className="mt-3 block text-[15px] leading-relaxed text-slate-800" />
+                {current.quick ? <p className="mt-3 text-xs font-medium text-emerald-700">{s.quickNote}</p> : null}
               </article>
 
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -430,7 +492,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
                     }}
                   />
                 </div>
-                <textarea value={work} onChange={(e) => setWork(e.target.value)} placeholder={s.workPh} aria-label={s.yourWork} className="block h-52 w-full resize-y p-4 text-sm leading-6 text-slate-800 focus:outline-none" />
+                <textarea value={work} onChange={(e) => setWork(e.target.value)} placeholder={current.quick ? s.quickPh : s.workPh} aria-label={s.yourWork} className={`block ${current.quick ? 'h-24' : 'h-52'} w-full resize-y p-4 text-sm leading-6 text-slate-800 focus:outline-none`} />
                 {work.includes('$') && (
                   <div className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-sm">
                     <MathText text={work} />

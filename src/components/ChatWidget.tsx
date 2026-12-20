@@ -196,6 +196,7 @@ export const ChatWidget: React.FC = () => {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={s.open}
+        data-tour="chat"
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-blue-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-900/20 transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300"
       >
         <MessagesSquare className="h-5 w-5" aria-hidden="true" />

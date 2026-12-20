@@ -6436,5 +6436,3026 @@
    "a": 1,
    "e": "Số tự nhiên nhỏ nhất không có trong tập."
   }
+ ],
+ "expected-value-dp": [
+  {
+   "q": "Tung đồng xu cân đối đến khi được mặt ngửa. Kỳ vọng số lần tung là?",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "a": 1,
+   "e": "Phân phối hình học với p = 1/2 có kỳ vọng 1/p = 2."
+  },
+  {
+   "q": "Tính chất $E[X+Y] = E[X] + E[Y]$ đúng khi nào?",
+   "o": [
+    "Chỉ khi X, Y độc lập",
+    "Luôn luôn",
+    "Chỉ khi X, Y cùng phân phối",
+    "Chỉ khi X, Y không âm"
+   ],
+   "a": 1,
+   "e": "Tuyến tính của kỳ vọng đúng với mọi biến ngẫu nhiên."
+  },
+  {
+   "q": "Kỳ vọng số điểm bất động của một hoán vị ngẫu nhiên n phần tử là?",
+   "o": [
+    "0",
+    "1",
+    "n/2",
+    "ln n"
+   ],
+   "a": 1,
+   "e": "Tổng n biến chỉ thị, mỗi biến có xác suất 1/n."
+  },
+  {
+   "q": "Gieo xúc xắc đến khi thấy đủ 6 mặt. Kỳ vọng số lần gieo xấp xỉ?",
+   "o": [
+    "6",
+    "10",
+    "14,7",
+    "36"
+   ],
+   "a": 2,
+   "e": "6·(1 + 1/2 + ... + 1/6) ≈ 14,7."
+  },
+  {
+   "q": "Với X nguyên không âm, công thức nào đúng?",
+   "o": [
+    "E[X] = Σ P(X = k)",
+    "E[X] = Σ_{k≥1} P(X ≥ k)",
+    "E[X] = max P(X = k)",
+    "E[X] = P(X ≥ 1)"
+   ],
+   "a": 1,
+   "e": "Mỗi giá trị x được đếm đúng x lần trong tổng các P(X ≥ k)."
+  }
+ ],
+ "li-chao-tree": [
+  {
+   "q": "Hai đường thẳng phân biệt cắt nhau tối đa bao nhiêu lần?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "Vô số"
+   ],
+   "a": 1,
+   "e": "Đây là lý do đường bị đẩy xuống chỉ cần đi vào một nửa."
+  },
+  {
+   "q": "Độ phức tạp của một thao tác thêm đường vào cây Li Chao trên miền C là?",
+   "o": [
+    "O(1)",
+    "O(log C)",
+    "O(C)",
+    "O(log² C)"
+   ],
+   "a": 1,
+   "e": "Mỗi lần chỉ đi xuống một nhánh."
+  },
+  {
+   "q": "Mỗi nút của cây Li Chao lưu gì?",
+   "o": [
+    "Mọi đường đi qua đoạn",
+    "Một đường thắng tại điểm giữa đoạn",
+    "Bao lồi các đường",
+    "Giá trị min của đoạn"
+   ],
+   "a": 1,
+   "e": "Mỗi nút chỉ giữ một đường."
+  },
+  {
+   "q": "Thêm một đoạn thẳng (chỉ có hiệu lực trên [a, b]) tốn bao nhiêu?",
+   "o": [
+    "O(log C)",
+    "O(log² C)",
+    "O(C)",
+    "O(1)"
+   ],
+   "a": 1,
+   "e": "Tách thành O(log C) nút, mỗi nút O(log C)."
+  },
+  {
+   "q": "Li Chao hơn CHT kiểu deque ở điểm nào?",
+   "o": [
+    "Nhanh hơn O(1)",
+    "Không cần hệ số góc hay truy vấn đơn điệu",
+    "Dùng ít bộ nhớ hơn",
+    "Hỗ trợ xoá đường"
+   ],
+   "a": 1,
+   "e": "CHT deque cần tính đơn điệu; Li Chao thì không."
+  }
+ ],
+ "slope-trick": [
+  {
+   "q": "Slope trick áp dụng cho loại hàm nào?",
+   "o": [
+    "Hàm bất kỳ",
+    "Hàm lồi tuyến tính từng khúc",
+    "Hàm bậc hai",
+    "Hàm tuần hoàn"
+   ],
+   "a": 1,
+   "e": "Hàm được biểu diễn qua các điểm gãy."
+  },
+  {
+   "q": "Lấy min tiền tố g(x) = min_{y ≤ x} f(y) tương ứng thao tác nào?",
+   "o": [
+    "Xoá hết heap trái",
+    "Xoá hết heap phải",
+    "Đảo hai heap",
+    "Cộng hằng số"
+   ],
+   "a": 1,
+   "e": "Phần bên phải điểm cực tiểu thành nằm ngang."
+  },
+  {
+   "q": "Hàm |x − a| có hệ số góc đổi thế nào tại a?",
+   "o": [
+    "Từ 0 sang 1",
+    "Từ −1 sang +1",
+    "Từ +1 sang −1",
+    "Không đổi"
+   ],
+   "a": 1,
+   "e": "Hệ số góc tăng 2 tại a."
+  },
+  {
+   "q": "Bài \"biến dãy thành không giảm với ít thao tác ±1 nhất\" có độ phức tạp?",
+   "o": [
+    "O(n²)",
+    "O(n log n)",
+    "O(n)",
+    "O(n log² n)"
+   ],
+   "a": 1,
+   "e": "Mỗi phần tử một vài thao tác heap."
+  },
+  {
+   "q": "Muốn dãy tăng ngặt thì biến đổi thế nào trước khi áp dụng?",
+   "o": [
+    "Thay a_i bằng a_i + i",
+    "Thay a_i bằng a_i − i",
+    "Sắp xếp dãy",
+    "Đảo ngược dãy"
+   ],
+   "a": 1,
+   "e": "a_i < a_{i+1} ⇔ a_i − i ≤ a_{i+1} − (i+1)."
+  }
+ ],
+ "open-close-interval-dp": [
+  {
+   "q": "Bước đầu tiên của DP mở/đóng khoảng thường là gì?",
+   "o": [
+    "Xây cây phân đoạn",
+    "Sắp xếp các phần tử theo giá trị",
+    "Nén tọa độ theo chỉ số",
+    "Đảo ngược mảng"
+   ],
+   "a": 1,
+   "e": "Duyệt theo giá trị để chi phí cộng dần."
+  },
+  {
+   "q": "Khi đi từ a_i sang a_{i+1} với j nhóm đang mở, chi phí tăng bao nhiêu?",
+   "o": [
+    "a_{i+1} − a_i",
+    "j·(a_{i+1} − a_i)",
+    "j",
+    "0"
+   ],
+   "a": 1,
+   "e": "Mỗi nhóm đang mở kéo dài thêm một bước."
+  },
+  {
+   "q": "Phần tử gia nhập và đóng một nhóm: có bao nhiêu cách khi đang có j nhóm mở?",
+   "o": [
+    "1",
+    "j",
+    "j + 1",
+    "2j"
+   ],
+   "a": 1,
+   "e": "Chọn một trong j nhóm."
+  },
+  {
+   "q": "Đáp án cuối lấy ở trạng thái nào?",
+   "o": [
+    "j = 1",
+    "j = 0 (không nhóm nào còn mở)",
+    "j = n",
+    "Mọi j"
+   ],
+   "a": 1,
+   "e": "Mọi nhóm phải đã đóng."
+  },
+  {
+   "q": "Độ phức tạp của bài chia nhóm mẫu là?",
+   "o": [
+    "O(n K)",
+    "O(n² K)",
+    "O(n³ K)",
+    "O(2ⁿ)"
+   ],
+   "a": 1,
+   "e": "Ba chiều i, j, k với chuyển trạng thái O(1)."
+  }
+ ],
+ "broken-profile-dp": [
+  {
+   "q": "Broken profile DP phù hợp với lưới có đặc điểm gì?",
+   "o": [
+    "Cả hai chiều lớn",
+    "Một chiều nhỏ (≤ 10–12)",
+    "Lưới vuông",
+    "Không có ô cấm"
+   ],
+   "a": 1,
+   "e": "Trạng thái có 2^n với n là chiều nhỏ."
+  },
+  {
+   "q": "Độ phức tạp đếm cách lát domino lưới n × m bằng broken profile là?",
+   "o": [
+    "O(n m 2ⁿ)",
+    "O(m 4ⁿ)",
+    "O(2^{nm})",
+    "O(n m)"
+   ],
+   "a": 0,
+   "e": "Mỗi ô duyệt 2^n trạng thái."
+  },
+  {
+   "q": "Bit i của mask bằng 1 có nghĩa là?",
+   "o": [
+    "Ô ở hàng i trên đường viền đã bị chiếm",
+    "Ô là ô cấm",
+    "Đặt domino dọc",
+    "Hàng i đã lát xong"
+   ],
+   "a": 0,
+   "e": "Mask mô tả các ô của đường viền."
+  },
+  {
+   "q": "Lưới 2 × n lát domino có số cách bằng?",
+   "o": [
+    "2ⁿ",
+    "Số Fibonacci",
+    "n!",
+    "Số Catalan"
+   ],
+   "a": 1,
+   "e": "f(n) = f(n−1) + f(n−2)."
+  },
+  {
+   "q": "Đặt domino ngang ở ô (i, c) làm gì với mask?",
+   "o": [
+    "Bật bit i",
+    "Bật bit i + 1",
+    "Xoá bit i",
+    "Không đổi"
+   ],
+   "a": 0,
+   "e": "Ô (i, c+1) bị chiếm."
+  }
+ ],
+ "dfs-tree": [
+  {
+   "q": "Trên đồ thị vô hướng, cây DFS có thể có loại cạnh nào ngoài cạnh cây?",
+   "o": [
+    "Cạnh ngang",
+    "Cạnh ngược",
+    "Cạnh xuôi và cạnh ngang",
+    "Không có"
+   ],
+   "a": 1,
+   "e": "Chỉ có cạnh ngược."
+  },
+  {
+   "q": "Cạnh cây (p, v) là cầu khi nào?",
+   "o": [
+    "Khi v là lá",
+    "Khi không có cạnh ngược từ cây con v vượt lên trên v",
+    "Khi p là gốc",
+    "Khi deg(v) = 1"
+   ],
+   "a": 1,
+   "e": "Không có đường vòng thay thế."
+  },
+  {
+   "q": "Mỗi cạnh ngược tạo ra bao nhiêu chu trình cơ sở?",
+   "o": [
+    "0",
+    "1",
+    "2",
+    "Tùy đồ thị"
+   ],
+   "a": 1,
+   "e": "Cạnh ngược cộng đường trên cây."
+  },
+  {
+   "q": "Định lý Robbins: đồ thị vô hướng định hướng được thành liên thông mạnh khi?",
+   "o": [
+    "Có chu trình Euler",
+    "Liên thông và không có cầu",
+    "Là cây",
+    "Mọi đỉnh bậc chẵn"
+   ],
+   "a": 1,
+   "e": "Định hướng cạnh cây đi xuống, cạnh ngược đi lên."
+  },
+  {
+   "q": "Chu trình lẻ được phát hiện từ cạnh ngược (u, a) khi?",
+   "o": [
+    "dep[u] − dep[a] lẻ",
+    "dep[u] − dep[a] chẵn",
+    "u là lá",
+    "a là gốc"
+   ],
+   "a": 1,
+   "e": "Chu trình có độ dài dep[u] − dep[a] + 1."
+  }
+ ],
+ "planar-graphs": [
+  {
+   "q": "Công thức Euler cho đồ thị phẳng liên thông là?",
+   "o": [
+    "V + E − F = 2",
+    "V − E + F = 2",
+    "V − E − F = 0",
+    "E = V − 1"
+   ],
+   "a": 1,
+   "e": "V − E + F = 2."
+  },
+  {
+   "q": "Đồ thị phẳng đơn với V ≥ 3 có tối đa bao nhiêu cạnh?",
+   "o": [
+    "2V − 4",
+    "3V − 6",
+    "V²/4",
+    "V − 1"
+   ],
+   "a": 1,
+   "e": "Từ 3F ≤ 2E."
+  },
+  {
+   "q": "Đồ thị nào KHÔNG phẳng?",
+   "o": [
+    "K₄",
+    "K₅",
+    "Cây bất kỳ",
+    "Chu trình C₁₀"
+   ],
+   "a": 1,
+   "e": "K₅ có 10 cạnh > 3·5 − 6 = 9."
+  },
+  {
+   "q": "Lát cắt nhỏ nhất s–t trên lưới phẳng có thể tính bằng?",
+   "o": [
+    "DFS",
+    "Đường đi ngắn nhất trên đồ thị đối ngẫu",
+    "Kruskal",
+    "Sắp xếp tô-pô"
+   ],
+   "a": 1,
+   "e": "Lát cắt trên đồ thị phẳng tương ứng đường đi trên đối ngẫu."
+  },
+  {
+   "q": "Mọi đồ thị phẳng luôn có một đỉnh bậc tối đa?",
+   "o": [
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "a": 2,
+   "e": "Vì E ≤ 3V − 6, bậc trung bình < 6."
+  }
+ ],
+ "heuristics": [
+  {
+   "q": "Nhược điểm chính của leo đồi là?",
+   "o": [
+    "Quá chậm",
+    "Dễ kẹt ở cực trị địa phương",
+    "Không dùng được với số thực",
+    "Cần nhiều bộ nhớ"
+   ],
+   "a": 1,
+   "e": "Chỉ nhận bước không làm xấu đi."
+  },
+  {
+   "q": "Trong ủ nhiệt, bước làm điểm giảm Δ < 0 được nhận với xác suất?",
+   "o": [
+    "0",
+    "e^{Δ/T}",
+    "1/2",
+    "Δ/T"
+   ],
+   "a": 1,
+   "e": "Nhiệt độ cao thì dễ nhận hơn."
+  },
+  {
+   "q": "Beam search với độ rộng B = 1 tương đương?",
+   "o": [
+    "Duyệt toàn bộ",
+    "Tham lam",
+    "BFS",
+    "Quy hoạch động"
+   ],
+   "a": 1,
+   "e": "Mỗi tầng chỉ giữ một trạng thái tốt nhất."
+  },
+  {
+   "q": "Yếu tố quan trọng nhất để ủ nhiệt hiệu quả thường là?",
+   "o": [
+    "Dùng double thay vì float",
+    "Tính chênh lệch điểm Δ thật nhanh để lặp được nhiều lần",
+    "Dùng đệ quy",
+    "In kết quả sớm"
+   ],
+   "a": 1,
+   "e": "Nhiều vòng lặp hơn cho kết quả tốt hơn."
+  },
+  {
+   "q": "Cuộc thi nào nổi tiếng với các bài heuristic?",
+   "o": [
+    "ICPC World Finals",
+    "AtCoder Heuristic Contest",
+    "Codeforces Div 3",
+    "LeetCode Weekly"
+   ],
+   "a": 1,
+   "e": "AHC chấm điểm theo chất lượng lời giải."
+  }
+ ],
+ "communication-problems": [
+  {
+   "q": "Muốn phân biệt N trường hợp cần ít nhất bao nhiêu bit?",
+   "o": [
+    "N",
+    "⌈log₂ N⌉",
+    "√N",
+    "N/2"
+   ],
+   "a": 1,
+   "e": "Mỗi bit nhân đôi số trường hợp."
+  },
+  {
+   "q": "Vì sao gửi hiệu khoảng cách giữa hai đỉnh kề nhau tiết kiệm bit?",
+   "o": [
+    "Hiệu luôn bằng 0",
+    "Hiệu chỉ thuộc {−1, 0, 1}",
+    "Không cần gửi",
+    "Hiệu luôn dương"
+   ],
+   "a": 1,
+   "e": "Chỉ có 3 khả năng."
+  },
+  {
+   "q": "Gộp 3 giá trị cơ số 3 cần bao nhiêu bit?",
+   "o": [
+    "3",
+    "5",
+    "6",
+    "9"
+   ],
+   "a": 1,
+   "e": "27 ≤ 32 = 2⁵."
+  },
+  {
+   "q": "Bài giao tiếp xuất hiện ở kỳ thi nào?",
+   "o": [
+    "Chỉ ICPC",
+    "IOI và JOI Spring Camp",
+    "Chỉ LeetCode",
+    "Không kỳ thi nào"
+   ],
+   "a": 1,
+   "e": "Ví dụ IOI 2010 Saveit, IOI 2024 Message."
+  },
+  {
+   "q": "Cách kiểm tra lời giải bài giao tiếp tốt nhất là?",
+   "o": [
+    "Chỉ nộp thử",
+    "Tự viết vòng mã hoá rồi giải mã trên nhiều test ngẫu nhiên",
+    "Đọc lại code",
+    "Chạy một test mẫu"
+   ],
+   "a": 1,
+   "e": "So sánh với dữ liệu gốc."
+  }
+ ],
+ "primality-factorization": [
+  {
+   "q": "Với n < 2⁶⁴, Miller–Rabin với 12 cơ sở nguyên tố đầu tiên cho kết quả?",
+   "o": [
+    "Xác suất đúng 50%",
+    "Chính xác hoàn toàn",
+    "Chỉ đúng với n lẻ",
+    "Sai với số Carmichael"
+   ],
+   "a": 1,
+   "e": "Bộ cơ sở này đã được kiểm chứng là đủ."
+  },
+  {
+   "q": "Pollard Rho tìm ước dựa trên hiện tượng nào?",
+   "o": [
+    "Định lý Fermat",
+    "Nghịch lý ngày sinh",
+    "Định lý Wilson",
+    "Sàng Eratosthenes"
+   ],
+   "a": 1,
+   "e": "Dãy theo modulo p lặp sau khoảng √p bước."
+  },
+  {
+   "q": "Độ phức tạp kỳ vọng của Pollard Rho là khoảng?",
+   "o": [
+    "O(√n)",
+    "O(n^{1/4})",
+    "O(log n)",
+    "O(n)"
+   ],
+   "a": 1,
+   "e": "√p với p ≤ √n."
+  },
+  {
+   "q": "Trong Miller–Rabin, viết n − 1 dưới dạng?",
+   "o": [
+    "2^s · d với d lẻ",
+    "p · q",
+    "d²",
+    "s! · d"
+   ],
+   "a": 0,
+   "e": "Tách hết thừa số 2."
+  },
+  {
+   "q": "Vì sao cần __uint128_t khi nhân modulo n ≤ 10¹⁸?",
+   "o": [
+    "Để in số lớn",
+    "Tích hai số 64 bit có thể tràn 64 bit",
+    "Để chia nhanh",
+    "Không cần thiết"
+   ],
+   "a": 1,
+   "e": "Tích tới 10³⁶."
+  }
+ ],
+ "montgomery-barrett": [
+  {
+   "q": "Vì sao phép % với số chia là biến lại chậm?",
+   "o": [
+    "Vì phải gọi hàm",
+    "Vì phép chia phần cứng tốn nhiều chu kỳ",
+    "Vì dùng bộ nhớ",
+    "Không chậm"
+   ],
+   "a": 1,
+   "e": "Phép chia chậm hơn phép nhân nhiều lần."
+  },
+  {
+   "q": "Nhân Montgomery yêu cầu điều kiện gì với n?",
+   "o": [
+    "n chẵn",
+    "n lẻ (gcd(R, n) = 1 với R lũy thừa 2)",
+    "n nguyên tố",
+    "n < 1000"
+   ],
+   "a": 1,
+   "e": "Cần nghịch đảo của n modulo R."
+  },
+  {
+   "q": "Barrett thay phép chia bằng?",
+   "o": [
+    "Phép trừ lặp",
+    "Nhân với nghịch đảo xấp xỉ rồi dịch bit",
+    "Tra bảng",
+    "Đệ quy"
+   ],
+   "a": 1,
+   "e": "q ≈ a · ⌊2⁶⁴/n⌋ / 2⁶⁴."
+  },
+  {
+   "q": "Khi modulo là hằng số biên dịch (constexpr), có cần cài Montgomery?",
+   "o": [
+    "Luôn cần",
+    "Thường không, trình biên dịch tự tối ưu",
+    "Bắt buộc với NTT",
+    "Chỉ khi modulo chẵn"
+   ],
+   "a": 1,
+   "e": "Compiler đã đổi phép chia hằng thành phép nhân."
+  },
+  {
+   "q": "Trong dạng Montgomery, số a được lưu là?",
+   "o": [
+    "a",
+    "a·R mod n",
+    "a/R",
+    "a²"
+   ],
+   "a": 1,
+   "e": "ā = aR mod n."
+  }
+ ],
+ "hungarian-assignment": [
+  {
+   "q": "Độ phức tạp của Hopcroft–Karp là?",
+   "o": [
+    "O(VE)",
+    "O(E√V)",
+    "O(V³)",
+    "O(E log V)"
+   ],
+   "a": 1,
+   "e": "O(√V) pha, mỗi pha O(E)."
+  },
+  {
+   "q": "Hungarian giải bài toán nào?",
+   "o": [
+    "Ghép cặp cực đại không trọng số",
+    "Phân công chi phí nhỏ nhất",
+    "Luồng cực đại",
+    "Cây khung"
+   ],
+   "a": 1,
+   "e": "Assignment problem."
+  },
+  {
+   "q": "Trong Hungarian, thế vị u, v luôn thỏa?",
+   "o": [
+    "u_i + v_j ≥ c_ij",
+    "u_i + v_j ≤ c_ij",
+    "u_i = v_j",
+    "u_i · v_j = c_ij"
+   ],
+   "a": 1,
+   "e": "Điều kiện khả thi của bài đối ngẫu."
+  },
+  {
+   "q": "Mỗi pha của Hopcroft–Karp tìm gì?",
+   "o": [
+    "Một đường tăng bất kỳ",
+    "Tập tối đa đường tăng ngắn nhất rời nhau",
+    "Chu trình âm",
+    "Lát cắt nhỏ nhất"
+   ],
+   "a": 1,
+   "e": "BFS phân tầng rồi DFS."
+  },
+  {
+   "q": "Độ phức tạp của Hungarian cho ma trận n × n là?",
+   "o": [
+    "O(n²)",
+    "O(n³)",
+    "O(n⁴)",
+    "O(2ⁿ)"
+   ],
+   "a": 1,
+   "e": "Bản cài với minv là O(n³)."
+  }
+ ],
+ "gomory-hu": [
+  {
+   "q": "Cây Gomory–Hu cần bao nhiêu lần chạy luồng cực đại?",
+   "o": [
+    "n²",
+    "n − 1",
+    "log n",
+    "m"
+   ],
+   "a": 1,
+   "e": "Mỗi đỉnh trừ gốc một lần."
+  },
+  {
+   "q": "Min-cut giữa s và t được đọc từ cây như thế nào?",
+   "o": [
+    "Tổng trọng số trên đường đi",
+    "Trọng số cạnh nhỏ nhất trên đường đi",
+    "Trọng số lớn nhất",
+    "Số cạnh trên đường đi"
+   ],
+   "a": 1,
+   "e": "Cạnh yếu nhất trên đường quyết định."
+  },
+  {
+   "q": "Cây Gomory–Hu áp dụng cho loại đồ thị nào?",
+   "o": [
+    "Có hướng",
+    "Vô hướng",
+    "DAG",
+    "Chỉ cây"
+   ],
+   "a": 1,
+   "e": "Định lý chỉ đúng với đồ thị vô hướng."
+  },
+  {
+   "q": "Tính tổng min-cut mọi cặp từ cây Gomory–Hu bằng kỹ thuật nào?",
+   "o": [
+    "Sắp cạnh giảm dần rồi gộp DSU",
+    "Floyd",
+    "Sắp xếp tô-pô",
+    "Chặt nhị phân"
+   ],
+   "a": 0,
+   "e": "Giống Kruskal, mỗi cạnh đóng góp w·a·b."
+  },
+  {
+   "q": "Trong thuật toán Gusfield, các luồng được chạy trên đồ thị nào?",
+   "o": [
+    "Đồ thị đã co",
+    "Đồ thị gốc",
+    "Cây hiện tại",
+    "Đồ thị đối ngẫu"
+   ],
+   "a": 1,
+   "e": "Gusfield không cần co đỉnh."
+  }
+ ],
+ "kd-tree": [
+  {
+   "q": "Cây K-D chia điểm tại mỗi nút theo?",
+   "o": [
+    "Giá trị trung bình",
+    "Trung vị theo một trục",
+    "Điểm đầu tiên",
+    "Ngẫu nhiên"
+   ],
+   "a": 1,
+   "e": "Trung vị giữ cây cân bằng."
+  },
+  {
+   "q": "Truy vấn hình chữ nhật trên cây K-D 2 chiều tốn khoảng?",
+   "o": [
+    "O(log n)",
+    "O(√n)",
+    "O(n)",
+    "O(1)"
+   ],
+   "a": 1,
+   "e": "O(n^{1−1/k}) với k = 2."
+  },
+  {
+   "q": "Hàm C++ nào giúp dựng cây K-D trong O(n log n)?",
+   "o": [
+    "sort",
+    "nth_element",
+    "lower_bound",
+    "unique"
+   ],
+   "a": 1,
+   "e": "Tìm trung vị trong O(n) trung bình."
+  },
+  {
+   "q": "Khi tìm điểm gần nhất, khi nào bỏ qua một nhánh?",
+   "o": [
+    "Khi nhánh rỗng",
+    "Khi khoảng cách tới hộp bao của nhánh ≥ kết quả hiện tại",
+    "Luôn bỏ nhánh phải",
+    "Không bao giờ"
+   ],
+   "a": 1,
+   "e": "Không thể có điểm tốt hơn trong nhánh đó."
+  },
+  {
+   "q": "Để thêm điểm động mà cây không lệch, thường làm gì?",
+   "o": [
+    "Không làm gì",
+    "Dựng lại cây con mất cân bằng",
+    "Xoay cây như AVL",
+    "Dùng hash"
+   ],
+   "a": 1,
+   "e": "Kỹ thuật scapegoat hoặc dựng lại định kỳ."
+  }
+ ],
+ "tree-isomorphism-advanced": [
+  {
+   "q": "Thuật toán AHU kiểm tra điều gì?",
+   "o": [
+    "Cây có cân bằng không",
+    "Hai cây có gốc có đẳng cấu không",
+    "Đường kính cây",
+    "LCA"
+   ],
+   "a": 1,
+   "e": "Gán mã theo tập mã của con."
+  },
+  {
+   "q": "Số cây gắn nhãn trên n đỉnh (định lý Cayley) là?",
+   "o": [
+    "n!",
+    "n^{n−2}",
+    "2ⁿ",
+    "Catalan(n)"
+   ],
+   "a": 1,
+   "e": "Qua song ánh với mã Prüfer."
+  },
+  {
+   "q": "Mã Prüfer của cây n đỉnh có độ dài?",
+   "o": [
+    "n",
+    "n − 1",
+    "n − 2",
+    "2n"
+   ],
+   "a": 2,
+   "e": "Xoá n − 2 lá."
+  },
+  {
+   "q": "Đỉnh có bậc d xuất hiện bao nhiêu lần trong mã Prüfer?",
+   "o": [
+    "d",
+    "d − 1",
+    "d + 1",
+    "1"
+   ],
+   "a": 1,
+   "e": "Mỗi lần xoá một lá kề nó, trừ lần cuối."
+  },
+  {
+   "q": "Định lý ma trận cây tính số cây khung bằng?",
+   "o": [
+    "Hạng ma trận kề",
+    "Định thức ma trận Laplace bỏ một hàng một cột",
+    "Trị riêng lớn nhất",
+    "Tổng bậc"
+   ],
+   "a": 1,
+   "e": "L = D − A."
+  }
+ ],
+ "exchange-argument": [
+  {
+   "q": "Lập luận hoán đổi so sánh điều gì?",
+   "o": [
+    "Hai phần tử bất kỳ",
+    "Hai phần tử kề nhau trong lời giải",
+    "Phần tử đầu và cuối",
+    "Mọi hoán vị"
+   ],
+   "a": 1,
+   "e": "Đổi chỗ hai phần tử kề nhau chỉ thay đổi ít số hạng."
+  },
+  {
+   "q": "Quy tắc Smith để tối thiểu Σ w_i C_i là sắp xếp theo?",
+   "o": [
+    "t tăng dần",
+    "w giảm dần",
+    "t/w tăng dần",
+    "t·w tăng dần"
+   ],
+   "a": 2,
+   "e": "Từ điều kiện w_b t_a < w_a t_b."
+  },
+  {
+   "q": "Ghép các số thành số lớn nhất: a đứng trước b khi?",
+   "o": [
+    "a > b",
+    "a + b > b + a (ghép xâu)",
+    "len(a) > len(b)",
+    "a < b"
+   ],
+   "a": 1,
+   "e": "So sánh hai cách ghép."
+  },
+  {
+   "q": "Vì sao nên dùng nhân chéo thay vì so sánh t_a/w_a < t_b/w_b?",
+   "o": [
+    "Nhanh hơn",
+    "Tránh sai số số thực",
+    "Bắt buộc",
+    "Để code ngắn"
+   ],
+   "a": 1,
+   "e": "Phép chia số thực có thể làm sai thứ tự."
+  },
+  {
+   "q": "Bộ so sánh cho std::sort phải thỏa?",
+   "o": [
+    "Strict weak ordering",
+    "Đối xứng",
+    "Trả về số nguyên",
+    "Phản xạ"
+   ],
+   "a": 0,
+   "e": "Nếu không, sort có hành vi không xác định."
+  }
+ ],
+ "amortized-analysis": [
+  {
+   "q": "Phân tích khấu hao đo điều gì?",
+   "o": [
+    "Chi phí trung bình theo xác suất",
+    "Chi phí trung bình trong trường hợp xấu nhất của cả dãy thao tác",
+    "Chi phí thao tác chậm nhất",
+    "Bộ nhớ"
+   ],
+   "a": 1,
+   "e": "Không dựa vào xác suất."
+  },
+  {
+   "q": "vector::push_back có chi phí khấu hao?",
+   "o": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(√n)"
+   ],
+   "a": 0,
+   "e": "Nhân đôi dung lượng."
+  },
+  {
+   "q": "Trong ngăn xếp đơn điệu, vì sao tổng chi phí là O(n)?",
+   "o": [
+    "Vòng while chạy tối đa 1 lần",
+    "Mỗi phần tử được đẩy vào và lấy ra tối đa một lần",
+    "Dùng mảng tĩnh",
+    "Do sắp xếp trước"
+   ],
+   "a": 1,
+   "e": "Phương pháp tổng."
+  },
+  {
+   "q": "Hàm thế năng phù hợp cho bộ đếm nhị phân là?",
+   "o": [
+    "Số bit 0",
+    "Số bit 1",
+    "Giá trị số",
+    "Độ dài"
+   ],
+   "a": 1,
+   "e": "Chi phí khấu hao mỗi lần tăng là 2."
+  },
+  {
+   "q": "Vì sao khấu hao không dùng được với cấu trúc có rollback?",
+   "o": [
+    "Vì chậm",
+    "Thao tác đắt có thể bị lặp lại nhiều lần",
+    "Vì tốn bộ nhớ",
+    "Vì sai kết quả"
+   ],
+   "a": 1,
+   "e": "Hoàn tác làm mất \"tiền tiết kiệm\"."
+  }
+ ],
+ "polygon-geometry": [
+  {
+   "q": "Công thức dây giày tính gì?",
+   "o": [
+    "Chu vi",
+    "Hai lần diện tích (có dấu)",
+    "Số điểm nguyên",
+    "Trọng tâm"
+   ],
+   "a": 1,
+   "e": "Σ (x_i y_{i+1} − x_{i+1} y_i)."
+  },
+  {
+   "q": "Định lý Pick: S = ?",
+   "o": [
+    "I + B − 1",
+    "I + B/2 − 1",
+    "I/2 + B",
+    "I + B/2 + 1"
+   ],
+   "a": 1,
+   "e": "I điểm trong, B điểm biên."
+  },
+  {
+   "q": "Số điểm nguyên trên đoạn từ (0,0) tới (6,4), không tính một đầu mút, là?",
+   "o": [
+    "2",
+    "4",
+    "6",
+    "10"
+   ],
+   "a": 0,
+   "e": "gcd(6, 4) = 2."
+  },
+  {
+   "q": "Ray casting kết luận điểm nằm trong khi số lần cắt là?",
+   "o": [
+    "Chẵn",
+    "Lẻ",
+    "Bằng 0",
+    "Bằng số cạnh"
+   ],
+   "a": 1,
+   "e": "Mỗi lần cắt đổi trong/ngoài."
+  },
+  {
+   "q": "Sutherland–Hodgman cắt đa giác bởi?",
+   "o": [
+    "Một đường tròn",
+    "Lần lượt từng nửa mặt phẳng",
+    "Một đa giác lõm bất kỳ",
+    "Một điểm"
+   ],
+   "a": 1,
+   "e": "Mỗi cạnh của đa giác lồi cắt một lần."
+  }
+ ],
+ "polynomial-advanced": [
+  {
+   "q": "Bostan–Mori nhân tử và mẫu với gì?",
+   "o": [
+    "Q(x)",
+    "Q(−x)",
+    "P(−x)",
+    "x"
+   ],
+   "a": 1,
+   "e": "Q(x)Q(−x) chỉ có lũy thừa chẵn."
+  },
+  {
+   "q": "Độ phức tạp Bostan–Mori với truy hồi bậc k là?",
+   "o": [
+    "O(k² log N)",
+    "O(k log k log N)",
+    "O(N)",
+    "O(k³ log N)"
+   ],
+   "a": 1,
+   "e": "Mỗi bước một phép nhân NTT."
+  },
+  {
+   "q": "Đánh giá đa điểm dùng cấu trúc nào?",
+   "o": [
+    "Cây tích các (x − x_i)",
+    "Bảng thưa",
+    "Trie",
+    "Heap"
+   ],
+   "a": 0,
+   "e": "Lấy dư dần từ gốc xuống lá."
+  },
+  {
+   "q": "Mỗi bước lặp Newton cho chuỗi lũy thừa làm gì với số hệ số đúng?",
+   "o": [
+    "Tăng thêm 1",
+    "Gấp đôi",
+    "Gấp ba",
+    "Không đổi"
+   ],
+   "a": 1,
+   "e": "Hội tụ bậc hai."
+  },
+  {
+   "q": "Bổ đề Hensel cần điều kiện gì?",
+   "o": [
+    "f(a) = 0 trên số thực",
+    "f'(a) không chia hết cho p",
+    "p = 2",
+    "f bậc 1"
+   ],
+   "a": 1,
+   "e": "Cần f'(a) khả nghịch modulo p."
+  }
+ ],
+ "m-wilson-carmichael": [
+  {
+   "q": "(12)! chia cho 13 dư bao nhiêu?",
+   "o": [
+    "0",
+    "1",
+    "12",
+    "6"
+   ],
+   "a": 2,
+   "e": "Wilson: (p−1)! ≡ −1 ≡ 12."
+  },
+  {
+   "q": "λ(15) bằng?",
+   "o": [
+    "2",
+    "4",
+    "8",
+    "15"
+   ],
+   "a": 1,
+   "e": "lcm(λ(3), λ(5)) = lcm(2, 4) = 4."
+  },
+  {
+   "q": "Số Carmichael nhỏ nhất là?",
+   "o": [
+    "341",
+    "561",
+    "1105",
+    "91"
+   ],
+   "a": 1,
+   "e": "561 = 3·11·17."
+  },
+  {
+   "q": "Tiêu chuẩn Korselt yêu cầu n không có ước chính phương và?",
+   "o": [
+    "p + 1 | n + 1",
+    "p − 1 | n − 1 với mọi ước nguyên tố p",
+    "n lẻ",
+    "n chia hết cho 3"
+   ],
+   "a": 1,
+   "e": "Tương đương λ(n) | n − 1."
+  },
+  {
+   "q": "λ(2⁵) bằng?",
+   "o": [
+    "4",
+    "8",
+    "16",
+    "32"
+   ],
+   "a": 1,
+   "e": "λ(2^k) = 2^{k−2} với k ≥ 3."
+  }
+ ],
+ "m-binomial-identities": [
+  {
+   "q": "C(3,3) + C(4,3) + ... + C(10,3) bằng?",
+   "o": [
+    "C(10,4)",
+    "C(11,4)",
+    "C(11,3)",
+    "2¹⁰"
+   ],
+   "a": 1,
+   "e": "Hockey stick: tổng C(i, 3) với i ≤ 10 là C(11, 4) = 330."
+  },
+  {
+   "q": "Σ_k C(n,k)² bằng?",
+   "o": [
+    "2ⁿ",
+    "C(2n, n)",
+    "n·2^{n−1}",
+    "4ⁿ"
+   ],
+   "a": 1,
+   "e": "Vandermonde với m = n = r."
+  },
+  {
+   "q": "Σ_k k·C(n,k) bằng?",
+   "o": [
+    "n·2ⁿ",
+    "n·2^{n−1}",
+    "2ⁿ",
+    "n²"
+   ],
+   "a": 1,
+   "e": "k C(n,k) = n C(n−1,k−1)."
+  },
+  {
+   "q": "Đẳng thức Vandermonde có thể chứng minh nhanh bằng hàm sinh nào?",
+   "o": [
+    "e^x",
+    "(1+x)^m (1+x)^n",
+    "1/(1−x)",
+    "x/(1−x)²"
+   ],
+   "a": 1,
+   "e": "So sánh hệ số x^r."
+  },
+  {
+   "q": "Σ_k C(n, 2k) (tổng các hệ số chỉ số chẵn), n ≥ 1, bằng?",
+   "o": [
+    "2ⁿ",
+    "2^{n−1}",
+    "n",
+    "C(n, n/2)"
+   ],
+   "a": 1,
+   "e": "Cộng (1+1)ⁿ và (1−1)ⁿ rồi chia 2."
+  }
+ ],
+ "m-geometry-lengths": [
+  {
+   "q": "Trong tam giác ABC, MN ∥ BC với AM/AB = 1/3, BC = 12. MN bằng?",
+   "o": [
+    "3",
+    "4",
+    "6",
+    "8"
+   ],
+   "a": 1,
+   "e": "Thales: MN = BC/3."
+  },
+  {
+   "q": "Phân giác trong từ A chia BC theo tỉ lệ?",
+   "o": [
+    "AB : AC",
+    "AC : AB",
+    "1 : 1",
+    "BC : AB"
+   ],
+   "a": 0,
+   "e": "DB/DC = AB/AC."
+  },
+  {
+   "q": "Trung tuyến tới cạnh a có bình phương bằng?",
+   "o": [
+    "(b² + c² − a²)/2",
+    "(2b² + 2c² − a²)/4",
+    "(a² + b² + c²)/3",
+    "bc"
+   ],
+   "a": 1,
+   "e": "Hệ quả của định lý Stewart."
+  },
+  {
+   "q": "Công thức Brahmagupta áp dụng cho?",
+   "o": [
+    "Mọi tứ giác",
+    "Tứ giác nội tiếp",
+    "Hình thang",
+    "Tứ giác lồi bất kỳ"
+   ],
+   "a": 1,
+   "e": "Cần tứ giác nội tiếp."
+  },
+  {
+   "q": "Brahmagupta với d = 0 trở thành công thức nào?",
+   "o": [
+    "Pitago",
+    "Heron",
+    "Ptolemy",
+    "Euler"
+   ],
+   "a": 1,
+   "e": "Diện tích tam giác theo ba cạnh."
+  }
+ ],
+ "m-miquel-butterfly": [
+  {
+   "q": "Định lý Miquel khẳng định ba đường tròn (AEF), (BFD), (CDE)?",
+   "o": [
+    "Tiếp xúc nhau",
+    "Đi qua một điểm chung",
+    "Có cùng bán kính",
+    "Đồng tâm"
+   ],
+   "a": 1,
+   "e": "Điểm Miquel."
+  },
+  {
+   "q": "Công cụ chính để chứng minh định lý Miquel là?",
+   "o": [
+    "Định lý Pitago",
+    "Góc nội tiếp (góc định hướng)",
+    "Tọa độ",
+    "Định lý Ceva"
+   ],
+   "a": 1,
+   "e": "Cộng góc để chỉ ra tứ giác nội tiếp."
+  },
+  {
+   "q": "Với tứ giác toàn phần (4 đường thẳng), bao nhiêu đường tròn ngoại tiếp đi qua điểm Miquel?",
+   "o": [
+    "2",
+    "3",
+    "4",
+    "6"
+   ],
+   "a": 2,
+   "e": "Bốn tam giác, bốn đường tròn."
+  },
+  {
+   "q": "Định lý con bướm kết luận điều gì?",
+   "o": [
+    "X, Y trùng nhau",
+    "M là trung điểm của XY",
+    "XY = PQ",
+    "AD ∥ BC"
+   ],
+   "a": 1,
+   "e": "MX = MY."
+  },
+  {
+   "q": "Điểm Miquel của tứ giác toàn phần là tâm của phép biến hình nào?",
+   "o": [
+    "Tịnh tiến",
+    "Vị tự quay",
+    "Đối xứng trục",
+    "Nghịch đảo"
+   ],
+   "a": 1,
+   "e": "Spiral similarity."
+  }
+ ],
+ "m-markov-chains": [
+  {
+   "q": "Mỗi hàng của ma trận chuyển trạng thái có tổng bằng?",
+   "o": [
+    "0",
+    "1",
+    "Số trạng thái",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "Tổng xác suất đi tới mọi trạng thái."
+  },
+  {
+   "q": "Phân phối dừng của bước đi ngẫu nhiên trên đồ thị vô hướng tỉ lệ với?",
+   "o": [
+    "Số đỉnh",
+    "Bậc của đỉnh",
+    "Khoảng cách tới gốc",
+    "Chỉ số đỉnh"
+   ],
+   "a": 1,
+   "e": "π_v = deg v / 2|E|."
+  },
+  {
+   "q": "Người đánh bạc công bằng (p = 1/2) có k đồng, mục tiêu N. Xác suất đạt N là?",
+   "o": [
+    "1/2",
+    "k/N",
+    "(N−k)/N",
+    "1/k"
+   ],
+   "a": 1,
+   "e": "Nghiệm tuyến tính của truy hồi."
+  },
+  {
+   "q": "Kỳ vọng số lần tung đồng xu đến khi gặp HH là?",
+   "o": [
+    "4",
+    "6",
+    "8",
+    "3"
+   ],
+   "a": 1,
+   "e": "Giải hệ E₀ = 6."
+  },
+  {
+   "q": "Ma trận cơ bản của xích hấp thụ là?",
+   "o": [
+    "Q²",
+    "(I − Q)⁻¹",
+    "R·Q",
+    "I + Q"
+   ],
+   "a": 1,
+   "e": "F = I + Q + Q² + ... = (I − Q)⁻¹."
+  }
+ ],
+ "p-measurement": [
+  {
+   "q": "72 km/h bằng bao nhiêu m/s?",
+   "o": [
+    "7,2",
+    "20",
+    "25",
+    "36"
+   ],
+   "a": 1,
+   "e": "72 : 3,6 = 20."
+  },
+  {
+   "q": "Đo s và t để tính v = s/t. Sai số tương đối của v bằng?",
+   "o": [
+    "δs − δt",
+    "δs + δt",
+    "δs · δt",
+    "max(δs, δt)"
+   ],
+   "a": 1,
+   "e": "Thương thì cộng sai số tương đối."
+  },
+  {
+   "q": "Đơn vị nào KHÔNG phải đơn vị cơ bản của hệ SI?",
+   "o": [
+    "mét",
+    "giây",
+    "niutơn",
+    "kelvin"
+   ],
+   "a": 2,
+   "e": "Niutơn là đơn vị dẫn xuất kg·m/s²."
+  },
+  {
+   "q": "Bằng phân tích thứ nguyên, chu kỳ con lắc đơn tỉ lệ với?",
+   "o": [
+    "L·g",
+    "√(L/g)",
+    "g/L",
+    "L²"
+   ],
+   "a": 1,
+   "e": "Tổ hợp duy nhất có thứ nguyên thời gian."
+  },
+  {
+   "q": "1 μs bằng?",
+   "o": [
+    "10⁻³ s",
+    "10⁻⁶ s",
+    "10⁻⁹ s",
+    "10⁶ s"
+   ],
+   "a": 1,
+   "e": "micrô = 10⁻⁶."
+  }
+ ],
+ "p-kinematics": [
+  {
+   "q": "Diện tích dưới đồ thị v–t biểu diễn?",
+   "o": [
+    "Gia tốc",
+    "Độ dịch chuyển",
+    "Vận tốc",
+    "Lực"
+   ],
+   "a": 1,
+   "e": "Tích phân v theo t."
+  },
+  {
+   "q": "Xe 20 m/s phanh với a = −5 m/s². Quãng đường dừng là?",
+   "o": [
+    "20 m",
+    "40 m",
+    "80 m",
+    "100 m"
+   ],
+   "a": 1,
+   "e": "v² − v₀² = 2aΔx."
+  },
+  {
+   "q": "Ném xiên với v₀ cố định, tầm xa lớn nhất khi góc ném bằng?",
+   "o": [
+    "30°",
+    "45°",
+    "60°",
+    "90°"
+   ],
+   "a": 1,
+   "e": "sin 2α lớn nhất khi α = 45°."
+  },
+  {
+   "q": "Thả rơi tự do từ 20 m (g = 10 m/s²), thời gian rơi là?",
+   "o": [
+    "1 s",
+    "2 s",
+    "4 s",
+    "√2 s"
+   ],
+   "a": 1,
+   "e": "t = √(2h/g) = 2 s."
+  },
+  {
+   "q": "Quỹ đạo của vật ném xiên (bỏ qua sức cản) là?",
+   "o": [
+    "Đường thẳng",
+    "Đường tròn",
+    "Parabol",
+    "Elip"
+   ],
+   "a": 2,
+   "e": "y là hàm bậc hai của x."
+  }
+ ],
+ "p-pressure-fluids": [
+  {
+   "q": "Áp suất tại độ sâu 10 m trong nước (ρ = 1000, g = 10), không tính khí quyển, là?",
+   "o": [
+    "10³ Pa",
+    "10⁴ Pa",
+    "10⁵ Pa",
+    "10⁶ Pa"
+   ],
+   "a": 2,
+   "e": "ρgh = 1000·10·10 = 10⁵ Pa."
+  },
+  {
+   "q": "Máy nén thủy lực có S/s = 50. Lực 20 N ở piston nhỏ tạo lực ở piston lớn là?",
+   "o": [
+    "20 N",
+    "100 N",
+    "1000 N",
+    "2,5 N"
+   ],
+   "a": 2,
+   "e": "F = f·S/s."
+  },
+  {
+   "q": "Lực đẩy Archimedes phụ thuộc vào?",
+   "o": [
+    "Khối lượng vật",
+    "Thể tích phần chìm và khối lượng riêng chất lỏng",
+    "Độ sâu của vật",
+    "Hình dạng bình"
+   ],
+   "a": 1,
+   "e": "F_A = ρ g V_chìm."
+  },
+  {
+   "q": "Gỗ có ρ = 600 kg/m³ nổi trên nước. Phần chìm chiếm?",
+   "o": [
+    "40%",
+    "60%",
+    "100%",
+    "0%"
+   ],
+   "a": 1,
+   "e": "Tỉ số khối lượng riêng."
+  },
+  {
+   "q": "Áp suất chất lỏng tại một điểm KHÔNG phụ thuộc vào?",
+   "o": [
+    "Độ sâu",
+    "Khối lượng riêng chất lỏng",
+    "Hình dạng bình chứa",
+    "Gia tốc trọng trường"
+   ],
+   "a": 2,
+   "e": "p = p₀ + ρgh."
+  }
+ ],
+ "p-heat-transfer": [
+  {
+   "q": "Nhiệt lượng cần để đun 2 kg nước tăng 10°C (c = 4200) là?",
+   "o": [
+    "8400 J",
+    "42 000 J",
+    "84 000 J",
+    "840 J"
+   ],
+   "a": 2,
+   "e": "Q = mcΔt."
+  },
+  {
+   "q": "Trong lúc nước đá đang tan ở 0°C, nhiệt độ hỗn hợp?",
+   "o": [
+    "Tăng dần",
+    "Không đổi",
+    "Giảm",
+    "Dao động"
+   ],
+   "a": 1,
+   "e": "Nhiệt dùng cho chuyển thể."
+  },
+  {
+   "q": "Cách truyền nhiệt nào xảy ra được trong chân không?",
+   "o": [
+    "Dẫn nhiệt",
+    "Đối lưu",
+    "Bức xạ",
+    "Không cách nào"
+   ],
+   "a": 2,
+   "e": "Bức xạ là sóng điện từ."
+  },
+  {
+   "q": "Phương trình cân bằng nhiệt dựa trên?",
+   "o": [
+    "Bảo toàn khối lượng",
+    "Q tỏa = Q thu (bảo toàn năng lượng)",
+    "Định luật Ohm",
+    "Định luật Newton"
+   ],
+   "a": 1,
+   "e": "Năng lượng không mất đi khi bỏ qua hao phí."
+  },
+  {
+   "q": "Công suất bức xạ vật đen tỉ lệ với nhiệt độ tuyệt đối mũ?",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "a": 3,
+   "e": "Định luật Stefan–Boltzmann."
+  }
+ ],
+ "p-electric-circuits": [
+  {
+   "q": "Hai điện trở 6 Ω và 3 Ω mắc song song có điện trở tương đương?",
+   "o": [
+    "9 Ω",
+    "2 Ω",
+    "4,5 Ω",
+    "18 Ω"
+   ],
+   "a": 1,
+   "e": "6·3/(6+3) = 2."
+  },
+  {
+   "q": "Bóng đèn 220 V – 100 W có điện trở khi sáng bình thường là?",
+   "o": [
+    "22 Ω",
+    "484 Ω",
+    "2,2 Ω",
+    "1000 Ω"
+   ],
+   "a": 1,
+   "e": "R = U²/P."
+  },
+  {
+   "q": "Trong mạch nối tiếp, đại lượng nào bằng nhau ở mọi điện trở?",
+   "o": [
+    "Hiệu điện thế",
+    "Cường độ dòng điện",
+    "Công suất",
+    "Nhiệt lượng"
+   ],
+   "a": 1,
+   "e": "Chỉ có một đường cho dòng điện."
+  },
+  {
+   "q": "Định luật Kirchhoff về nút xuất phát từ?",
+   "o": [
+    "Bảo toàn năng lượng",
+    "Bảo toàn điện tích",
+    "Định luật Ohm",
+    "Định luật Coulomb"
+   ],
+   "a": 1,
+   "e": "Điện tích không tích tụ ở nút."
+  },
+  {
+   "q": "Nguồn ℰ = 12 V, r = 1 Ω nối với R = 5 Ω. Dòng điện là?",
+   "o": [
+    "2 A",
+    "2,4 A",
+    "12 A",
+    "1 A"
+   ],
+   "a": 0,
+   "e": "I = ℰ/(R + r)."
+  }
+ ],
+ "p-circular-gravity": [
+  {
+   "q": "Gia tốc hướng tâm của vật chuyển động tròn đều là?",
+   "o": [
+    "v/r",
+    "v²/r",
+    "vr",
+    "v²r"
+   ],
+   "a": 1,
+   "e": "a = v²/r = ω² r."
+  },
+  {
+   "q": "Khoảng cách giữa hai vật tăng gấp đôi thì lực hấp dẫn?",
+   "o": [
+    "Giảm 2 lần",
+    "Giảm 4 lần",
+    "Tăng 2 lần",
+    "Không đổi"
+   ],
+   "a": 1,
+   "e": "Tỉ lệ nghịch với r²."
+  },
+  {
+   "q": "Tốc độ vũ trụ cấp 1 của Trái Đất khoảng?",
+   "o": [
+    "3 km/s",
+    "7,9 km/s",
+    "11,2 km/s",
+    "30 km/s"
+   ],
+   "a": 1,
+   "e": "v₁ = √(gR)."
+  },
+  {
+   "q": "Định luật Kepler II là hệ quả của bảo toàn?",
+   "o": [
+    "Năng lượng",
+    "Động lượng",
+    "Mômen động lượng",
+    "Khối lượng"
+   ],
+   "a": 2,
+   "e": "Lực hấp dẫn là lực xuyên tâm."
+  },
+  {
+   "q": "Nếu bán kính quỹ đạo tăng 4 lần thì chu kỳ vệ tinh tăng?",
+   "o": [
+    "2 lần",
+    "4 lần",
+    "8 lần",
+    "16 lần"
+   ],
+   "a": 2,
+   "e": "T ∝ r^{3/2} = 4^{1,5} = 8."
+  }
+ ],
+ "p-rigid-body": [
+  {
+   "q": "Mômen lực bằng?",
+   "o": [
+    "F + d",
+    "F · d với d là cánh tay đòn",
+    "F/d",
+    "F · r với r là khoảng cách tới điểm đặt"
+   ],
+   "a": 1,
+   "e": "d là khoảng cách từ trục tới giá của lực."
+  },
+  {
+   "q": "Mômen quán tính của đĩa tròn đặc quanh trục qua tâm là?",
+   "o": [
+    "mR²",
+    "½ mR²",
+    "⅖ mR²",
+    "¹⁄₁₂ mR²"
+   ],
+   "a": 1,
+   "e": "I = ½ mR²."
+  },
+  {
+   "q": "Vận động viên trượt băng thu tay lại thì?",
+   "o": [
+    "Quay chậm hơn",
+    "Quay nhanh hơn",
+    "Dừng lại",
+    "Không đổi"
+   ],
+   "a": 1,
+   "e": "Bảo toàn L = Iω, I giảm thì ω tăng."
+  },
+  {
+   "q": "Thả cùng độ cao, vật nào lăn xuống dốc nhanh nhất?",
+   "o": [
+    "Vành tròn",
+    "Đĩa đặc",
+    "Quả cầu đặc",
+    "Bằng nhau"
+   ],
+   "a": 2,
+   "e": "Quả cầu đặc có I/mR² nhỏ nhất."
+  },
+  {
+   "q": "Định lý trục song song: I = ?",
+   "o": [
+    "I_G − md²",
+    "I_G + md²",
+    "I_G · d",
+    "md²"
+   ],
+   "a": 1,
+   "e": "Cộng thêm md²."
+  }
+ ],
+ "p-gas-kinetic": [
+  {
+   "q": "Trong quá trình đẳng nhiệt, nếu thể tích giảm một nửa thì áp suất?",
+   "o": [
+    "Giảm một nửa",
+    "Tăng gấp đôi",
+    "Không đổi",
+    "Tăng 4 lần"
+   ],
+   "a": 1,
+   "e": "pV = const."
+  },
+  {
+   "q": "27°C ứng với nhiệt độ tuyệt đối?",
+   "o": [
+    "27 K",
+    "246 K",
+    "300 K",
+    "373 K"
+   ],
+   "a": 2,
+   "e": "T = t + 273."
+  },
+  {
+   "q": "Động năng trung bình của phân tử khí tỉ lệ với?",
+   "o": [
+    "Áp suất",
+    "Thể tích",
+    "Nhiệt độ tuyệt đối",
+    "Khối lượng mol"
+   ],
+   "a": 2,
+   "e": "E = 3/2 k_B T."
+  },
+  {
+   "q": "Một mol khí lý tưởng ở điều kiện tiêu chuẩn chiếm?",
+   "o": [
+    "1 lít",
+    "22,4 lít",
+    "24 lít",
+    "8,31 lít"
+   ],
+   "a": 1,
+   "e": "V = RT/p."
+  },
+  {
+   "q": "Lốp 2 atm ở 27°C, đun nóng đẳng tích lên 57°C, áp suất mới?",
+   "o": [
+    "2,2 atm",
+    "4,2 atm",
+    "2 atm",
+    "1,8 atm"
+   ],
+   "a": 0,
+   "e": "p ∝ T: 2·330/300."
+  }
+ ],
+ "p-magnetism-induction": [
+  {
+   "q": "Lực Lorentz có sinh công lên hạt mang điện không?",
+   "o": [
+    "Có, luôn dương",
+    "Không, vì vuông góc với vận tốc",
+    "Có, luôn âm",
+    "Tùy dấu điện tích"
+   ],
+   "a": 1,
+   "e": "Nên tốc độ hạt không đổi."
+  },
+  {
+   "q": "Định luật Lenz là hệ quả của?",
+   "o": [
+    "Bảo toàn điện tích",
+    "Bảo toàn năng lượng",
+    "Định luật Ohm",
+    "Định luật Coulomb"
+   ],
+   "a": 1,
+   "e": "Nếu dòng cảm ứng cùng chiều biến thiên sẽ tạo năng lượng từ hư không."
+  },
+  {
+   "q": "Suất điện động cảm ứng của thanh dài ℓ chuyển động v vuông góc B là?",
+   "o": [
+    "Bℓ/v",
+    "Bℓv",
+    "B/ℓv",
+    "ℓv/B"
+   ],
+   "a": 1,
+   "e": "e = Bℓv."
+  },
+  {
+   "q": "Từ thông qua khung diện tích S đặt song song với đường sức từ là?",
+   "o": [
+    "BS",
+    "0",
+    "BS/2",
+    "Vô cùng"
+   ],
+   "a": 1,
+   "e": "cos 90° = 0."
+  },
+  {
+   "q": "Bán kính quỹ đạo của hạt mang điện trong từ trường đều là?",
+   "o": [
+    "qB/mv",
+    "mv/(|q|B)",
+    "mvqB",
+    "m/(qvB)"
+   ],
+   "a": 1,
+   "e": "Lực Lorentz là lực hướng tâm."
+  }
+ ],
+ "p-ac-circuits": [
+  {
+   "q": "Điện áp hiệu dụng 220 V có giá trị cực đại khoảng?",
+   "o": [
+    "220 V",
+    "311 V",
+    "440 V",
+    "156 V"
+   ],
+   "a": 1,
+   "e": "U₀ = U√2."
+  },
+  {
+   "q": "Trong mạch chỉ có cuộn cảm, điện áp so với dòng điện?",
+   "o": [
+    "Cùng pha",
+    "Sớm pha π/2",
+    "Trễ pha π/2",
+    "Ngược pha"
+   ],
+   "a": 1,
+   "e": "u_L sớm pha π/2."
+  },
+  {
+   "q": "Cộng hưởng trong mạch RLC xảy ra khi?",
+   "o": [
+    "R = 0",
+    "Z_L = Z_C",
+    "Z_L = R",
+    "ω = 0"
+   ],
+   "a": 1,
+   "e": "ω₀ = 1/√(LC)."
+  },
+  {
+   "q": "Tăng điện áp truyền tải 10 lần thì hao phí trên dây giảm?",
+   "o": [
+    "10 lần",
+    "100 lần",
+    "√10 lần",
+    "1000 lần"
+   ],
+   "a": 1,
+   "e": "ΔP ∝ 1/U²."
+  },
+  {
+   "q": "Máy biến áp có N₁ = 1000, N₂ = 50, U₁ = 220 V. U₂ bằng?",
+   "o": [
+    "11 V",
+    "22 V",
+    "4400 V",
+    "110 V"
+   ],
+   "a": 0,
+   "e": "U₂ = U₁·N₂/N₁."
+  }
+ ],
+ "p-geometric-optics": [
+  {
+   "q": "Ánh sáng từ không khí vào nước, tia khúc xạ?",
+   "o": [
+    "Lệch xa pháp tuyến",
+    "Lệch gần pháp tuyến",
+    "Không lệch",
+    "Bị phản xạ toàn phần"
+   ],
+   "a": 1,
+   "e": "Nước chiết quang hơn không khí."
+  },
+  {
+   "q": "Điều kiện phản xạ toàn phần là?",
+   "o": [
+    "n₁ < n₂ và i lớn",
+    "n₁ > n₂ và i ≥ i_gh",
+    "i = 0",
+    "n₁ = n₂"
+   ],
+   "a": 1,
+   "e": "Đi từ môi trường chiết quang hơn."
+  },
+  {
+   "q": "Vật đặt cách thấu kính hội tụ f = 10 cm một khoảng 30 cm. Ảnh cách thấu kính?",
+   "o": [
+    "15 cm",
+    "20 cm",
+    "30 cm",
+    "7,5 cm"
+   ],
+   "a": 0,
+   "e": "1/10 = 1/30 + 1/d′ ⇒ d′ = 15."
+  },
+  {
+   "q": "Kính lúp là thấu kính hội tụ với vật đặt ở đâu?",
+   "o": [
+    "d > 2f",
+    "d = 2f",
+    "f < d < 2f",
+    "d < f"
+   ],
+   "a": 3,
+   "e": "Cho ảnh ảo, lớn hơn vật."
+  },
+  {
+   "q": "Người cận thị cần đeo kính gì?",
+   "o": [
+    "Hội tụ",
+    "Phân kỳ",
+    "Kính phẳng",
+    "Lăng kính"
+   ],
+   "a": 1,
+   "e": "Đưa ảnh của vật ở xa về điểm cực viễn."
+  }
+ ],
+ "p-wave-optics": [
+  {
+   "q": "Khoảng vân trong thí nghiệm Young là?",
+   "o": [
+    "λa/D",
+    "λD/a",
+    "aD/λ",
+    "λ/(aD)"
+   ],
+   "a": 1,
+   "e": "i = λD/a."
+  },
+  {
+   "q": "λ = 0,6 μm, a = 1 mm, D = 2 m. Khoảng vân bằng?",
+   "o": [
+    "0,6 mm",
+    "1,2 mm",
+    "2,4 mm",
+    "0,3 mm"
+   ],
+   "a": 1,
+   "e": "0,6·10⁻⁶·2/10⁻³ = 1,2·10⁻³ m."
+  },
+  {
+   "q": "Ánh sáng nào bị lăng kính làm lệch nhiều nhất?",
+   "o": [
+    "Đỏ",
+    "Vàng",
+    "Lục",
+    "Tím"
+   ],
+   "a": 3,
+   "e": "Chiết suất với tím lớn nhất."
+  },
+  {
+   "q": "Quang phổ vạch phát xạ phụ thuộc vào?",
+   "o": [
+    "Nhiệt độ",
+    "Thành phần nguyên tố",
+    "Kích thước nguồn",
+    "Áp suất cao"
+   ],
+   "a": 1,
+   "e": "Mỗi nguyên tố có hệ vạch riêng."
+  },
+  {
+   "q": "Hiện tượng phân cực chứng tỏ ánh sáng là?",
+   "o": [
+    "Sóng dọc",
+    "Sóng ngang",
+    "Dòng hạt",
+    "Sóng âm"
+   ],
+   "a": 1,
+   "e": "Chỉ sóng ngang mới phân cực được."
+  }
+ ],
+ "p-nuclear": [
+  {
+   "q": "Hạt nhân ²³⁸₉₂U phóng xạ α tạo ra hạt nhân có?",
+   "o": [
+    "A = 238, Z = 90",
+    "A = 234, Z = 90",
+    "A = 234, Z = 92",
+    "A = 236, Z = 91"
+   ],
+   "a": 1,
+   "e": "Mất 4 nuclôn, 2 proton."
+  },
+  {
+   "q": "Sau 3 chu kỳ bán rã, lượng chất phóng xạ còn lại?",
+   "o": [
+    "1/3",
+    "1/6",
+    "1/8",
+    "1/9"
+   ],
+   "a": 2,
+   "e": "2⁻³ = 1/8."
+  },
+  {
+   "q": "Hạt nhân bền nhất có năng lượng liên kết riêng lớn nhất ở vùng?",
+   "o": [
+    "Hiđrô",
+    "Heli",
+    "Sắt",
+    "Urani"
+   ],
+   "a": 2,
+   "e": "Đỉnh đường cong ở ⁵⁶Fe."
+  },
+  {
+   "q": "Phóng xạ β⁻ làm số Z?",
+   "o": [
+    "Giảm 1",
+    "Tăng 1",
+    "Giảm 2",
+    "Không đổi"
+   ],
+   "a": 1,
+   "e": "Neutron biến thành proton."
+  },
+  {
+   "q": "Năng lượng của Mặt Trời chủ yếu đến từ?",
+   "o": [
+    "Phân hạch",
+    "Nhiệt hạch",
+    "Phóng xạ α",
+    "Phản ứng hóa học"
+   ],
+   "a": 1,
+   "e": "Tổng hợp hiđrô thành heli."
+  }
+ ],
+ "p-statistical": [
+  {
+   "q": "Công thức entropy Boltzmann là?",
+   "o": [
+    "S = k_B Ω",
+    "S = k_B ln Ω",
+    "S = Ω/k_B",
+    "S = ln k_B"
+   ],
+   "a": 1,
+   "e": "S = k_B ln Ω."
+  },
+  {
+   "q": "Trong phân bố Boltzmann, xác suất trạng thái năng lượng E tỉ lệ với?",
+   "o": [
+    "E",
+    "e^{−E/k_BT}",
+    "e^{E/k_BT}",
+    "1/E"
+   ],
+   "a": 1,
+   "e": "Trạng thái năng lượng cao ít xảy ra hơn."
+  },
+  {
+   "q": "Theo định lý phân bố đều, mỗi bậc tự do bậc hai có năng lượng trung bình?",
+   "o": [
+    "k_B T",
+    "½ k_B T",
+    "3/2 k_B T",
+    "2 k_B T"
+   ],
+   "a": 1,
+   "e": "½ k_B T mỗi bậc."
+  },
+  {
+   "q": "Nhiệt dung mol đẳng tích của khí đơn nguyên tử là?",
+   "o": [
+    "½R",
+    "3/2 R",
+    "5/2 R",
+    "3R"
+   ],
+   "a": 1,
+   "e": "3 bậc tự do tịnh tiến."
+  },
+  {
+   "q": "Nguyên lý II nhiệt động lực học theo cách nhìn thống kê nói rằng?",
+   "o": [
+    "Năng lượng bảo toàn",
+    "Hệ cô lập đi tới vĩ trạng thái có nhiều vi trạng thái hơn",
+    "Nhiệt độ luôn tăng",
+    "Entropy luôn bằng 0"
+   ],
+   "a": 1,
+   "e": "Entropy không giảm."
+  }
+ ],
+ "p-olympiad-methods": [
+  {
+   "q": "Tần số dao động nhỏ quanh cực tiểu thế năng là?",
+   "o": [
+    "√(U'(x₀)/m)",
+    "√(U''(x₀)/m)",
+    "U''(x₀)/m",
+    "√(m/U''(x₀))"
+   ],
+   "a": 1,
+   "e": "Khai triển Taylor bậc hai."
+  },
+  {
+   "q": "(1 + x)ⁿ ≈ ? khi |x| ≪ 1",
+   "o": [
+    "1 + x",
+    "1 + nx",
+    "n + x",
+    "1 + xⁿ"
+   ],
+   "a": 1,
+   "e": "Xấp xỉ bậc nhất."
+  },
+  {
+   "q": "Để đo g bằng con lắc đơn, nên vẽ đồ thị nào để được đường thẳng?",
+   "o": [
+    "T theo L",
+    "T² theo L",
+    "T theo L²",
+    "1/T theo L"
+   ],
+   "a": 1,
+   "e": "T² = (4π²/g) L."
+  },
+  {
+   "q": "Trong hệ quy chiếu quay, lực nào phụ thuộc vận tốc của vật?",
+   "o": [
+    "Lực ly tâm",
+    "Lực Coriolis",
+    "Trọng lực",
+    "Lực đàn hồi"
+   ],
+   "a": 1,
+   "e": "−2m ω × v."
+  },
+  {
+   "q": "Phần thực nghiệm chiếm khoảng bao nhiêu điểm IPhO?",
+   "o": [
+    "10%",
+    "25%",
+    "40%",
+    "60%"
+   ],
+   "a": 2,
+   "e": "Lý thuyết 30 điểm, thực nghiệm 20 điểm trên tổng 50."
+  }
+ ],
+ "ch-matter-mole": [
+  {
+   "q": "Số mol của 9 g nước là?",
+   "o": [
+    "0,5 mol",
+    "1 mol",
+    "2 mol",
+    "9 mol"
+   ],
+   "a": 0,
+   "e": "n = 9/18."
+  },
+  {
+   "q": "Số Avogadro xấp xỉ?",
+   "o": [
+    "6,022·10²³",
+    "6,022·10²²",
+    "3·10⁸",
+    "1,6·10⁻¹⁹"
+   ],
+   "a": 0,
+   "e": "N_A = 6,022·10²³ mol⁻¹."
+  },
+  {
+   "q": "0,5 mol khí CO₂ ở đktc chiếm thể tích?",
+   "o": [
+    "5,6 lít",
+    "11,2 lít",
+    "22,4 lít",
+    "44 lít"
+   ],
+   "a": 1,
+   "e": "V = 22,4·0,5."
+  },
+  {
+   "q": "Phần trăm khối lượng O trong H₂O xấp xỉ?",
+   "o": [
+    "11%",
+    "50%",
+    "89%",
+    "67%"
+   ],
+   "a": 2,
+   "e": "16/18 ≈ 88,9%."
+  },
+  {
+   "q": "Tỉ khối của khí SO₂ (M = 64) so với O₂ là?",
+   "o": [
+    "1",
+    "2",
+    "0,5",
+    "4"
+   ],
+   "a": 1,
+   "e": "64/32."
+  }
+ ],
+ "ch-equations": [
+  {
+   "q": "Định luật bảo toàn khối lượng do ai phát biểu?",
+   "o": [
+    "Dalton",
+    "Lavoisier",
+    "Mendeleev",
+    "Avogadro"
+   ],
+   "a": 1,
+   "e": "Lavoisier và Lomonosov."
+  },
+  {
+   "q": "Hệ số của O₂ trong phương trình đốt cháy C₃H₈ là?",
+   "o": [
+    "3",
+    "4",
+    "5",
+    "7"
+   ],
+   "a": 2,
+   "e": "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O."
+  },
+  {
+   "q": "Khi cân bằng phương trình, điều nào KHÔNG được làm?",
+   "o": [
+    "Thay đổi hệ số",
+    "Thay đổi chỉ số trong công thức",
+    "Nhân cả phương trình với 2",
+    "Đặt ẩn cho hệ số"
+   ],
+   "a": 1,
+   "e": "Đổi chỉ số là đổi chất."
+  },
+  {
+   "q": "CaCO₃ → CaO + CO₂ thuộc loại phản ứng nào?",
+   "o": [
+    "Hóa hợp",
+    "Phân hủy",
+    "Thế",
+    "Trao đổi"
+   ],
+   "a": 1,
+   "e": "Một chất tạo nhiều chất."
+  },
+  {
+   "q": "Phản ứng trao đổi trong dung dịch xảy ra khi tạo ra?",
+   "o": [
+    "Chất tan tốt",
+    "Kết tủa, khí hoặc chất điện li yếu",
+    "Kim loại",
+    "Muối bất kỳ"
+   ],
+   "a": 1,
+   "e": "Điều kiện phản ứng trao đổi ion."
+  }
+ ],
+ "ch-stoichiometry": [
+  {
+   "q": "Đốt 5,4 g Al (M = 27) cần bao nhiêu mol O₂?",
+   "o": [
+    "0,1",
+    "0,15",
+    "0,2",
+    "0,3"
+   ],
+   "a": 1,
+   "e": "4Al + 3O₂: n_O₂ = 0,2·3/4."
+  },
+  {
+   "q": "0,3 mol H₂ phản ứng với 0,2 mol O₂. Chất nào dư?",
+   "o": [
+    "H₂",
+    "O₂",
+    "Cả hai hết",
+    "Không xác định"
+   ],
+   "a": 1,
+   "e": "H₂ là chất giới hạn."
+  },
+  {
+   "q": "Lý thuyết thu 10 g, thực tế 8 g. Hiệu suất?",
+   "o": [
+    "8%",
+    "80%",
+    "125%",
+    "20%"
+   ],
+   "a": 1,
+   "e": "8/10."
+  },
+  {
+   "q": "Phản ứng hai giai đoạn với hiệu suất 80% và 50%, hiệu suất chung?",
+   "o": [
+    "65%",
+    "40%",
+    "130%",
+    "30%"
+   ],
+   "a": 1,
+   "e": "0,8·0,5."
+  },
+  {
+   "q": "Đốt hợp chất hữu cơ thu 0,3 mol H₂O. Số mol nguyên tử H là?",
+   "o": [
+    "0,15",
+    "0,3",
+    "0,6",
+    "0,9"
+   ],
+   "a": 2,
+   "e": "n_H = 2 n_H₂O."
+  }
+ ],
+ "ch-solutions": [
+  {
+   "q": "Hòa tan 20 g NaCl vào 80 g nước. Nồng độ phần trăm là?",
+   "o": [
+    "20%",
+    "25%",
+    "80%",
+    "16%"
+   ],
+   "a": 0,
+   "e": "20/(20+80)."
+  },
+  {
+   "q": "0,5 mol NaOH trong 250 mL dung dịch có C_M bằng?",
+   "o": [
+    "0,5 M",
+    "1 M",
+    "2 M",
+    "0,125 M"
+   ],
+   "a": 2,
+   "e": "0,5/0,25."
+  },
+  {
+   "q": "Pha 100 mL HCl 2 M thành 0,5 M cần thêm bao nhiêu mL nước?",
+   "o": [
+    "100",
+    "200",
+    "300",
+    "400"
+   ],
+   "a": 2,
+   "e": "V₂ = 400 mL, thêm 300 mL."
+  },
+  {
+   "q": "Khi pha loãng H₂SO₄ đặc phải làm thế nào?",
+   "o": [
+    "Rót nước vào axit",
+    "Rót từ từ axit vào nước",
+    "Đun nóng trước",
+    "Cho nhanh cùng lúc"
+   ],
+   "a": 1,
+   "e": "Tránh sôi bắn do tỏa nhiệt mạnh."
+  },
+  {
+   "q": "Độ tan của chất khí trong nước khi tăng nhiệt độ thường?",
+   "o": [
+    "Tăng",
+    "Giảm",
+    "Không đổi",
+    "Bằng 0"
+   ],
+   "a": 1,
+   "e": "Nước ngọt có ga để ấm nhanh hết ga."
+  }
+ ],
+ "ch-periodic-trends": [
+  {
+   "q": "Nguyên tố có Z = 12 ở vị trí nào?",
+   "o": [
+    "Chu kỳ 2, nhóm IIA",
+    "Chu kỳ 3, nhóm IIA",
+    "Chu kỳ 3, nhóm IIB",
+    "Chu kỳ 2, nhóm VIIIA"
+   ],
+   "a": 1,
+   "e": "1s²2s²2p⁶3s²: 3 lớp, 2 e ngoài cùng."
+  },
+  {
+   "q": "Trong một chu kỳ, từ trái sang phải bán kính nguyên tử?",
+   "o": [
+    "Tăng",
+    "Giảm",
+    "Không đổi",
+    "Tăng rồi giảm"
+   ],
+   "a": 1,
+   "e": "Điện tích hạt nhân tăng, số lớp không đổi."
+  },
+  {
+   "q": "Nguyên tố có độ âm điện lớn nhất là?",
+   "o": [
+    "O",
+    "Cl",
+    "F",
+    "N"
+   ],
+   "a": 2,
+   "e": "Flo: 3,98."
+  },
+  {
+   "q": "Vì sao I₁ của N lớn hơn của O?",
+   "o": [
+    "N có nhiều proton hơn",
+    "Phân lớp 2p của N bán bão hòa bền",
+    "O là khí",
+    "N ở nhóm thấp hơn"
+   ],
+   "a": 1,
+   "e": "2p³ bán bão hòa."
+  },
+  {
+   "q": "Hiđroxit nào lưỡng tính?",
+   "o": [
+    "NaOH",
+    "Mg(OH)₂",
+    "Al(OH)₃",
+    "Ca(OH)₂"
+   ],
+   "a": 2,
+   "e": "Al(OH)₃ tan trong cả axit và kiềm."
+  }
+ ],
+ "ch-redox": [
+  {
+   "q": "Số oxi hóa của Mn trong KMnO₄ là?",
+   "o": [
+    "+2",
+    "+4",
+    "+6",
+    "+7"
+   ],
+   "a": 3,
+   "e": "+1 + x − 8 = 0."
+  },
+  {
+   "q": "Chất khử là chất?",
+   "o": [
+    "Nhận electron",
+    "Nhường electron",
+    "Không đổi số oxi hóa",
+    "Luôn là phi kim"
+   ],
+   "a": 1,
+   "e": "Số oxi hóa tăng."
+  },
+  {
+   "q": "Hệ số của HNO₃ khi cân bằng Cu + HNO₃ (loãng) → Cu(NO₃)₂ + NO + H₂O là?",
+   "o": [
+    "4",
+    "6",
+    "8",
+    "10"
+   ],
+   "a": 2,
+   "e": "3Cu + 8HNO₃."
+  },
+  {
+   "q": "0,1 mol Fe tan hết trong HNO₃ tạo Fe³⁺ và NO. Số mol NO là?",
+   "o": [
+    "0,05",
+    "0,1",
+    "0,15",
+    "0,3"
+   ],
+   "a": 1,
+   "e": "0,3 mol e nhường, mỗi NO nhận 3e."
+  },
+  {
+   "q": "Số oxi hóa của O trong H₂O₂ là?",
+   "o": [
+    "−2",
+    "−1",
+    "0",
+    "+1"
+   ],
+   "a": 1,
+   "e": "Peroxit."
+  }
+ ],
+ "ch-metals": [
+  {
+   "q": "Kim loại dẫn điện tốt nhất là?",
+   "o": [
+    "Cu",
+    "Al",
+    "Ag",
+    "Au"
+   ],
+   "a": 2,
+   "e": "Ag > Cu > Au > Al."
+  },
+  {
+   "q": "Kim loại nào KHÔNG tác dụng với HCl giải phóng H₂?",
+   "o": [
+    "Zn",
+    "Fe",
+    "Cu",
+    "Mg"
+   ],
+   "a": 2,
+   "e": "Cu đứng sau H."
+  },
+  {
+   "q": "Phương pháp điều chế Al trong công nghiệp là?",
+   "o": [
+    "Nhiệt luyện",
+    "Thủy luyện",
+    "Điện phân nóng chảy Al₂O₃",
+    "Điện phân dung dịch AlCl₃"
+   ],
+   "a": 2,
+   "e": "Al là kim loại mạnh."
+  },
+  {
+   "q": "Gắn kẽm vào vỏ tàu biển bằng thép để?",
+   "o": [
+    "Trang trí",
+    "Kẽm bị ăn mòn thay cho thép",
+    "Tăng tốc độ tàu",
+    "Giảm khối lượng"
+   ],
+   "a": 1,
+   "e": "Bảo vệ điện hóa."
+  },
+  {
+   "q": "Phản ứng Cu + 2Fe³⁺ → Cu²⁺ + 2Fe²⁺ có xảy ra không?",
+   "o": [
+    "Có",
+    "Không",
+    "Chỉ khi đun nóng",
+    "Chỉ trong HNO₃"
+   ],
+   "a": 0,
+   "e": "Fe³⁺ là chất oxi hóa mạnh hơn Cu²⁺."
+  }
+ ],
+ "ch-nonmetals": [
+  {
+   "q": "Halogen có tính oxi hóa mạnh nhất là?",
+   "o": [
+    "Cl₂",
+    "Br₂",
+    "F₂",
+    "I₂"
+   ],
+   "a": 2,
+   "e": "Độ âm điện lớn nhất."
+  },
+  {
+   "q": "Kết tủa AgBr có màu gì?",
+   "o": [
+    "Trắng",
+    "Vàng nhạt",
+    "Đen",
+    "Xanh"
+   ],
+   "a": 1,
+   "e": "AgCl trắng, AgBr vàng nhạt, AgI vàng."
+  },
+  {
+   "q": "Xúc tác trong sản xuất H₂SO₄ theo phương pháp tiếp xúc là?",
+   "o": [
+    "Fe",
+    "Pt",
+    "V₂O₅",
+    "Ni"
+   ],
+   "a": 2,
+   "e": "Oxi hóa SO₂ thành SO₃."
+  },
+  {
+   "q": "Vì sao N₂ rất kém hoạt động ở nhiệt độ thường?",
+   "o": [
+    "Phân tử nặng",
+    "Có liên kết ba bền vững",
+    "Là khí hiếm",
+    "Không có electron hóa trị"
+   ],
+   "a": 1,
+   "e": "Năng lượng liên kết N≡N rất lớn."
+  },
+  {
+   "q": "Khí nào chủ yếu gây mưa axit?",
+   "o": [
+    "CO₂",
+    "SO₂ và NOₓ",
+    "O₂",
+    "N₂"
+   ],
+   "a": 1,
+   "e": "Tạo H₂SO₄, HNO₃ trong khí quyển."
+  }
+ ],
+ "ch-solubility": [
+  {
+   "q": "Biểu thức Ksp của PbI₂ là?",
+   "o": [
+    "[Pb²⁺][I⁻]",
+    "[Pb²⁺][I⁻]²",
+    "[Pb²⁺]²[I⁻]",
+    "2[Pb²⁺][I⁻]"
+   ],
+   "a": 1,
+   "e": "Một Pb²⁺ và hai I⁻."
+  },
+  {
+   "q": "AgCl có Ksp = 1,6·10⁻¹⁰. Độ tan mol trong nước là?",
+   "o": [
+    "1,6·10⁻¹⁰ M",
+    "4·10⁻⁵ M",
+    "1,26·10⁻⁵ M",
+    "8·10⁻⁶ M"
+   ],
+   "a": 2,
+   "e": "s = √Ksp."
+  },
+  {
+   "q": "Kết tủa xuất hiện khi?",
+   "o": [
+    "Q < Ksp",
+    "Q = 0",
+    "Q > Ksp",
+    "Ksp > 1"
+   ],
+   "a": 2,
+   "e": "Dung dịch quá bão hòa."
+  },
+  {
+   "q": "Độ tan của AgCl trong dung dịch NaCl so với trong nước?",
+   "o": [
+    "Lớn hơn",
+    "Nhỏ hơn",
+    "Bằng nhau",
+    "Bằng 0"
+   ],
+   "a": 1,
+   "e": "Hiệu ứng ion chung."
+  },
+  {
+   "q": "Biểu thức Ksp theo độ tan s của muối dạng AB₂ là?",
+   "o": [
+    "s²",
+    "2s²",
+    "4s³",
+    "s³"
+   ],
+   "a": 2,
+   "e": "[A] = s, [B] = 2s."
+  }
+ ],
+ "ch-organic-basics": [
+  {
+   "q": "Công thức chung của ankan là?",
+   "o": [
+    "CₙH₂ₙ",
+    "CₙH₂ₙ₊₂",
+    "CₙH₂ₙ₋₂",
+    "CₙH₂ₙ₋₆"
+   ],
+   "a": 1,
+   "e": "Chỉ liên kết đơn."
+  },
+  {
+   "q": "Butan có bao nhiêu đồng phân cấu tạo (C₄H₁₀)?",
+   "o": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "a": 1,
+   "e": "Butan và 2-metylpropan."
+  },
+  {
+   "q": "Chất nào KHÔNG làm mất màu dung dịch brom?",
+   "o": [
+    "Etilen",
+    "Axetilen",
+    "Metan",
+    "Propen"
+   ],
+   "a": 2,
+   "e": "Ankan không có liên kết bội."
+  },
+  {
+   "q": "Cộng HBr vào propen, sản phẩm chính là?",
+   "o": [
+    "1-brompropan",
+    "2-brompropan",
+    "1,2-đibrompropan",
+    "Propan"
+   ],
+   "a": 1,
+   "e": "Quy tắc Markovnikov."
+  },
+  {
+   "q": "Phản ứng đặc trưng của ankan là?",
+   "o": [
+    "Cộng",
+    "Thế",
+    "Trùng hợp",
+    "Tráng bạc"
+   ],
+   "a": 1,
+   "e": "Thế với halogen khi chiếu sáng."
+  }
+ ],
+ "ch-functional-groups": [
+  {
+   "q": "Phản ứng tráng bạc dùng để nhận biết nhóm chức nào?",
+   "o": [
+    "–OH",
+    "–CHO",
+    "–COOH",
+    "–NH₂"
+   ],
+   "a": 1,
+   "e": "Anđehit khử Ag⁺ thành Ag."
+  },
+  {
+   "q": "Oxi hóa ancol bậc 2 thu được?",
+   "o": [
+    "Anđehit",
+    "Xeton",
+    "Axit",
+    "Este"
+   ],
+   "a": 1,
+   "e": "Ancol bậc 2 → xeton."
+  },
+  {
+   "q": "Phản ứng este hóa có đặc điểm gì?",
+   "o": [
+    "Một chiều",
+    "Thuận nghịch",
+    "Không cần xúc tác",
+    "Tỏa khí"
+   ],
+   "a": 1,
+   "e": "Cần H₂SO₄ đặc, đạt cân bằng."
+  },
+  {
+   "q": "Chất nào có tính bazơ mạnh nhất?",
+   "o": [
+    "NH₃",
+    "CH₃NH₂",
+    "C₆H₅NH₂",
+    "H₂O"
+   ],
+   "a": 1,
+   "e": "Nhóm CH₃ đẩy electron."
+  },
+  {
+   "q": "Ancol có nhiệt độ sôi cao hơn hiđrocacbon cùng phân tử khối vì?",
+   "o": [
+    "Nặng hơn",
+    "Có liên kết hiđro giữa các phân tử",
+    "Có liên kết ion",
+    "Là chất rắn"
+   ],
+   "a": 1,
+   "e": "Liên kết hiđro O–H···O."
+  }
+ ],
+ "ch-polymers-biomolecules": [
+  {
+   "q": "Polietilen (PE) được điều chế bằng phản ứng?",
+   "o": [
+    "Trùng ngưng",
+    "Trùng hợp",
+    "Este hóa",
+    "Thủy phân"
+   ],
+   "a": 1,
+   "e": "Từ etilen có liên kết đôi."
+  },
+  {
+   "q": "Tinh bột gặp iot cho màu gì?",
+   "o": [
+    "Đỏ",
+    "Xanh tím",
+    "Vàng",
+    "Không màu"
+   ],
+   "a": 1,
+   "e": "Phản ứng nhận biết tinh bột."
+  },
+  {
+   "q": "Chất nào KHÔNG tham gia phản ứng tráng bạc?",
+   "o": [
+    "Glucozơ",
+    "Saccarozơ",
+    "HCHO",
+    "Fructozơ (trong môi trường kiềm)"
+   ],
+   "a": 1,
+   "e": "Saccarozơ không có nhóm –CHO tự do."
+  },
+  {
+   "q": "Liên kết peptit có dạng?",
+   "o": [
+    "–COO–",
+    "–CO–NH–",
+    "–O–",
+    "–NH–NH–"
+   ],
+   "a": 1,
+   "e": "Nối nhóm COOH và NH₂."
+  },
+  {
+   "q": "Phản ứng màu biure của protein cho màu?",
+   "o": [
+    "Xanh lam",
+    "Tím",
+    "Vàng",
+    "Đỏ gạch"
+   ],
+   "a": 1,
+   "e": "Với Cu(OH)₂."
+  }
+ ],
+ "ch-coordination": [
+  {
+   "q": "Trong phức [Cu(NH₃)₄]²⁺, số phối trí của Cu là?",
+   "o": [
+    "2",
+    "4",
+    "6",
+    "8"
+   ],
+   "a": 1,
+   "e": "Bốn phân tử NH₃."
+  },
+  {
+   "q": "Phức có số phối trí 6 thường có hình học?",
+   "o": [
+    "Tứ diện",
+    "Vuông phẳng",
+    "Bát diện",
+    "Thẳng"
+   ],
+   "a": 2,
+   "e": "Sáu phối tử ở các đỉnh bát diện."
+  },
+  {
+   "q": "Phối tử nào gây trường tinh thể mạnh nhất?",
+   "o": [
+    "I⁻",
+    "H₂O",
+    "NH₃",
+    "CN⁻"
+   ],
+   "a": 3,
+   "e": "Theo dãy hóa phổ."
+  },
+  {
+   "q": "Màu của phức chất là?",
+   "o": [
+    "Màu bị hấp thụ",
+    "Màu bù của màu bị hấp thụ",
+    "Luôn màu xanh",
+    "Màu của phối tử"
+   ],
+   "a": 1,
+   "e": "Mắt thấy phần ánh sáng còn lại."
+  },
+  {
+   "q": "EDTA là phối tử bao nhiêu càng?",
+   "o": [
+    "1",
+    "2",
+    "4",
+    "6"
+   ],
+   "a": 3,
+   "e": "Hai N và bốn O."
+  }
+ ],
+ "ch-spectroscopy": [
+  {
+   "q": "Pic mạnh ở khoảng 1700 cm⁻¹ trong phổ IR thường là của liên kết?",
+   "o": [
+    "O–H",
+    "C=O",
+    "C–H",
+    "C≡N"
+   ],
+   "a": 1,
+   "e": "Nhóm cacbonyl."
+  },
+  {
+   "q": "Định luật Lambert–Beer: A = ?",
+   "o": [
+    "ε ℓ / c",
+    "ε ℓ c",
+    "ℓ c / ε",
+    "ε + ℓ + c"
+   ],
+   "a": 1,
+   "e": "Độ hấp thụ tỉ lệ nồng độ."
+  },
+  {
+   "q": "Trong ¹H-NMR, H có 2 H lân cận tương đương cho tín hiệu?",
+   "o": [
+    "Vạch đơn",
+    "Vạch đôi",
+    "Vạch ba",
+    "Vạch bốn"
+   ],
+   "a": 2,
+   "e": "Quy tắc n + 1."
+  },
+  {
+   "q": "Khối phổ chủ yếu cho biết?",
+   "o": [
+    "Màu sắc",
+    "Phân tử khối và các mảnh",
+    "Nhiệt độ sôi",
+    "Độ tan"
+   ],
+   "a": 1,
+   "e": "Ion phân tử M⁺."
+  },
+  {
+   "q": "Độ bất bão hòa của C₆H₆ là?",
+   "o": [
+    "0",
+    "2",
+    "4",
+    "6"
+   ],
+   "a": 2,
+   "e": "(2·6 + 2 − 6)/2 = 4."
+  }
  ]
 }

@@ -5,11 +5,12 @@ import { MATH_ADVANCED_LECTURES } from './math2.ts';
 import { PHYSICS_LECTURES } from './physics.ts';
 import { CHEMISTRY_LECTURES } from './chemistry.ts';
 import { AI_LECTURES } from './ai.ts';
+import { EXTRA_LECTURES } from './extra36.ts';
 import type { Lecture, LectureSubject } from './types';
 
 export * from './types.ts';
 
-export const LECTURES: Lecture[] = [...CS_LECTURES, ...CS_ADVANCED_LECTURES, ...MATH_LECTURES, ...MATH_ADVANCED_LECTURES, ...PHYSICS_LECTURES, ...CHEMISTRY_LECTURES, ...AI_LECTURES];
+export const LECTURES: Lecture[] = [...CS_LECTURES, ...CS_ADVANCED_LECTURES, ...MATH_LECTURES, ...MATH_ADVANCED_LECTURES, ...PHYSICS_LECTURES, ...CHEMISTRY_LECTURES, ...AI_LECTURES, ...EXTRA_LECTURES];
 
 export function lecturesOf(subject: LectureSubject): Lecture[] {
   return LECTURES.filter((l) => l.subject === subject);

@@ -21,7 +21,7 @@ export function buildLanguageDirective(lang: ResponseLanguage): string {
   return '';
 }
 
-export const GEMINI_FLASH_MODEL = 'gemini-4-hydrogen';
+export const GEMINI_FLASH_MODEL = 'gemini-3.8-flash';
 
 export type ActionIntent =
   | 'start'

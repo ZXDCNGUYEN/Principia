@@ -125,12 +125,33 @@ const KIND: Record<string, string> = { ai_tutor: 'Gia sư Socratic', ai_generate
 export const AdminAiStats: React.FC<{ vi: boolean }> = ({ vi }) => {
   const req = useReq();
   const [s, setS] = useState<AiStats | null>(null);
+  const [check, setCheck] = useState<{ ok: boolean; model?: string; models?: string[]; ms?: number; error?: string } | null>(null);
+  const [checking, setChecking] = useState(false);
   useEffect(() => { req<AiStats>('/api/admin/ai-stats').then(setS).catch(() => undefined); }, [req]);
+  const runCheck = async () => {
+    setChecking(true);
+    try { setCheck(await req('/api/admin/ai-check')); } catch (e) { setCheck({ ok: false, error: errOf(e) }); } finally { setChecking(false); }
+  };
   if (!s) return <p className="text-sm text-slate-500">…</p>;
   const max = Math.max(1, ...s.days.map((d) => d.calls + d.errors));
   const kinds = Object.entries(s.byKind).sort((a, b) => b[1] - a[1]);
   return (
     <div className="space-y-5">
+      <section className={box}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-slate-950">{vi ? 'Kiểm tra kết nối Gemini' : 'Gemini connection check'}</h3>
+            <p className="text-sm text-slate-600">{vi ? 'Gửi một câu hỏi rất ngắn tới Gemini bằng khoá trên máy chủ để xem AI có chạy không.' : 'Sends a tiny request with the server key.'}</p>
+          </div>
+          <button type="button" disabled={checking} onClick={() => void runCheck()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{checking ? '…' : vi ? 'Kiểm tra ngay' : 'Run check'}</button>
+        </div>
+        {check && (
+          <div className={`mt-3 rounded-xl p-3 text-sm ${check.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`}>
+            {check.ok ? (vi ? `AI hoạt động bình thường với mô hình ${check.model} (${check.ms} ms).` : `OK with ${check.model} (${check.ms} ms).`) : <>{vi ? 'AI đang lỗi: ' : 'Error: '}<span className="font-mono text-xs">{check.error}</span></>}
+            {check.models && <p className="mt-1 text-xs opacity-70">{vi ? 'Thứ tự mô hình thử: ' : 'Models tried in order: '}{check.models.join(' → ')}</p>}
+          </div>
+        )}
+      </section>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className={box}><p className="text-xs text-slate-500">{vi ? 'Lượt gọi AI (14 ngày)' : 'AI calls (14 days)'}</p><p className="text-3xl font-semibold">{s.total}</p></div>
         <div className={box}><p className="text-xs text-slate-500">{vi ? 'Lỗi AI' : 'AI errors'}</p><p className="text-3xl font-semibold text-rose-600">{s.errors}</p></div>

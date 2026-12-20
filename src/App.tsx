@@ -43,6 +43,9 @@ const FlashcardsView = lazy(() => import('./components/FlashcardsView'));
 const SimulationsView = lazy(() => import('./components/SimulationsView'));
 const ForumView = lazy(() => import('./components/ForumView'));
 const ContestsView = lazy(() => import('./components/ContestsView'));
+import { SideNav } from './components/SideNav';
+import { useNavLayout } from './layout/navLayout';
+const DashboardView = lazy(() => import('./components/DashboardView'));
 const ExamsView = lazy(() => import('./components/ExamsView'));
 const StudyRoomsView = lazy(() => import('./components/StudyRoomsView'));
 const ClassesView = lazy(() => import('./components/ClassesView'));
@@ -86,7 +89,7 @@ const VIEWS: ActiveView[] = [
   'home', 'studio', 'practice', 'library', 'graph', 'compiler', 'geometry', 'numeric', 'latex',
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
   'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen', 'guide',
-  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations', 'exams', 'rooms',
+  'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations', 'exams', 'rooms', 'dashboard',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -203,6 +206,7 @@ export default function App() {
   }, []);
 
   const activePage: PageKey = activeView === 'library' ? libraryTab : activeView;
+  const navLayout = useNavLayout();
 
   const openPage = useCallback(
     (page: PageKey) => {
@@ -666,6 +670,9 @@ export default function App() {
         </div>
       )}
 
+      <div className="flex flex-1">
+      {navLayout !== 'top' && <SideNav activePage={activePage} onOpenPage={openPage} onNewProblem={handleNewProblem} onSearch={() => setPaletteOpen(true)} />}
+      <div className="flex min-w-0 flex-1 flex-col">
       <main className="flex-1">
         {activeView === 'home' && (
           <HomeView
@@ -858,6 +865,15 @@ export default function App() {
           {activeView === 'flashcards' && <FlashcardsView />}
           {activeView === 'simulations' && <SimulationsView />}
           {activeView === 'forum' && <ForumView postId={subRoute} onOpen={(id) => navigate('forum', id)} onOpenProfile={(u) => navigate('profile', u)} />}
+          {activeView === 'dashboard' && (
+            <DashboardView
+              onOpenPage={openPage}
+              onOpenPractice={(id) => navigate('practice', id)}
+              onOpenLecture={(subject, id) => navigate(LECTURE_VIEW[subject], id)}
+              onOpenContest={(kind, id) => (kind === 'quiz' ? navigate('exams', `contests/${id}`) : navigate('contests', id))}
+              onNewProblem={handleNewProblem}
+            />
+          )}
           {activeView === 'exams' && <ExamsView sub={subRoute ?? null} onNavigate={(sub) => navigate('exams', sub ?? undefined)} onOpenPractice={() => navigate('practice')} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'rooms' && <StudyRoomsView roomId={subRoute ?? null} onOpen={(id) => navigate('rooms', id ?? undefined)} onOpenProblem={(id) => navigate('practice', id)} />}
           {activeView === 'contests' && <ContestsView contestId={subRoute} onOpen={(id) => navigate('contests', id)} onOpenProblem={(id) => navigate('practice', id)} onOpenProfile={(u) => navigate('profile', u)} />}
@@ -914,6 +930,8 @@ export default function App() {
       </main>
 
       <SiteFooter onOpenPage={openPage} onFeedback={() => setFeedbackOpen(true)} onSearch={() => setPaletteOpen(true)} />
+      </div>
+      </div>
 
       <Suspense fallback={null}>
         {paletteOpen && (

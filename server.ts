@@ -96,6 +96,48 @@ registerAccountRoutes(app, accountStore, {
   isUserBlocked: (id) => adminHub.isUserBlocked(id),
 });
 
+/** Models to try, in order. GEMINI_MODEL (env) wins; unknown or retired names fall through to the next. */
+const GEMINI_MODELS = [...new Set([process.env.GEMINI_MODEL?.trim(), GEMINI_FLASH_MODEL, 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter((m): m is string => !!m))];
+let geminiModelIndex = 0;
+const activeGeminiModel = () => GEMINI_MODELS[geminiModelIndex];
+const errText = (e: unknown) => String((e as { message?: string })?.message ?? e);
+const isModelError = (msg: string) => /not[ _]found|404|not supported|unsupported model|invalid model|unknown model|does not exist|is not available/i.test(msg);
+const isThinkingError = (msg: string) => /thinking/i.test(msg);
+type GenParams = Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], 'model'>;
+
+async function geminiGenerate(apiKey: string, params: GenParams) {
+  const client = createGeminiClientForKey(apiKey);
+  let last: unknown;
+  for (let k = 0; k < GEMINI_MODELS.length; k++) {
+    const idx = (geminiModelIndex + k) % GEMINI_MODELS.length;
+    const model = GEMINI_MODELS[idx];
+    try {
+      const r = await client.models.generateContent({ ...params, model });
+      geminiModelIndex = idx;
+      return r;
+    } catch (err) {
+      last = err;
+      const msg = errText(err);
+      if (isThinkingError(msg) && params.config?.thinkingConfig) {
+        try {
+          const r = await client.models.generateContent({ ...params, model, config: { ...params.config, thinkingConfig: undefined } });
+          geminiModelIndex = idx;
+          return r;
+        } catch (err2) {
+          last = err2;
+          if (!isModelError(errText(err2))) throw err2;
+        }
+      }
+      if (isModelError(msg)) {
+        console.warn(`[gemini] model ${model} unavailable, trying the next one: ${msg.slice(0, 160)}`);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw last;
+}
+
 function createGeminiClientForKey(apiKey: string) {
   return new GoogleGenAI({
     apiKey,
@@ -191,8 +233,7 @@ type AiJsonArgs = { system: string; prompt: string; schema: unknown; image?: { m
 const aiJson = sharedKeyPool.hasKeys()
   ? async ({ system, prompt, schema, image, deep }: AiJsonArgs) => {
       const response = await sharedKeyPool.executeWithFailover((apiKey) =>
-        createGeminiClientForKey(apiKey).models.generateContent({
-          model: GEMINI_FLASH_MODEL,
+        geminiGenerate(apiKey, {
           contents: [{ role: 'user', parts: [{ text: prompt }, ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.data } }] : [])] }],
           config: {
             systemInstruction: system,
@@ -231,13 +272,28 @@ const roomHub = new RoomHub(DATA_ROOT, accountStore, {
 roomHub.register(app);
 registerAiRoadmap(app, aiJson, ROADMAP_SCHEMA, accountStore, practiceHub);
 
+/** Admin-only: sends a tiny request to Gemini and reports which model answered (or the error). */
+app.get('/api/admin/ai-check', async (req, res) => {
+  const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/, '');
+  const user = (res.locals as { adminUser?: unknown }).adminUser ?? accountStore.resolveToken(token)?.user;
+  if (!user || !adminHub.isAdmin(user as Parameters<typeof adminHub.isAdmin>[0])) return void res.status(403).json({ error: 'forbidden' });
+  const keys = sharedKeyPool.hasKeys();
+  if (!keys) return void res.json({ ok: false, keys: 0, models: GEMINI_MODELS, error: 'Chưa có biến GEMINI_API_KEY trên máy chủ.' });
+  const started = Date.now();
+  try {
+    const r = await sharedKeyPool.executeWithFailover((apiKey) => geminiGenerate(apiKey, { contents: 'Reply with the single word: OK' }), { maxTransientRetries: 0 });
+    res.json({ ok: true, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, reply: (r.text ?? '').slice(0, 40) });
+  } catch (err) {
+    res.json({ ok: false, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, error: errText(err).replace(/AIza[0-9A-Za-z_-]{20,}/g, '***').slice(0, 600) });
+  }
+});
+
 registerAiAsk(
   app,
   sharedKeyPool.hasKeys()
     ? async (system, turns) => {
         const response = await sharedKeyPool.executeWithFailover((apiKey) =>
-          createGeminiClientForKey(apiKey).models.generateContent({
-            model: GEMINI_FLASH_MODEL,
+          geminiGenerate(apiKey, {
             contents: turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
             config: { systemInstruction: system, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
           })
@@ -501,8 +557,7 @@ app.post('/api/tutor/step', async (req, res) => {
     parts.push({ text: contextSummaryLines.join('\n\n') });
 
     const response = await sharedKeyPool.executeWithFailover((apiKey) =>
-      createGeminiClientForKey(apiKey).models.generateContent({
-        model: GEMINI_FLASH_MODEL,
+      geminiGenerate(apiKey, {
         contents: { parts },
         config: {
           systemInstruction,
@@ -521,7 +576,7 @@ app.post('/api/tutor/step', async (req, res) => {
 
     res.json({
       data: structured,
-      modelUsed: GEMINI_FLASH_MODEL,
+      modelUsed: activeGeminiModel(),
       reasoningMode,
     });
   } catch (err: unknown) {
@@ -604,8 +659,7 @@ app.post('/api/tutor/generate-problem', async (req, res) => {
     ].filter(Boolean);
 
     const response = await sharedKeyPool.executeWithFailover((apiKey) =>
-      createGeminiClientForKey(apiKey).models.generateContent({
-        model: GEMINI_FLASH_MODEL,
+      geminiGenerate(apiKey, {
         contents: promptLines.join('\n'),
         config: {
           systemInstruction:

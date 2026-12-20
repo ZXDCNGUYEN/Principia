@@ -24,8 +24,22 @@ interface Attempt {
   questions: Mcq[]; startedAt: string; durationMin: number;
   submittedAt?: string; answers?: number[]; correct?: number;
 }
+export type Div = 'div4' | 'div3' | 'div2' | 'div1' | 'gm';
+export const DIVS: Div[] = ['div4', 'div3', 'div2', 'div1', 'gm'];
+const DIV_NAME: Record<Div, string> = { div4: 'Div 4', div3: 'Div 3', div2: 'Div 2', div1: 'Div 1', gm: 'Div Grandmaster' };
+/** Question tiers (1 = basic … 3 = olympiad), length and duration for each division. */
+export const DIV_RULES: Record<Div, { tiers: number[]; count: number; minutes: number }> = {
+  div4: { tiers: [1], count: 15, minutes: 20 },
+  div3: { tiers: [1, 2], count: 15, minutes: 25 },
+  div2: { tiers: [2], count: 20, minutes: 30 },
+  div1: { tiers: [2, 3], count: 20, minutes: 40 },
+  gm: { tiers: [3], count: 25, minutes: 50 },
+};
+/** Weekly contest day per subject (0 = Sunday), 20:00 Vietnam time. */
+export const WEEKLY_DAY: Record<'math' | 'physics' | 'chemistry' | 'cs', number> = { math: 2, physics: 3, chemistry: 4, cs: 5 };
+
 export interface QuizContest {
-  id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; start: string; durationMin: number;
+  id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; div?: Div; start: string; durationMin: number;
   questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number }>;
   rewarded?: boolean;
 }
@@ -71,12 +85,12 @@ export function scoreAnswers(qs: Mcq[], answers: unknown): { answers: number[]; 
   const clean = qs.map((_, i) => (Number.isInteger(arr[i]) ? (arr[i] as number) : -1));
   return { answers: clean, correct: clean.reduce((n, a, i) => n + (a === qs[i].a ? 1 : 0), 0) };
 }
-/** Next Saturday 20:00 Vietnam time at or after `now` (the current one while it is still running). */
-export function weeklyQuizSlot(now: number, durationMin = 30): number {
+/** Next given weekday (default Saturday) 20:00 Vietnam time at or after `now` (the current one while it is still running). */
+export function weeklyQuizSlot(now: number, durationMin = 30, weekday = 6): number {
   const vn = new Date(now + VN);
   const day = vn.getUTCDay();
   const base = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate(), 20) - VN;
-  let start = base + ((6 - day + 7) % 7) * 86400_000;
+  let start = base + ((weekday - day + 7) % 7) * 86400_000;
   if (start + durationMin * 60_000 <= now) start += 7 * 86400_000;
   return start;
 }
@@ -85,7 +99,7 @@ export class ExamHub {
   private file: string;
   private data: ExamFile;
   private store: AccountStore;
-  private bank: Array<Mcq & { s: string; l: string }>;
+  private bank: Array<Mcq & { s: string; l: string; t: number }>;
   private opts: {
     ai: AiJson | null; schema: unknown;
     isAdmin: (u: StoredUser) => boolean;
@@ -102,8 +116,8 @@ export class ExamHub {
     this.data = { attempts: loaded.attempts ?? [], contests: loaded.contests ?? [] };
     const quiz = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8')) as Record<string, Mcq[]>;
     const extra = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'examBank.json'), 'utf-8')) as Array<Mcq & { s: string; l: string }>;
-    this.bank = [...extra];
-    for (const l of LECTURES) for (const m of quiz[l.id] ?? []) if (validMcq(m)) this.bank.push({ ...m, s: l.subject, l: 'advanced' });
+    this.bank = extra.map((m) => ({ ...m, t: m.l === 'basic' ? 1 : 3 }));
+    for (const l of LECTURES) for (const m of quiz[l.id] ?? []) if (validMcq(m)) this.bank.push({ ...m, s: l.subject, l: l.level >= 2 ? 'advanced' : 'basic', t: Math.min(3, Math.max(1, l.level)) });
   }
 
   private save() {
@@ -145,6 +159,16 @@ export class ExamHub {
     return shuffle(out, seed).slice(0, count).map(({ q, o, a, e }) => shuffleOptions({ q, o, a, e }));
   }
 
+  /** Questions for one division: only the allowed tiers, widening one step at a time if the bank is short. */
+  pickForDiv(subject: Exclude<ExamSubject, 'mixed'>, div: Div, count: number, seed?: number): Mcq[] {
+    const want = DIV_RULES[div].tiers;
+    let pool = this.bank.filter((m) => m.s === subject && want.includes(m.t));
+    for (let widen = 1; pool.length < count && widen <= 2; widen++) {
+      pool = this.bank.filter((m) => m.s === subject && want.some((t) => Math.abs(m.t - t) <= widen));
+    }
+    return shuffle(pool, seed).slice(0, count).map(({ q, o, a, e }) => shuffleOptions({ q, o, a, e }));
+  }
+
   private async aiQuestions(subject: ExamSubject, level: 'basic' | 'advanced', grade: number | undefined, count: number, topic: string): Promise<Mcq[]> {
     if (!this.opts.ai) throw Object.assign(new Error('ai_unavailable'), { code: 'ai_unavailable' });
     const who = level === 'advanced' ? 'học sinh chuyên, ôn thi học sinh giỏi và olympic' : `học sinh lớp ${grade ?? 12} theo chương trình GDPT 2018 của Bộ GD&ĐT`;
@@ -161,17 +185,26 @@ export class ExamHub {
   }
 
   /* ---------------------------- quiz contests ---------------------------- */
+  /** One weekly contest per subject (its own weekday, 20:00), each in five divisions. */
   private ensureWeekly() {
-    const start = weeklyQuizSlot(Date.now());
-    const id = `qw-${new Date(start + VN).toISOString().slice(0, 10)}`;
-    if (this.data.contests.some((c) => c.id === id)) return;
-    const d = new Date(start + VN);
-    this.data.contests.push({
-      id, kind: 'weekly', subject: 'mixed', start: new Date(start).toISOString(), durationMin: 30,
-      title: `Kỳ thi kiến thức tuần ${d.getUTCDate()}/${d.getUTCMonth() + 1}`,
-      questions: this.pickFromBank('mixed', 'any', 20, start % 2 ** 31), entries: {},
-    });
-    this.save();
+    let added = false;
+    for (const subject of Object.keys(WEEKLY_DAY) as Array<keyof typeof WEEKLY_DAY>) {
+      for (const div of DIVS) {
+        const rule = DIV_RULES[div];
+        const start = weeklyQuizSlot(Date.now(), rule.minutes, WEEKLY_DAY[subject]);
+        const date = new Date(start + VN).toISOString().slice(0, 10);
+        const id = `qw-${subject}-${div}-${date}`;
+        if (this.data.contests.some((c) => c.id === id)) continue;
+        const d = new Date(start + VN);
+        this.data.contests.push({
+          id, kind: 'weekly', subject, div, start: new Date(start).toISOString(), durationMin: rule.minutes,
+          title: `${SUBJECT_VI[subject]} ${DIV_NAME[div]} · ${d.getUTCDate()}/${d.getUTCMonth() + 1}`,
+          questions: this.pickForDiv(subject, div, rule.count, (start / 1000 + DIVS.indexOf(div) * 7919 + subject.length * 104729) % 2 ** 31), entries: {},
+        });
+        added = true;
+      }
+    }
+    if (added) this.save();
   }
   private status(c: QuizContest, now = Date.now()) {
     const s = Date.parse(c.start);
@@ -195,7 +228,7 @@ export class ExamHub {
   }
   private contestView(c: QuizContest, viewer: StoredUser | null) {
     const mine = viewer ? c.entries[viewer.id] : undefined;
-    return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, start: c.start, durationMin: c.durationMin, count: c.questions.length, participants: Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null };
+    return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, start: c.start, durationMin: c.durationMin, count: c.questions.length, participants: Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null };
   }
 
   register(app: Express) {
@@ -272,7 +305,10 @@ export class ExamHub {
       this.ensureWeekly();
       const viewer = this.userOf(req);
       for (const c of this.data.contests) this.reward(c);
-      const list = [...this.data.contests].sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 40);
+      const now = Date.now();
+      const live = this.data.contests.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 > now);
+      const past = this.data.contests.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 <= now).sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 40);
+      const list = [...live.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)), ...past];
       res.json({ contests: list.map((c) => this.contestView(c, viewer)), canCreate: !!viewer && this.opts.isAdmin(viewer) });
     });
 
@@ -315,16 +351,17 @@ export class ExamHub {
       const subject: ExamSubject = SUBJECTS.includes(b.subject) ? b.subject : 'mixed';
       const count = Math.min(50, Math.max(5, Number(b.count) || 20));
       const level = b.level === 'basic' || b.level === 'advanced' ? b.level : 'any';
+      const div: Div | undefined = DIVS.includes(b.div) ? b.div : undefined;
       let questions: Mcq[];
       try {
-        questions = b.source === 'ai' && subject !== 'mixed' ? await this.aiQuestions(subject, level === 'basic' ? 'basic' : 'advanced', undefined, Math.min(count, 25), String(b.topic ?? '').slice(0, 120)) : this.pickFromBank(subject, level, count);
+        questions = div && subject !== 'mixed' && b.source !== 'ai' ? this.pickForDiv(subject, div, count) : b.source === 'ai' && subject !== 'mixed' ? await this.aiQuestions(subject, level === 'basic' ? 'basic' : 'advanced', undefined, Math.min(count, 25), String(b.topic ?? '').slice(0, 120)) : this.pickFromBank(subject, level, count);
       } catch (err) {
         return void res.status(502).json({ error: (err as { code?: string }).code ?? 'ai_error' });
       }
       const c: QuizContest = {
-        id: `qc-${rid()}`, kind: 'official', subject, start: new Date(start).toISOString(), entries: {}, createdBy: u.id, questions,
+        id: `qc-${rid()}`, kind: 'official', subject, div, start: new Date(start).toISOString(), entries: {}, createdBy: u.id, questions,
         durationMin: Math.min(240, Math.max(5, Number(b.durationMin) || 30)),
-        title: typeof b.title === 'string' && b.title.trim() ? b.title.trim().slice(0, 120) : `Kỳ thi kiến thức ${SUBJECT_VI[subject]}`,
+        title: typeof b.title === 'string' && b.title.trim() ? b.title.trim().slice(0, 120) : `Kỳ thi kiến thức ${SUBJECT_VI[subject]}${div ? ` ${DIV_NAME[div]}` : ''}`,
       };
       this.data.contests.push(c);
       this.save();

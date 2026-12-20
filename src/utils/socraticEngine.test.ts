@@ -19,7 +19,7 @@ import {
 } from './socraticEngine';
 
 test('GEMINI_FLASH_MODEL uses latest Flash model alias', () => {
-  assert.equal(GEMINI_FLASH_MODEL, 'gemini-4-hydrogen');
+  assert.equal(GEMINI_FLASH_MODEL, 'gemini-3.8-flash');
 });
 
 test('buildSocraticSystemInstruction enforces no immediate final answer except on reveal_solution', () => {

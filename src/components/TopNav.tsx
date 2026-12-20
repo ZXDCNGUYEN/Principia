@@ -9,6 +9,7 @@ import type { SyncState } from '../progress/useStudyData';
 import { Avatar } from './Avatar';
 import { PrincipiaLogo } from './PrincipiaLogo';
 import { PALETTES, useTheme } from '../theme/ThemeContext';
+import { setNavLayout, useNavLayout, type NavLayout } from '../layout/navLayout';
 import { ADMIN_PAGES, GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type GroupId, type NavGroup, type PageKey } from '../navigation';
 
 export type ActiveView =
@@ -16,7 +17,7 @@ export type ActiveView =
   | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'history' | 'progress' | 'settings' | 'admin'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
   | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide'
-  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms';
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard';
 
 interface TopNavProps {
   activePage: PageKey;
@@ -165,6 +166,29 @@ export const AppearancePanel: React.FC = () => {
   );
 };
 
+const LayoutPicker: React.FC = () => {
+  const { t } = useI18n();
+  const layout = useNavLayout();
+  const opts: Array<[NavLayout, string]> = [['top', t('nav.layoutTop')], ['side', t('nav.layoutSide')], ['both', t('nav.layoutBoth')]];
+  return (
+    <div className="mt-4 hidden border-t border-slate-100 pt-3 lg:block">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t('nav.layout')}</p>
+      <div role="radiogroup" aria-label={t('nav.layout')} className="grid grid-cols-3 gap-1.5">
+        {opts.map(([v, label]) => (
+          <button key={v} type="button" role="radio" aria-checked={layout === v} onClick={() => setNavLayout(v)}
+            className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-2 text-xs font-medium ${layout === v ? 'border-blue-400 bg-blue-50 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+            <span className="relative h-7 w-10 rounded border border-current/40 bg-slate-50" aria-hidden="true">
+              {v !== 'side' && <span className="absolute inset-x-0 top-0 h-1.5 rounded-t bg-current opacity-60" />}
+              {v !== 'top' && <span className="absolute bottom-0 left-0 top-0 w-2 rounded-l bg-current opacity-60" />}
+            </span>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const ThemeMenu: React.FC = () => {
   const { t } = useI18n();
   const { mode, palette } = useTheme();
@@ -190,6 +214,7 @@ const ThemeMenu: React.FC = () => {
       {open && (
         <div role="dialog" aria-label={t('theme.appearance')} className="menu-pop absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10">
           <AppearancePanel />
+          <LayoutPicker />
         </div>
       )}
     </div>
@@ -471,6 +496,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
   const auth = useAuth();
   const currentGroup = groupOf(activePage);
   const menuGroups = NAV_GROUPS.filter((g) => g.inMenu);
+  const layout = useNavLayout();
   const openGroup = (id: GroupId) => {
     const g = NAV_GROUPS.find((x) => x.id === id)!;
     if (currentGroup?.id !== id) onOpenPage(g.pages[0].key);
@@ -491,7 +517,7 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
           <span className="hidden sm:inline">Principia</span>
         </a>
 
-        <nav aria-label={t('nav.primaryNav')} className="hidden items-center gap-6 lg:flex">
+        <nav aria-label={t('nav.primaryNav')} className={`hidden items-center gap-6 ${layout === 'side' ? '' : 'lg:flex'}`}>
           <button
             type="button"
             onClick={() => onOpenPage('home')}
@@ -502,6 +528,16 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
           >
             {t('nav.home')}
           </button>
+          {auth.user && (
+            <button
+              type="button"
+              onClick={() => onOpenPage('dashboard')}
+              aria-current={activePage === 'dashboard' ? 'page' : undefined}
+              className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-sm font-medium transition-colors ${activePage === 'dashboard' ? 'border-blue-700 text-slate-950' : 'border-transparent text-slate-600 hover:text-slate-950'}`}
+            >
+              {t('nav.dashboard')}
+            </button>
+          )}
           {menuGroups.map((g) => (
             <GroupMenu key={g.id} group={g} active={currentGroup?.id === g.id} activePage={activePage} onOpenPage={onOpenPage} />
           ))}
@@ -616,7 +652,11 @@ export const TopNav: React.FC<TopNavProps> = ({ activePage, onOpenPage, onNewPro
         })}
       </nav>
 
-      {currentGroup && <AreaBar group={currentGroup} activePage={activePage} onOpenPage={onOpenPage} />}
+      {currentGroup && (
+        <div className={layout === 'top' ? '' : 'lg:hidden'}>
+          <AreaBar group={currentGroup} activePage={activePage} onOpenPage={onOpenPage} />
+        </div>
+      )}
     </header>
   );
 };

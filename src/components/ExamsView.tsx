@@ -356,7 +356,18 @@ const MockTab: React.FC<{ vi: boolean; preset: { subject: Subject; level: 'basic
 /* ------------------------------------------------------------------ */
 /* Knowledge contests                                                  */
 /* ------------------------------------------------------------------ */
-interface QContest { id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null }
+type Div = 'div4' | 'div3' | 'div2' | 'div1' | 'gm';
+const DIV_META: Record<Div, { name: string; cls: string; vi: string; en: string }> = {
+  div4: { name: 'Div 4', cls: 'bg-slate-100 text-slate-700', vi: 'Nhập môn, kiến thức phổ thông', en: 'Beginner, school level' },
+  div3: { name: 'Div 3', cls: 'bg-emerald-100 text-emerald-800', vi: 'Phổ thông và chuyên cơ bản', en: 'School and basic olympiad' },
+  div2: { name: 'Div 2', cls: 'bg-blue-100 text-blue-800', vi: 'Chuyên, trung bình', en: 'Olympiad, intermediate' },
+  div1: { name: 'Div 1', cls: 'bg-violet-100 text-violet-800', vi: 'Chuyên, khó', en: 'Olympiad, hard' },
+  gm: { name: 'Div Grandmaster', cls: 'bg-rose-600 text-white', vi: 'Đỉnh cao, chỉ câu khó nhất', en: 'Hardest questions only' },
+};
+const DIV_ORDER: Div[] = ['div4', 'div3', 'div2', 'div1', 'gm'];
+const DivBadge: React.FC<{ div?: Div | null }> = ({ div }) => div ? <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_META[div].cls}`}>{DIV_META[div].name}</span> : null;
+
+interface QContest { div?: Div | null; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null }
 interface QStanding extends PubUser { rank: number; correct: number; ms: number }
 
 const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: string | null) => void; onOpenProfile: (u: string) => void }> = ({ vi, openId, onOpen, onOpenProfile }) => {
@@ -368,7 +379,9 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   const [detail, setDetail] = useState<{ contest: QContest; questions: PubQ[]; key: KeyRow[] | null; myAnswers: number[] | null; standings: QStanding[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [form, setForm] = useState({ title: '', subject: 'mixed' as Subject, start: '', durationMin: 30, count: 20, level: 'any', source: 'bank' });
+  const [form, setForm] = useState({ title: '', subject: 'mixed' as Subject, start: '', durationMin: 30, count: 20, level: 'any', source: 'bank', div: '' });
+  const [fSubject, setFSubject] = useState<Subject | 'all'>('all');
+  const [fDiv, setFDiv] = useState<Div | 'all'>('all');
 
   const load = useCallback(() => {
     api<{ contests: QContest[]; canCreate: boolean }>('/api/quiz-contests').then((r) => { setList(r.contests); setCanCreate(r.canCreate); }).catch(() => undefined);
@@ -397,7 +410,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   const create = async () => {
     setBusy(true); setErr('');
     try {
-      await api('/api/quiz-contests', { method: 'POST', body: { ...form, start: new Date(form.start).toISOString() } });
+      await api('/api/quiz-contests', { method: 'POST', body: { ...form, div: form.div || undefined, start: new Date(form.start).toISOString() } });
       setForm({ ...form, title: '' }); load();
     } catch (e) { setErr(errText(e, vi)); } finally { setBusy(false); }
   };
@@ -419,7 +432,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
         <button type="button" onClick={() => onOpen(null)} className="mb-3 text-sm text-blue-700 hover:underline">← {vi ? 'Tất cả kỳ thi kiến thức' : 'All knowledge contests'}</button>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5">
           <div>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls(c)}`}>{statusLabel(c)}</span>
+            <DivBadge div={c.div} /><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls(c)}`}>{statusLabel(c)}</span>
             <h2 className="mt-2 text-xl font-semibold text-slate-950">{c.title}</h2>
             <p className="text-sm text-slate-600">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {vi ? 'câu' : 'questions'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')}</p>
           </div>
@@ -466,12 +479,27 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <section>
-        <p className="mb-4 text-sm text-slate-600">{vi ? 'Thi trắc nghiệm cùng lúc với mọi người. Mỗi thứ Bảy lúc 20:00 có một kỳ thi tổng hợp 4 môn (30 phút, 20 câu). Điểm được cộng vào bảng xếp hạng khi kỳ thi kết thúc.' : 'Everyone takes the same quiz at the same time. Every Saturday 20:00 (Vietnam time) there is a 30-minute, 20-question mixed contest.'}</p>
+        <p className="mb-3 text-sm text-slate-600">{vi ? 'Mỗi môn có kỳ thi riêng hằng tuần lúc 20:00: Toán thứ Ba, Vật lý thứ Tư, Hóa học thứ Năm, Tin học thứ Sáu. Mỗi kỳ chia 5 hạng từ Div 4 (dễ) đến Div Grandmaster (khó nhất). Điểm được cộng vào bảng xếp hạng khi kỳ thi kết thúc.' : 'Each subject has its own weekly contest at 20:00 (Vietnam time): Math Tue, Physics Wed, Chemistry Thu, CS Fri, in 5 divisions from Div 4 to Div Grandmaster.'}</p>
+        <div className="mb-3 grid gap-2 sm:grid-cols-5">
+          {DIV_ORDER.map((d) => (
+            <button key={d} type="button" onClick={() => setFDiv(fDiv === d ? 'all' : d)} className={`rounded-xl border p-2 text-left text-xs ${fDiv === d ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-200'} bg-white`}>
+              <DivBadge div={d} /><span className="mt-1 block text-slate-600">{vi ? DIV_META[d].vi : DIV_META[d].en}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {(['all', 'math', 'physics', 'chemistry', 'cs'] as const).map((sj) => (
+            <button key={sj} type="button" onClick={() => setFSubject(sj)} className={`rounded-full px-3 py-1 text-sm ${fSubject === sj ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+              {sj === 'all' ? (vi ? 'Tất cả môn' : 'All subjects') : SUBJECT_LABEL[sj][vi ? 0 : 1]}
+            </button>
+          ))}
+        </div>
         <ul className="space-y-3">
-          {list.map((c) => (
+          {list.filter((c) => (fSubject === 'all' || c.subject === fSubject) && (fDiv === 'all' || c.div === fDiv)).map((c) => (
             <li key={c.id}>
               <button type="button" onClick={() => onOpen(c.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-blue-300">
                 <span>
+                  <DivBadge div={c.div} />
                   <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls(c)}`}>{statusLabel(c)}</span>
                   <span className="font-semibold text-slate-950">{c.title}</span>
                   <span className="mt-1 block text-xs text-slate-500">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {vi ? 'câu' : 'q'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')} · {c.participants} {vi ? 'người thi' : 'entrants'}</span>
@@ -489,6 +517,10 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={vi ? 'Tên kỳ thi' : 'Title'} className="w-full rounded-lg border border-slate-200 px-3 py-2" />
             <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value as Subject })} className="w-full rounded-lg border border-slate-200 px-3 py-2">
               {(['mixed', 'math', 'physics', 'chemistry', 'cs', 'ai'] as Subject[]).map((s) => <option key={s} value={s}>{SUBJECT_LABEL[s][vi ? 0 : 1]}</option>)}
+            </select>
+            <select value={form.div} onChange={(e) => setForm({ ...form, div: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2">
+              <option value="">{vi ? 'Không chia Div' : 'No division'}</option>
+              {DIV_ORDER.map((d) => <option key={d} value={d}>{DIV_META[d].name}</option>)}
             </select>
             <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2">
               <option value="any">{vi ? 'Mọi mức độ' : 'Any level'}</option><option value="basic">{vi ? 'Phổ thông' : 'Basic'}</option><option value="advanced">{vi ? 'Chuyên' : 'Advanced'}</option>

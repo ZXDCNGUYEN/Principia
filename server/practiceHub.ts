@@ -570,6 +570,13 @@ export class PracticeHub {
   register(app: Express) {
     const json = express.json({ limit: '64kb' });
 
+    app.get('/api/progress/summary', (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'auth_required' });
+      const sm = this.summaryOf(user.id);
+      res.json({ ...sm, level: undefined, today: dayKey(Date.now()) });
+    });
+
     app.get('/api/practice/custom-problems', (_req, res) => res.json({ problems: this.customProblems() }));
 
     const bigJson = express.json({ limit: '12mb' });

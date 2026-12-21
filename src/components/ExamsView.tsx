@@ -1,4 +1,5 @@
 import { UpcomingDivContests } from './UpcomingDivContests';
+import { DivRound, type RoundStanding, type RoundTask, type TaskState } from './DivRound';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Atom, CheckCircle2, Clock, Cpu, ExternalLink, FlaskConical, History, Library, Pi, Play, Plus, ScrollText, Sparkles, Swords, Trash2, Trophy, XCircle } from 'lucide-react';
 import { useI18n } from '../i18n/core';
@@ -7,6 +8,7 @@ import { useToast } from './Toasts';
 import { MathText } from './MathText';
 import { EXAM_LIBRARY, type ExamEntry, type ExamScope, type ExamSubject } from '../data/examLibrary';
 import { OLYMPIAD_SETS } from '../data/olympiadProblems';
+import { EXAM_YEARS } from '../data/examYears';
 import { exerciseApi } from '../practice/api';
 import { SignInPrompt, UserChip, errText, useApi, type PubUser } from '../community/shared';
 
@@ -202,7 +204,7 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; on
           className="ml-auto w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm sm:w-64" />
       </div>
       {list.length === 0 && <p className="text-sm text-slate-500">{vi ? 'Không có kỳ thi phù hợp.' : 'No matching exams.'}</p>}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 items-start">
         {list.map((e) => (
           <article key={e.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -228,6 +230,25 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; on
                   ))}
                 </div>
               </div>
+            )}
+            {EXAM_YEARS[e.id] && (
+              <details className="mt-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
+                <summary className="cursor-pointer text-xs font-semibold text-slate-800">
+                  📚 {vi ? 'Kho đề theo năm' : 'Papers by year'} ({EXAM_YEARS[e.id].reduce((n, g) => n + g.links.length, 0)})
+                </summary>
+                <div className="mt-2 space-y-2">
+                  {EXAM_YEARS[e.id].map((g) => (
+                    <div key={g.name.en}>
+                      <p className="mb-1 text-[11px] font-semibold text-slate-600">{g.name[L]}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {g.links.map((l) => (
+                          <a key={l.label} href={l.url} target="_blank" rel="noreferrer" className="rounded-md bg-white px-2 py-0.5 text-[11px] text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 hover:text-blue-800">{l.label}</a>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </details>
             )}
             <div className="mt-3 flex flex-wrap gap-2">
               {e.url && (
@@ -418,16 +439,16 @@ const MockTab: React.FC<{ vi: boolean; preset: { subject: Subject; level: 'basic
 /* ------------------------------------------------------------------ */
 type Div = 'div4' | 'div3' | 'div2' | 'div1' | 'gm';
 const DIV_META: Record<Div, { name: string; cls: string; vi: string; en: string }> = {
-  div4: { name: 'Div 4', cls: 'bg-slate-100 text-slate-700', vi: 'Nhập môn, kiến thức phổ thông', en: 'Beginner, school level' },
-  div3: { name: 'Div 3', cls: 'bg-emerald-100 text-emerald-800', vi: 'Phổ thông và chuyên cơ bản', en: 'School and basic olympiad' },
-  div2: { name: 'Div 2', cls: 'bg-blue-100 text-blue-800', vi: 'Chuyên, trung bình', en: 'Olympiad, intermediate' },
-  div1: { name: 'Div 1', cls: 'bg-violet-100 text-violet-800', vi: 'Chuyên, khó', en: 'Olympiad, hard' },
-  gm: { name: 'Div Grandmaster', cls: 'bg-rose-600 text-white', vi: 'Đỉnh cao, chỉ câu khó nhất', en: 'Hardest questions only' },
+  div4: { name: 'Div 4', cls: 'bg-slate-100 text-slate-700', vi: 'Trắc nghiệm 15 câu, 20 phút · nhập môn', en: '15 quick questions, 20 min' },
+  div3: { name: 'Div 3', cls: 'bg-emerald-100 text-emerald-800', vi: 'Trắc nghiệm 15 câu, 25 phút · phổ thông', en: '15 questions, 25 min' },
+  div2: { name: 'Div 2', cls: 'bg-blue-100 text-blue-800', vi: '7 bài, 90 phút · rating 800–2100', en: '7 problems, 90 min · 800–2100' },
+  div1: { name: 'Div 1', cls: 'bg-violet-100 text-violet-800', vi: '6 bài, 120 phút · rating 1400–2600', en: '6 problems, 120 min · 1400–2600' },
+  gm: { name: 'Div Grandmaster', cls: 'bg-rose-600 text-white', vi: '5 bài, 120 phút · rating 1900–3200', en: '5 problems, 120 min · 1900–3200' },
 };
 const DIV_ORDER: Div[] = ['div4', 'div3', 'div2', 'div1', 'gm'];
 const DivBadge: React.FC<{ div?: Div | null }> = ({ div }) => div ? <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_META[div].cls}`}>{DIV_META[div].name}</span> : null;
 
-interface QContest { div?: Div | null; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null }
+interface QContest { div?: Div | null; format?: 'mcq' | 'problems'; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null }
 interface QStanding extends PubUser { rank: number; correct: number; ms: number }
 
 const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: string | null) => void; onOpenProfile: (u: string) => void }> = ({ vi, openId, onOpen, onOpenProfile }) => {
@@ -436,7 +457,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   const now = useNow();
   const [list, setList] = useState<QContest[]>([]);
   const [canCreate, setCanCreate] = useState(false);
-  const [detail, setDetail] = useState<{ contest: QContest; questions: PubQ[]; key: KeyRow[] | null; myAnswers: number[] | null; standings: QStanding[] } | null>(null);
+  const [detail, setDetail] = useState<{ contest: QContest; questions: PubQ[]; key: KeyRow[] | null; myAnswers: number[] | null; standings: QStanding[]; tasks?: RoundTask[]; myTasks?: Array<TaskState | null> | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [form, setForm] = useState({ title: '', subject: 'mixed' as Subject, start: '', durationMin: 30, count: 20, level: 'any', source: 'bank', div: '' });
@@ -494,7 +515,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           <div>
             <DivBadge div={c.div} /><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls(c)}`}>{statusLabel(c)}</span>
             <h2 className="mt-2 text-xl font-semibold text-slate-950">{c.title}</h2>
-            <p className="text-sm text-slate-600">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {vi ? 'câu' : 'questions'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')}</p>
+            <p className="text-sm text-slate-600">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {c.format === 'problems' ? (vi ? 'bài' : 'problems') : vi ? 'câu' : 'questions'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')}</p>
           </div>
           <div className="text-right">
             {c.status === 'upcoming' && <p className="font-mono text-2xl font-semibold text-slate-900">{fmtClock(start - now)}</p>}
@@ -503,6 +524,13 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           </div>
         </div>
         {err && <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{err}</p>}
+        {c.format === 'problems' ? (
+          c.status === 'upcoming' ? (
+            <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">{vi ? `Đề gồm ${c.count} bài, độ khó tăng dần, làm trong ${c.durationMin} phút như một vòng Codeforces/AtCoder. Mỗi bài nộp được nhiều lần; xếp hạng theo số bài giải được, bằng nhau thì so thời gian phạt.` : `${c.count} problems in ${c.durationMin} minutes, like a Codeforces round.`}</p>
+          ) : (
+            <DivRound vi={vi} contestId={c.id} status={c.status} signedIn={!!auth.user} tasks={detail.tasks ?? []} myTasks={detail.myTasks ?? null} standings={detail.standings as unknown as RoundStanding[]} onChanged={() => { loadDetail(); load(); }} onOpenProfile={onOpenProfile} />
+          )
+        ) : (<>
         {c.status === 'upcoming' && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">{vi ? 'Đề sẽ hiện khi kỳ thi bắt đầu. Mỗi người được nộp một lần; xếp hạng theo số câu đúng, bằng nhau thì ai nộp sớm hơn đứng trên.' : 'Questions appear at the start. One submission each; ranked by correct answers, then by time.'}</p>}
         {c.status === 'running' && !auth.user && <SignInPrompt vi={vi} />}
         {c.status === 'running' && auth.user && !c.mine && detail.questions.length > 0 && (
@@ -532,6 +560,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
             <Review vi={vi} questions={detail.questions} answers={detail.myAnswers} keyRows={detail.key} />
           </section>
         )}
+        </>)}
       </div>
     );
   }
@@ -541,7 +570,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
     <UpcomingDivContests onOpenContest={(id) => onOpen(id)} />
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <section>
-        <p className="mb-3 text-sm text-slate-600">{vi ? 'Mỗi môn có kỳ thi riêng hằng tuần lúc 20:00: Toán thứ Ba, Vật lý thứ Tư, Hóa học thứ Năm, Tin học thứ Sáu. Mỗi kỳ chia 5 hạng từ Div 4 (dễ) đến Div Grandmaster (khó nhất). Điểm được cộng vào bảng xếp hạng khi kỳ thi kết thúc.' : 'Each subject has its own weekly contest at 20:00 (Vietnam time): Math Tue, Physics Wed, Chemistry Thu, CS Fri, in 5 divisions from Div 4 to Div Grandmaster.'}</p>
+        <p className="mb-3 text-sm text-slate-600">{vi ? 'Mỗi môn có kỳ thi riêng hằng tuần lúc 20:00: Toán thứ Ba, Vật lý thứ Tư, Hóa học thứ Năm, Tin học thứ Sáu. Mỗi kỳ chia 5 hạng. Div 4 và Div 3 là trắc nghiệm nhanh. Div 2, Div 1 và Div Grandmaster thi như một vòng Codeforces/AtCoder: 5–7 bài khó dần trong 90–120 phút, Tin học nộp code cho máy chấm, Toán/Lý/Hóa nộp đáp số, xếp hạng theo số bài giải được rồi đến thời gian phạt.' : 'Each subject has its own weekly contest at 20:00 (Vietnam time): Math Tue, Physics Wed, Chemistry Thu, CS Fri, in 5 divisions from Div 4 to Div Grandmaster.'}</p>
         <div className="mb-3 grid gap-2 sm:grid-cols-5">
           {DIV_ORDER.map((d) => (
             <button key={d} type="button" onClick={() => setFDiv(fDiv === d ? 'all' : d)} className={`rounded-xl border p-2 text-left text-xs ${fDiv === d ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-200'} bg-white`}>
@@ -564,7 +593,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
                   <DivBadge div={c.div} />
                   <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls(c)}`}>{statusLabel(c)}</span>
                   <span className="font-semibold text-slate-950">{c.title}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {vi ? 'câu' : 'q'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')} · {c.participants} {vi ? 'người thi' : 'entrants'}</span>
+                  <span className="mt-1 block text-xs text-slate-500">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {c.format === 'problems' ? (vi ? 'bài' : 'problems') : vi ? 'câu' : 'q'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')} · {c.participants} {vi ? 'người thi' : 'entrants'}</span>
                 </span>
                 {c.mine && <span className="font-mono text-sm font-semibold text-emerald-700">{c.mine.correct}/{c.count}</span>}
               </button>

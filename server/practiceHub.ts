@@ -531,6 +531,19 @@ export class PracticeHub {
 
   /* ------------------------------- judge ------------------------------- */
 
+  /** True when the problem has hidden tests (so it can be judged). */
+  hasTests(problemId: string): boolean {
+    return (this.tests[problemId]?.length ?? 0) > 0;
+  }
+  /** Judges through the shared queue (used by contests outside the practice page). Throws 'judge_busy' when the queue is full. */
+  async judgeQueued(problemId: string, language: string, code: string) {
+    if (!LANGS.includes(language as JudgeLanguage)) throw Object.assign(new Error('bad_language'), { code: 'bad_language' });
+    if (!code.trim() || Buffer.byteLength(code, 'utf-8') > MAX_CODE_BYTES) throw Object.assign(new Error('bad_code'), { code: 'bad_code' });
+    if (this.queued >= MAX_QUEUE) throw Object.assign(new Error('judge_busy'), { code: 'judge_busy' });
+    const r = await this.enqueue(() => this.judge(problemId, language as JudgeLanguage, code));
+    return { verdict: r.verdict as string, passed: r.passed, total: r.total, timeMs: r.timeMs, compileLog: (r as { compileLog?: string }).compileLog ?? '' };
+  }
+
   private enqueue<T>(job: () => Promise<T>): Promise<T> {
     this.queued++;
     const run = this.queue.then(job, job);

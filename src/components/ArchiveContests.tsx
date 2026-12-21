@@ -30,13 +30,13 @@ export const ArchiveList: React.FC<{ vi: boolean; onOpen: (id: string) => void }
   return (
     <section>
       <h2 className="mb-1 text-sm font-semibold text-slate-950">{vi ? 'Kho đề olympic · Thi ảo' : 'Olympiad archive · Virtual contests'}</h2>
-      <p className="mb-2 text-xs text-slate-500">{vi ? 'Đề thật từ IOI, APIO, JOI, USACO. Bấm "Bắt đầu" để chạy đồng hồ riêng của bạn, nộp bài cho máy chấm và so điểm với những người đã thi.' : 'Real IOI, APIO, JOI and USACO tasks. Start your own timer, submit to the judge, compare with others.'}</p>
-      {['ioi', 'apio', 'joi', 'usaco'].map((ex) => {
+      <p className="mb-2 text-xs text-slate-500">{vi ? 'Đề thật từ VOI, IOI, APIO, JOI, USACO. Bấm "Bắt đầu" để chạy đồng hồ riêng của bạn, nộp bài cho máy chấm và so điểm với những người đã thi.' : 'Real VOI, IOI, APIO, JOI and USACO tasks. Start your own timer, submit to the judge, compare with others.'}</p>
+      {['voi', 'ioi', 'apio', 'joi', 'usaco'].map((ex) => {
         const group = sets.filter((x) => x.exam === ex);
         if (!group.length) return null;
         return (
           <div key={ex} className="mb-3">
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">{{ ioi: 'IOI', apio: 'APIO', joi: 'JOI Final', usaco: 'USACO Silver' }[ex]}</p>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">{({ voi: 'VOI (Việt Nam)', ioi: 'IOI', apio: 'APIO', joi: 'JOI Final', usaco: 'USACO Silver' } as Record<string, string>)[ex]}</p>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {group.map((s) => (
                 <li key={s.id}>

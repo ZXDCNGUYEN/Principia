@@ -305,6 +305,8 @@ const examHub = new ExamHub(DATA_ROOT, accountStore, {
   schema: MCQ_SCHEMA,
   isAdmin: (u) => adminHub.isAdmin(u),
   record: (userId, id, subject, score10, correct) => practiceHub.recordExercise(userId, id, subject, score10, correct),
+  exercises: { find: (id) => exerciseHub.find(id), bank: () => exerciseHub.bankList() },
+  judge: { has: (id) => practiceHub.hasTests(id), run: (id, language, code) => practiceHub.judgeQueued(id, language, code) },
 });
 examHub.register(app);
 // Top players by rating: knowledge (division contests, per subject or best subject) or code contests.

@@ -9,6 +9,7 @@ import { CODE_PROBLEMS_4 } from './codeProblems4.ts';
 import { CODE_PROBLEMS_5 } from './codeProblems5.ts';
 import { CODE_PROBLEMS_6 } from './codeProblems6.ts';
 import { OLYMPIAD_PROBLEMS } from './olympiadProblems.ts';
+import { PROBLEM_RATINGS } from './problemRatings.ts';
 
 export type CodeDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -25,6 +26,8 @@ export interface CodeProblem {
   output: { vi: string; en: string };
   /** Short solution idea, shown after an accepted submission or on request. */
   editorial?: { vi: string; en: string };
+  /** Codeforces-style difficulty rating (800–3500). */
+  rating?: number;
   /** Original contest, e.g. "IOI 2011 · Rice Hub" (olympiad archive). */
   source?: string;
   /** Added by an admin on the website (not part of the built-in set). */
@@ -347,3 +350,4 @@ export const CODE_PROBLEMS: CodeProblem[] = [
   ...CODE_PROBLEMS_6,
   ...OLYMPIAD_PROBLEMS,
 ];
+for (const p of CODE_PROBLEMS) p.rating ??= PROBLEM_RATINGS[p.id];

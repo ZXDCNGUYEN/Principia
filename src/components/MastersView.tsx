@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Crown, Medal, Trophy } from 'lucide-react';
 import { Avatar } from './Avatar';
-import { RATING_STYLES, RatedName, rankOf, useApi, useRatingStyle, type RatingStyle } from '../community/shared';
+import { CF_TIERS, RATING_STYLES, RatedName, rankOf, rankTitle, useApi, useRatingStyle, type RatingStyle } from '../community/shared';
 import { useI18n } from '../i18n/core';
 
 type Tab = 'all' | 'math' | 'physics' | 'chemistry' | 'cs' | 'code';
@@ -28,7 +28,8 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
   const [err, setErr] = useState(false);
   const [style, setStyle] = useRatingStyle();
   const tiers = RATING_STYLES[style].tiers;
-  const tierName = (r: number) => { const t = rankOf(r, style); return vi ? t.vi : t.en; };
+  const tierName = (r: number, name?: string, top?: boolean) => rankTitle(r, vi, { style, name, top });
+  const isTop = (r: { rank: number }) => r.rank === 1;
 
   useEffect(() => {
     setData(null);
@@ -53,8 +54,10 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
             : 'The highest-rated players. Knowledge rating comes from the division contests of each subject (starts at 1200); code rating from programming contests (starts at 1500).'}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {[...tiers].reverse().map((t) => (
-            <span key={t.min} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs"><span className={`h-2 w-2 rounded-full ${t.dot}`} />{vi ? t.vi : t.en} {Number.isFinite(t.min) ? `${t.min}+` : ''}</span>
+          {[...tiers.filter((t) => !t.special), ...(style === 'cf' ? [] : CF_TIERS.slice(0, 2))].sort((a, b) => a.min - b.min).map((t) => (
+            <span key={t.min} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs"><span className={`h-2 w-2 rounded-full ${t.dot}`} />
+              {t.special === 'god' ? (vi ? 'The God of Coding + tên (hạng 1)' : 'The God of Coding + name (rank 1)') : t.special === 'name' ? (vi ? 'Tên của bạn' : 'Your own name') : vi ? t.vi : t.en} {Number.isFinite(t.min) ? `${t.min}+` : ''}
+            </span>
           ))}
         </div>
         <div className="mt-4 inline-flex rounded-xl bg-white/10 p-1" role="group" aria-label={vi ? 'Kiểu xếp hạng' : 'Rank style'}>
@@ -124,9 +127,9 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
               <button key={r.username} type="button" onClick={() => onOpenProfile(r.username)} className="flex flex-col items-center text-center">
                 {i === 0 && <Crown className="mb-1 h-6 w-6 text-amber-400" aria-hidden="true" />}
                 <Avatar name={r.displayName} imageUrl={r.avatarDataUrl || undefined} color={r.avatarColor || undefined} size={i === 0 ? 64 : 52} />
-                <RatedName name={r.displayName} rating={r.rating} style={style} className="mt-2 max-w-full truncate text-sm" />
-                <span className={`text-sm font-bold ${rankOf(r.rating, style).text}`}>{r.rating}</span>
-                <span className="text-[11px] text-slate-500">{tierName(r.rating)}</span>
+                <RatedName name={r.displayName} rating={r.rating} style={style} top={isTop(r)} className="mt-2 max-w-full truncate text-sm" />
+                <span className={`text-sm font-bold ${rankOf(r.rating, style, isTop(r)).text}`}>{r.rating}</span>
+                <span className={`text-[11px] ${r.rating >= 4000 ? `font-bold ${rankOf(r.rating, style, isTop(r)).text}` : 'text-slate-500'}`}>{tierName(r.rating, r.displayName, isTop(r))}</span>
                 <div className={`mt-2 flex w-full items-start justify-center rounded-t-2xl bg-gradient-to-b from-slate-100 to-slate-50 pt-3 ring-1 ring-slate-200 ${h}`}>
                   <Medal className={`h-8 w-8 ${medal}`} aria-label={`#${r.rank}`} />
                 </div>
@@ -149,12 +152,12 @@ export const MastersView: React.FC<{ onOpenProfile: (username: string) => void; 
                   <td className="px-4 py-2">
                     <button type="button" onClick={() => onOpenProfile(r.username)} className="inline-flex items-center gap-2 hover:text-blue-700">
                       <Avatar name={r.displayName} imageUrl={r.avatarDataUrl || undefined} color={r.avatarColor || undefined} size={26} />
-                      <RatedName name={r.displayName} rating={r.rating} style={style} />
+                      <RatedName name={r.displayName} rating={r.rating} style={style} top={isTop(r)} />
                       {r.school && <span className="hidden text-xs text-slate-500 sm:inline">· {r.school}</span>}
                     </button>
                   </td>
-                  <td className={`px-4 py-2 font-semibold ${rankOf(r.rating, style).text}`}>{tierName(r.rating)}{tab === 'all' && <span className="ml-1 text-xs font-normal text-slate-500">({SUBJ_VI[r.subject] ?? r.subject})</span>}</td>
-                  <td className={`px-4 py-2 font-mono font-bold ${rankOf(r.rating, style).text}`}>{r.rating}</td>
+                  <td className={`px-4 py-2 font-semibold ${rankOf(r.rating, style, isTop(r)).text}`}>{tierName(r.rating, r.displayName, isTop(r))}{tab === 'all' && <span className="ml-1 text-xs font-normal text-slate-500">({SUBJ_VI[r.subject] ?? r.subject})</span>}</td>
+                  <td className={`px-4 py-2 font-mono font-bold ${rankOf(r.rating, style, isTop(r)).text}`}>{r.rating}</td>
                   <td className="px-4 py-2 text-slate-600">{r.contests}</td>
                 </tr>
               ))}

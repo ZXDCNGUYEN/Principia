@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/core';
 
 type Subject = 'math' | 'physics' | 'chemistry' | 'cs';
 type Div = 'div4' | 'div3' | 'div2' | 'div1' | 'gm';
-interface Row { id: string; title: string; subject: Subject; div: Div; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number } | null }
+interface Row { id: string; title: string; subject: Subject; div: Div; start: string; durationMin: number; count: number; format?: 'mcq' | 'problems'; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number } | null }
 interface Payload { now: string; contests: Row[]; ratings: Record<Subject, number | null>; suggested: Record<Subject, Div>; signedIn: boolean }
 
 export const DIV_LABEL: Record<Div, string> = { div4: 'Div 4', div3: 'Div 3', div2: 'Div 2', div1: 'Div 1', gm: 'Div Grandmaster' };
@@ -131,7 +131,7 @@ export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void
                     <span className="mt-1 block truncate text-sm font-semibold text-slate-900">{c.title}</span>
                     <span className="block text-xs text-slate-500">
                       {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-GB', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                      {' · '}{c.count} {vi ? 'câu' : 'questions'} · {c.durationMin} {vi ? 'phút' : 'min'}
+                      {' · '}{c.count} {c.format === 'problems' ? (vi ? 'bài' : 'problems') : vi ? 'câu' : 'questions'} · {c.durationMin} {vi ? 'phút' : 'min'}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-blue-700"><CalendarClock className="h-3.5 w-3.5" />{countdown(left, vi)}</span>

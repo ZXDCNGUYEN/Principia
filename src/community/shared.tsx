@@ -47,12 +47,18 @@ export const UserChip: React.FC<{ u: PubUser; onOpen?: (username: string) => voi
 /* Rating ranks in the style of Codeforces, CodeChef and AtCoder       */
 /* ------------------------------------------------------------------ */
 export type RatingStyle = 'cf' | 'cc' | 'ac';
-export interface RankTier { min: number; vi: string; en: string; text: string; dot: string; stars?: number }
+export interface RankTier { min: number; vi: string; en: string; text: string; dot: string; stars?: number; special?: 'name' | 'god' }
+const LEGEND_TEXT = 'bg-gradient-to-r from-red-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent';
+const GOD_TEXT = 'bg-gradient-to-r from-amber-500 via-rose-500 to-fuchsia-600 bg-clip-text text-transparent font-black';
+/** Above 4000 every style uses the named tiers: the title is the user's own name, and the top player above 4500 is "The God of Coding". */
+export const TOP_TIERS = (): RankTier[] => CF_TIERS.slice(0, 2);
 
 /** Codeforces ranks and colours. */
 export const CF_TIERS: RankTier[] = [
-  { min: 3000, vi: 'Đại kiện tướng huyền thoại', en: 'Legendary Grandmaster', text: 'text-red-600', dot: 'bg-red-600' },
-  { min: 2600, vi: 'Đại kiện tướng quốc tế', en: 'International Grandmaster', text: 'text-red-600', dot: 'bg-red-600' },
+  { min: 4500, vi: 'The God of Coding', en: 'The God of Coding', text: GOD_TEXT, dot: 'bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600', special: 'god' },
+  { min: 4000, vi: 'Huyền thoại (mang tên người dùng)', en: 'Named legend', text: LEGEND_TEXT, dot: 'bg-gradient-to-r from-red-600 to-fuchsia-600', special: 'name' },
+  { min: 3000, vi: 'Đại kiện tướng huyền thoại', en: 'Legendary Grandmaster', text: 'text-red-700', dot: 'bg-red-700' },
+  { min: 2500, vi: 'Đại kiện tướng tối cao', en: 'Supreme Grandmaster', text: 'text-red-600', dot: 'bg-red-600' },
   { min: 2400, vi: 'Đại kiện tướng', en: 'Grandmaster', text: 'text-red-600', dot: 'bg-red-500' },
   { min: 2300, vi: 'Kiện tướng quốc tế', en: 'International Master', text: 'text-orange-500', dot: 'bg-orange-500' },
   { min: 2100, vi: 'Kiện tướng', en: 'Master', text: 'text-orange-500', dot: 'bg-orange-400' },
@@ -88,8 +94,17 @@ export const RATING_STYLES: Record<RatingStyle, { label: string; tiers: RankTier
   cc: { label: 'CodeChef', tiers: CC_TIERS },
   ac: { label: 'AtCoder', tiers: AC_TIERS },
 };
-export function rankOf(r: number, style: RatingStyle = 'cf'): RankTier {
-  return RATING_STYLES[style].tiers.find((t) => r >= t.min)!;
+export function rankOf(r: number, style: RatingStyle = 'cf', top = false): RankTier {
+  if (r >= 4500 && top) return CF_TIERS[0];
+  if (r >= 4000) return CF_TIERS[1];
+  return RATING_STYLES[style].tiers.find((t) => r >= t.min && !t.special)!;
+}
+/** Rank title shown to users: the user's name above 4000, "The God of Coding <name>" for the top player above 4500. */
+export function rankTitle(r: number, vi: boolean, opts: { style?: RatingStyle; name?: string; top?: boolean } = {}): string {
+  const t = rankOf(r, opts.style ?? 'cf', opts.top);
+  if (t.special === 'god') return `The God of Coding${opts.name ? ` ${opts.name}` : ''}`;
+  if (t.special === 'name') return opts.name || (vi ? t.vi : t.en);
+  return vi ? t.vi : t.en;
 }
 const STYLE_KEY = 'principia_rating_style_v1';
 export function useRatingStyle(): [RatingStyle, (s: RatingStyle) => void] {
@@ -100,8 +115,10 @@ export function useRatingStyle(): [RatingStyle, (s: RatingStyle) => void] {
   return [style, set];
 }
 /** A name coloured by rank; Legendary Grandmasters get the black first letter, like Codeforces. */
-export const RatedName: React.FC<{ name: string; rating: number; style?: RatingStyle; className?: string }> = ({ name, rating, style = 'cf', className = '' }) => {
-  const t = rankOf(rating, style);
+export const RatedName: React.FC<{ name: string; rating: number; style?: RatingStyle; className?: string; top?: boolean }> = ({ name, rating, style = 'cf', className = '', top = false }) => {
+  const t = rankOf(rating, style, top);
+  if (t.special === 'god') return <span className={`font-black ${t.text} ${className}`}>The God of Coding {name}</span>;
+  if (t.special) return <span className={`font-bold ${t.text} ${className}`}>{name}</span>;
   if (style === 'cf' && rating >= 3000 && name) return <span className={`font-semibold ${t.text} ${className}`}><span className="text-slate-950 dark:text-white">{name[0]}</span>{name.slice(1)}</span>;
   return <span className={`font-semibold ${t.text} ${className}`}>{name}{style === 'cc' && t.stars ? <span className="ml-1 text-xs">{'★'.repeat(t.stars)}</span> : null}</span>;
 };
@@ -109,9 +126,8 @@ export const RatedName: React.FC<{ name: string; rating: number; style?: RatingS
 export function ratingColor(r: number): string {
   return rankOf(r, 'cf').text;
 }
-export function ratingTitle(r: number, vi: boolean): string {
-  const t = rankOf(r, 'cf');
-  return vi ? t.vi : t.en;
+export function ratingTitle(r: number, vi: boolean, name?: string, top?: boolean): string {
+  return rankTitle(r, vi, { name, top });
 }
 
 export const SignInPrompt: React.FC<{ vi: boolean; text?: string }> = ({ vi, text }) => {

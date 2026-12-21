@@ -8,6 +8,11 @@ import { PracticeApiError, practiceApi, PROBLEM_POINTS } from '../practice/api';
 import { useI18n } from '../i18n/core';
 import { LANGUAGE_SPECS, type CompilerLanguage } from '../utils/compilerTypes';
 import { MathText } from './MathText';
+import { CF_TIERS, rankOf, rankTitle } from '../community/shared';
+import { apiRequest } from '../auth/api';
+
+/** Rank bands for the rating filter: every Codeforces tier a problem rating can fall in (800–3500). */
+const BANDS = CF_TIERS.filter((t) => !t.special).map((t, i, arr) => ({ min: t.min, max: i ? arr[i - 1].min : 99999, tier: t }));
 
 const CODE_KEY = (id: string) => `principia_practice_code_${id}_v1`;
 const SOLVED_KEY = 'principia_practice_solved_v1';
@@ -66,6 +71,13 @@ const PX = {
     count: '{n} bài',
     topic: 'Chủ đề',
     allTopics: 'Mọi chủ đề',
+    allRanks: 'Mọi mức rating',
+    forMe: 'Hợp với rating của tôi',
+    sortDefault: 'Thứ tự mặc định',
+    sortAsc: 'Rating tăng dần',
+    sortDesc: 'Rating giảm dần',
+    fitFor: 'Hợp với hạng',
+    ratingHint: 'Rating bài cho biết độ khó, giống Codeforces: người có rating gần bằng rating bài sẽ giải được khoảng một nửa số bài ở mức đó.',
     more: 'Xem thêm {n} bài',
     rate_limited: 'Bạn nộp hơi nhanh, đợi vài giây rồi nộp lại nhé.',
     judge_busy: 'Máy chấm đang bận, thử lại sau ít giây.',
@@ -85,6 +97,13 @@ const PX = {
     search: 'Search by name or tag…',
     topic: 'Topic',
     allTopics: 'All topics',
+    allRanks: 'Any rating',
+    forMe: 'Matches my rating',
+    sortDefault: 'Default order',
+    sortAsc: 'Rating ascending',
+    sortDesc: 'Rating descending',
+    fitFor: 'Suits rank',
+    ratingHint: 'A problem rating shows its difficulty, like on Codeforces: someone rated close to it solves about half of the problems at that level.',
     more: 'Show {n} more',
     custom: 'Added by an admin',
     count: '{n} problems',
@@ -106,6 +125,13 @@ const PX = {
     search: '按名称或标签搜索…',
     topic: '主题',
     allTopics: '全部主题',
+    allRanks: '全部难度',
+    forMe: '适合我的等级分',
+    sortDefault: '默认顺序',
+    sortAsc: '难度升序',
+    sortDesc: '难度降序',
+    fitFor: '适合段位',
+    ratingHint: '题目难度分与 Codeforces 相同：等级分接近难度分的人大约能解出一半该难度的题目。',
     more: '再显示 {n} 题',
     custom: '管理员添加',
     count: '{n} 题',
@@ -157,6 +183,13 @@ export const CodePracticeView: React.FC<{
   const [solved, setSolved] = useState<Record<string, true>>(readSolved);
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('all');
+  const [band, setBand] = useState('all');
+  const [sort, setSort] = useState<'default' | 'asc' | 'desc'>('default');
+  const [myRating, setMyRating] = useState<number | null>(null);
+  useEffect(() => {
+    if (!auth.user) return void setMyRating(null);
+    apiRequest<{ rating: number | null }>(`/api/rating/${encodeURIComponent(auth.user.username)}`).then((r) => setMyRating(r.rating ?? 1500)).catch(() => undefined);
+  }, [auth.user?.username]); // eslint-disable-line react-hooks/exhaustive-deps
   const [shown, setShown] = useState(80);
   const [custom, setCustom] = useState<Array<CodeProblem & { sample?: { stdin: string; expectedOutput: string } }>>([]);
   useEffect(() => {
@@ -200,19 +233,25 @@ export const CodePracticeView: React.FC<{
   }, [auth.user?.id, outcome]);
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return allProblems.filter(
+    const b = BANDS.find((x) => String(x.min) === band);
+    const me = myRating ?? 1500;
+    const inBand = (r: number) => (band === 'all' ? true : band === 'me' ? r >= me - 200 && r <= me + 300 : !b || (r >= b.min && r < b.max));
+    const out = allProblems.filter(
       (p) =>
         (filter === 'all' || p.difficulty === filter) &&
         (topic === 'all' || p.tags[0] === topic) &&
+        inBand(p.rating ?? 0) &&
         (!q || p.title.vi.toLowerCase().includes(q) || (p.source ?? '').toLowerCase().includes(q) || p.title.en.toLowerCase().includes(q) || p.id.includes(q) || p.tags.some((tag) => tag.toLowerCase().includes(q)))
     );
-  }, [filter, search, topic, allProblems]);
+    if (sort !== 'default') out.sort((x, y) => ((x.rating ?? 0) - (y.rating ?? 0)) * (sort === 'asc' ? 1 : -1));
+    return out;
+  }, [filter, search, topic, allProblems, band, sort, myRating]);
   const topics = useMemo(() => {
     const c = new Map<string, number>();
     for (const p of allProblems) if (p.tags[0]) c.set(p.tags[0], (c.get(p.tags[0]) ?? 0) + 1);
     return [...c.entries()].sort((a, b) => b[1] - a[1]);
   }, [allProblems]);
-  useEffect(() => setShown(80), [filter, search, topic]);
+  useEffect(() => setShown(80), [filter, search, topic, band, sort]);
 
   useEffect(() => {
     if (initialProblemId) setSelectedId(initialProblemId);
@@ -311,6 +350,22 @@ export const CodePracticeView: React.FC<{
             </select>
             <p className="shrink-0 text-xs text-slate-500">{P.count.replace('{n}', String(list.length))}</p>
           </div>
+          <div className="flex items-center gap-2">
+            <select value={band} onChange={(e) => setBand(e.target.value)} aria-label={P.allRanks} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 focus:border-blue-400 focus:outline-none">
+              <option value="all">{P.allRanks}</option>
+              {auth.user && <option value="me">{P.forMe} ({myRating ?? 1500})</option>}
+              {BANDS.filter((x) => x.min <= 3500).map((x) => (
+                <option key={x.min} value={String(x.min)}>
+                  {x.min ? (x.max > 3500 ? `${x.min}+` : `${x.min}–${x.max - 1}`) : `< ${x.max}`} · {L === 'vi' ? x.tier.vi : x.tier.en}
+                </option>
+              ))}
+            </select>
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={P.sortDefault} className="w-32 shrink-0 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 focus:border-blue-400 focus:outline-none">
+              <option value="default">{P.sortDefault}</option>
+              <option value="asc">{P.sortAsc}</option>
+              <option value="desc">{P.sortDesc}</option>
+            </select>
+          </div>
           <div role="radiogroup" aria-label={t('practice.filterAria')} className="flex flex-wrap gap-1.5">
             {(['all', 'easy', 'medium', 'hard'] as const).map((d) => (
               <button
@@ -351,8 +406,9 @@ export const CodePracticeView: React.FC<{
                         {stats[p.id]?.solvedBy ? ` · ${P.solvedBy.replace('{n}', String(stats[p.id].solvedBy))}` : ''} · {p.tags.join(' · ')}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${DIFF_CLS[p.difficulty]}`}>
-                      {t(`practice.${p.difficulty}`)}
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      {p.rating ? <span className={`font-mono text-xs font-bold ${rankOf(p.rating).text}`} title={rankTitle(p.rating, L === 'vi')}>{p.rating}</span> : null}
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${DIFF_CLS[p.difficulty]}`}>{t(`practice.${p.difficulty}`)}</span>
                     </span>
                   </button>
                 </li>
@@ -377,6 +433,11 @@ export const CodePracticeView: React.FC<{
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span className={`rounded-full px-2 py-0.5 font-semibold ring-1 ${DIFF_CLS[problem.difficulty]}`}>{t(`practice.${problem.difficulty}`)}</span>
                   {problem.source && <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800 ring-1 ring-amber-200">🏅 {problem.source}</span>}
+                  {problem.rating ? (
+                    <span className="rounded-full bg-slate-50 px-2 py-0.5 ring-1 ring-slate-200" title={P.ratingHint}>
+                      ★ <b className={`font-mono ${rankOf(problem.rating).text}`}>{problem.rating}</b> · {P.fitFor}: <b className={rankOf(problem.rating).text}>{rankTitle(problem.rating, L === 'vi')}</b>
+                    </span>
+                  ) : null}
                   <span>
                     {t('practice.limits')}: <span className="font-mono">{problem.limits}</span>
                   </span>

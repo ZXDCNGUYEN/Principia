@@ -15,6 +15,8 @@ import express, { type Express, type Request, type Response } from 'express';
 import { readJson, writeJsonAtomic, type AccountStore, type StoredUser } from './accountStore.ts';
 import { LECTURES } from '../src/data/lectures/index.ts';
 import { ratingDeltas } from './communityHub.ts';
+import { CODE_PROBLEMS } from '../src/data/codeProblems.ts';
+import { gradeNumeric, publicExercise, type Exercise } from './exerciseHub.ts';
 
 export type ExamSubject = 'math' | 'physics' | 'chemistry' | 'cs' | 'ai' | 'mixed';
 export interface Mcq { q: string; o: string[]; a: number; e: string }
@@ -36,12 +38,34 @@ export const DIV_RULES: Record<Div, { tiers: number[]; count: number; minutes: n
   div1: { tiers: [2, 3], count: 20, minutes: 40 },
   gm: { tiers: [3], count: 25, minutes: 50 },
 };
+/**
+ * Div 2, Div 1 and Grandmaster run like Codeforces/AtCoder rounds: a few real problems, not a quiz.
+ * Tin học uses judged code problems picked along a rating ladder; Toán/Lý/Hóa use problems with
+ * a numeric answer (graded instantly). Ranked by solved count, then ICPC penalty.
+ */
+export const PROBLEM_DIVS: Partial<Record<Div, { count: number; minutes: number; ladder: number[] }>> = {
+  div2: { count: 7, minutes: 90, ladder: [800, 1000, 1200, 1400, 1600, 1900, 2100] },
+  div1: { count: 6, minutes: 120, ladder: [1400, 1700, 1900, 2100, 2400, 2600] },
+  gm: { count: 5, minutes: 120, ladder: [1900, 2300, 2600, 2900, 3200] },
+};
+/** Answer-task mix per division: [track, level] pairs, easiest first ('paper' = real olympiad problem). */
+const ANSWER_MIX: Record<'div2' | 'div1' | 'gm', Array<'pt2' | 'c2' | 'c3' | 'paper'>> = {
+  div2: ['pt2', 'pt2', 'pt2', 'c2', 'c2', 'c3', 'c3'],
+  div1: ['c2', 'c2', 'c3', 'c3', 'c3', 'paper'],
+  gm: ['c3', 'c3', 'c3', 'paper', 'paper'],
+};
+export const PENALTY_MS = 20 * 60_000;
+export interface ContestTask { ref: string; kind: 'answer' | 'code'; rating?: number }
+export interface TaskState { ok: boolean; tries: number; solvedMs?: number }
 /** Weekly contest day per subject (0 = Sunday), 20:00 Vietnam time. */
 export const WEEKLY_DAY: Record<'math' | 'physics' | 'chemistry' | 'cs', number> = { math: 2, physics: 3, chemistry: 4, cs: 5 };
 
 export interface QuizContest {
   id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; div?: Div; start: string; durationMin: number;
-  questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number }>;
+  questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number; tasks?: TaskState[] }>;
+  /** 'problems' = Codeforces-style round (Div 2, Div 1, Grandmaster). */
+  format?: 'problems';
+  tasks?: ContestTask[];
   rewarded?: boolean;
   ratingApplied?: boolean;
 }
@@ -118,7 +142,10 @@ export class ExamHub {
     ai: AiJson | null; schema: unknown;
     isAdmin: (u: StoredUser) => boolean;
     record: (userId: string, id: string, subject: string, score10: number, correct: boolean) => { gained: number };
+    exercises?: { find: (id: string) => Exercise | undefined; bank: () => Exercise[] };
+    judge?: { has: (problemId: string) => boolean; run: (problemId: string, language: string, code: string) => Promise<{ verdict: string; passed: number; total: number; compileLog: string }> };
   };
+  private lastTask = new Map<string, number>();
   private saveTimer: NodeJS.Timeout | null = null;
   private lastAi = new Map<string, number>();
 
@@ -198,6 +225,53 @@ export class ExamHub {
     return qs;
   }
 
+  /** Picks the problems of a Codeforces-style division round. */
+  pickTasks(subject: Exclude<ExamSubject, 'mixed'>, div: Div, seed: number): ContestTask[] {
+    const rule = PROBLEM_DIVS[div];
+    if (!rule) return [];
+    const rnd = (() => { let x = seed % 2 ** 31 || 1; return () => ((x = (x * 1103515245 + 12345) % 2 ** 31) / 2 ** 31); })();
+    const used = new Set<string>();
+    if (subject === 'cs') {
+      const pool = CODE_PROBLEMS.filter((p) => p.rating && (this.opts.judge?.has(p.id) ?? true));
+      return rule.ladder.map((target) => {
+        const near = pool.filter((p) => !used.has(p.id) && Math.abs((p.rating ?? 0) - target) <= 100);
+        const pickFrom = near.length ? near : pool.filter((p) => !used.has(p.id)).sort((a, b) => Math.abs((a.rating ?? 0) - target) - Math.abs((b.rating ?? 0) - target)).slice(0, 5);
+        const p = pickFrom[Math.floor(rnd() * pickFrom.length)];
+        used.add(p.id);
+        return { ref: p.id, kind: 'code' as const, rating: p.rating };
+      });
+    }
+    if (!this.opts.exercises || !['math', 'physics', 'chemistry'].includes(subject)) return [];
+    const bank = this.opts.exercises.bank().filter((e) => e.subject === subject && e.numeric?.length);
+    const mix = ANSWER_MIX[div as 'div2' | 'div1' | 'gm'];
+    const RATING = { pt2: 1200, c2: 1700, c3: 2200, paper: 2700 } as const;
+    return mix.map((kind) => {
+      const ok = (e: Exercise) => (kind === 'paper' ? !!e.paper : !e.paper && (kind === 'pt2' ? e.track === 'pt' && e.level >= 2 : e.track === 'chuyen' && e.level === (kind === 'c2' ? 2 : 3)));
+      let pool = bank.filter((e) => ok(e) && !used.has(e.id));
+      if (!pool.length) pool = bank.filter((e) => e.track === 'chuyen' && !used.has(e.id));
+      const e = pool[Math.floor(rnd() * pool.length)];
+      used.add(e.id);
+      return { ref: e.id, kind: 'answer' as const, rating: RATING[kind] };
+    });
+  }
+
+  /** Public view of the tasks (statements without answers). */
+  private taskViews(c: QuizContest, withKey: boolean) {
+    return (c.tasks ?? []).map((t, i) => {
+      const label = String.fromCharCode(65 + i);
+      if (t.kind === 'code') return { label, kind: t.kind, ref: t.ref, rating: t.rating ?? null };
+      const ex = this.opts.exercises?.find(t.ref);
+      return { label, kind: t.kind, ref: t.ref, rating: t.rating ?? null, exercise: ex ? publicExercise(ex) : null, key: withKey && ex ? { answer: ex.answer, solution: ex.solution } : undefined };
+    });
+  }
+
+  /** Recomputes solved count and ICPC penalty of one entry. */
+  private static tally(tasks: TaskState[]) {
+    let correct = 0, ms = 0;
+    for (const t of tasks) if (t?.ok) { correct++; ms += (t.solvedMs ?? 0) + PENALTY_MS * Math.max(0, t.tries - 1); }
+    return { correct, ms };
+  }
+
   /* ---------------------------- quiz contests ---------------------------- */
   /** One weekly contest per subject (its own weekday, 20:00), each in five divisions. */
   private ensureWeekly() {
@@ -205,15 +279,26 @@ export class ExamHub {
     for (const subject of Object.keys(WEEKLY_DAY) as Array<keyof typeof WEEKLY_DAY>) {
       for (const div of DIVS) {
         const rule = DIV_RULES[div];
-        const start = weeklyQuizSlot(Date.now(), rule.minutes, WEEKLY_DAY[subject]);
+        const round = PROBLEM_DIVS[div];
+        const minutes = round?.minutes ?? rule.minutes;
+        const start = weeklyQuizSlot(Date.now(), minutes, WEEKLY_DAY[subject]);
         const date = new Date(start + VN).toISOString().slice(0, 10);
         const id = `qw-${subject}-${div}-${date}`;
-        if (this.data.contests.some((c) => c.id === id)) continue;
+        const seed = (start / 1000 + DIVS.indexOf(div) * 7919 + subject.length * 104729) % 2 ** 31;
+        const existing = this.data.contests.find((c) => c.id === id);
+        // Upgrade a not-yet-started quiz from an older version to the new round format.
+        if (existing && round && !existing.format && Date.now() < Date.parse(existing.start) && !Object.keys(existing.entries).length) {
+          const tasks = this.pickTasks(subject, div, seed);
+          if (tasks.length) { Object.assign(existing, { format: 'problems', tasks, questions: [], durationMin: minutes }); added = true; }
+        }
+        if (existing) continue;
         const d = new Date(start + VN);
+                const tasks = round ? this.pickTasks(subject, div, seed) : [];
         this.data.contests.push({
-          id, kind: 'weekly', subject, div, start: new Date(start).toISOString(), durationMin: rule.minutes,
+          id, kind: 'weekly', subject, div, start: new Date(start).toISOString(), durationMin: minutes,
           title: `${SUBJECT_VI[subject]} ${DIV_NAME[div]} · ${d.getUTCDate()}/${d.getUTCMonth() + 1}`,
-          questions: this.pickForDiv(subject, div, rule.count, (start / 1000 + DIVS.indexOf(div) * 7919 + subject.length * 104729) % 2 ** 31), entries: {},
+          ...(tasks.length ? { format: 'problems' as const, tasks, questions: [] } : { questions: this.pickForDiv(subject, div, rule.count, seed) }),
+          entries: {},
         });
         added = true;
       }
@@ -238,7 +323,8 @@ export class ExamHub {
     this.applyRating(c);
     if (c.rewarded || this.status(c) !== 'ended') return;
     c.rewarded = true;
-    for (const [uid, e] of Object.entries(c.entries)) this.opts.record(uid, `qc:${c.id}`, c.subject, (10 * e.correct) / Math.max(1, c.questions.length), e.correct === c.questions.length);
+    const total = c.format === 'problems' ? (c.tasks?.length ?? 0) : c.questions.length;
+    for (const [uid, e] of Object.entries(c.entries)) this.opts.record(uid, `qc:${c.id}`, c.subject, (10 * e.correct) / Math.max(1, total), e.correct === total && total > 0);
     this.save();
   }
   /** Elo update for a finished division contest (only players under the division cap are rated). */
@@ -284,7 +370,7 @@ export class ExamHub {
 
   private contestView(c: QuizContest, viewer: StoredUser | null) {
     const mine = viewer ? c.entries[viewer.id] : undefined;
-    return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, start: c.start, durationMin: c.durationMin, count: c.questions.length, participants: Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null };
+    return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, format: c.format ?? 'mcq', start: c.start, durationMin: c.durationMin, count: c.format === 'problems' ? (c.tasks?.length ?? 0) : c.questions.length, participants: Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null };
   }
 
   register(app: Express) {
@@ -396,7 +482,9 @@ export class ExamHub {
         questions: st === 'running' && viewer && !mine ? publicQuestions(c.questions) : st === 'ended' ? publicQuestions(c.questions) : [],
         key: st === 'ended' ? c.questions.map((m) => ({ a: m.a, e: m.e })) : null,
         myAnswers: mine?.answers ?? null,
-        standings: st === 'upcoming' ? [] : this.standings(c).slice(0, 200).map((r) => ({ ...this.pub(r.userId), rank: r.rank, correct: r.correct, ms: r.ms })),
+        tasks: c.format === 'problems' && st !== 'upcoming' && (st === 'ended' || viewer) ? this.taskViews(c, st === 'ended') : [],
+        myTasks: mine?.tasks ?? null,
+        standings: st === 'upcoming' ? [] : this.standings(c).slice(0, 200).map((r) => ({ ...this.pub(r.userId), rank: r.rank, correct: r.correct, ms: r.ms, tasks: c.format === 'problems' ? (c.entries[r.userId]?.tasks ?? []).map((t) => (t ? { ok: t.ok, tries: t.tries, solvedMs: t.solvedMs ?? null } : null)) : undefined })),
       });
     });
 
@@ -406,11 +494,59 @@ export class ExamHub {
       if (!c) return void res.status(404).json({ error: 'not_found' });
       const start = Date.parse(c.start);
       if (Date.now() < start || Date.now() > start + c.durationMin * 60_000 + GRACE_MS) return void res.status(400).json({ error: 'closed' });
+      if (c.format === 'problems') return void res.status(400).json({ error: 'bad_input' });
       if (c.entries[u.id]) return void res.status(400).json({ error: 'already_submitted' });
       const { answers, correct } = scoreAnswers(c.questions, req.body?.answers);
       c.entries[u.id] = { answers, correct, at: new Date().toISOString(), ms: Math.min(Date.now() - start, c.durationMin * 60_000) };
       this.save();
       res.json({ correct, total: c.questions.length });
+    });
+
+    // Codeforces-style rounds: submit one task (an answer, or code for the judge).
+    app.post('/api/quiz-contests/:id/task/:idx', express.json({ limit: '200kb' }), async (req, res) => {
+      const u = need(req, res); if (!u) return;
+      const c = this.data.contests.find((x) => x.id === req.params.id);
+      if (!c || c.format !== 'problems' || !c.tasks) return void res.status(404).json({ error: 'not_found' });
+      const idx = Number(req.params.idx);
+      const task = c.tasks[idx];
+      if (!task) return void res.status(404).json({ error: 'not_found' });
+      const start = Date.parse(c.start);
+      const now = Date.now();
+      if (now < start || now > start + c.durationMin * 60_000 + GRACE_MS) return void res.status(400).json({ error: 'closed' });
+      const last = this.lastTask.get(u.id) ?? 0;
+      if (now - last < 3000) return void res.status(429).json({ error: 'rate_limited' });
+      this.lastTask.set(u.id, now);
+      const entry = (c.entries[u.id] ??= { answers: [], correct: 0, at: new Date().toISOString(), ms: 0, tasks: [] });
+      const tasks = (entry.tasks ??= []);
+      const state = (tasks[idx] ??= { ok: false, tries: 0 });
+      if (state.ok) return void res.status(400).json({ error: 'already_solved' });
+      let ok = false, verdict = '', detail = '';
+      if (task.kind === 'answer') {
+        const ex = this.opts.exercises?.find(task.ref);
+        if (!ex?.numeric) return void res.status(404).json({ error: 'not_found' });
+        const answer = typeof req.body?.answer === 'string' ? req.body.answer.slice(0, 500) : '';
+        if (!answer.trim()) return void res.status(400).json({ error: 'bad_input' });
+        const g = gradeNumeric(ex.numeric, ex.tol ?? 0.01, answer);
+        ok = g.finalAnswerCorrect;
+        verdict = ok ? 'AC' : 'WA';
+      } else {
+        if (!this.opts.judge) return void res.status(503).json({ error: 'judge_busy' });
+        try {
+          const r = await this.opts.judge.run(task.ref, String(req.body?.language ?? ''), typeof req.body?.code === 'string' ? req.body.code : '');
+          verdict = r.verdict; ok = r.verdict === 'AC';
+          detail = r.verdict === 'CE' ? r.compileLog.slice(0, 2000) : `${r.passed}/${r.total}`;
+        } catch (err) {
+          return void res.status(400).json({ error: (err as { code?: string }).code ?? 'judge_error' });
+        }
+      }
+      // Like Codeforces, a compile error costs nothing.
+      if (verdict !== 'CE') {
+        state.tries++;
+        if (ok) { state.ok = true; state.solvedMs = Math.max(0, Math.min(Date.now(), start + c.durationMin * 60_000) - start); }
+      }
+      Object.assign(entry, ExamHub.tally(tasks), { at: new Date().toISOString() });
+      this.save();
+      res.json({ ok, verdict, detail, task: state, correct: entry.correct, penaltyMs: entry.ms });
     });
 
     app.post('/api/quiz-contests', json, async (req, res) => {
@@ -423,7 +559,18 @@ export class ExamHub {
       const count = Math.min(50, Math.max(5, Number(b.count) || 20));
       const level = b.level === 'basic' || b.level === 'advanced' ? b.level : 'any';
       const div: Div | undefined = DIVS.includes(b.div) ? b.div : undefined;
-      let questions: Mcq[];
+      let questions: Mcq[] = [];
+      const round = div && subject !== 'mixed' && subject !== 'ai' && b.source !== 'ai' && PROBLEM_DIVS[div] ? this.pickTasks(subject, div, Date.now() % 2 ** 31) : [];
+      if (round.length) {
+        const c: QuizContest = {
+          id: `qc-${rid()}`, kind: 'official', subject, div, start: new Date(start).toISOString(), entries: {}, createdBy: u.id, questions: [], format: 'problems', tasks: round,
+          durationMin: Math.min(300, Math.max(30, Number(b.durationMin) || PROBLEM_DIVS[div!]!.minutes)),
+          title: typeof b.title === 'string' && b.title.trim() ? b.title.trim().slice(0, 120) : `${SUBJECT_VI[subject]} ${DIV_NAME[div!]}`,
+        };
+        this.data.contests.push(c);
+        this.save();
+        return void res.json({ id: c.id, count: round.length });
+      }
       try {
         questions = div && subject !== 'mixed' && b.source !== 'ai' ? this.pickForDiv(subject, div, count) : b.source === 'ai' && subject !== 'mixed' ? await this.aiQuestions(subject, level === 'basic' ? 'basic' : 'advanced', undefined, Math.min(count, 25), String(b.topic ?? '').slice(0, 120)) : this.pickFromBank(subject, level, count);
       } catch (err) {

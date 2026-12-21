@@ -1,5 +1,6 @@
 import { CodeEditor, RunBox } from './CodeEditor';
 import { AdminProblems } from './AdminExtras';
+import { PracticeInsights } from './Insights';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Circle, Copy, ListChecks, Lightbulb, Loader2, Send, Trash2, Trophy, Users, X, XCircle } from 'lucide-react';
 import { CODE_PROBLEMS, type CodeDifficulty, type CodeProblem } from '../data/codeProblems';
@@ -334,6 +335,7 @@ export const CodePracticeView: React.FC<{
         </button>
       </div>
 
+      {!proposing && <PracticeInsights vi={L === 'vi'} onOpen={(id) => { setSelectedId(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
       {proposing ? <AdminProblems vi={L === 'vi'} mode="propose" /> : (
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
         {/* Problem list */}

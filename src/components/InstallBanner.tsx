@@ -33,3 +33,29 @@ export const InstallBanner: React.FC = () => {
 };
 
 export default InstallBanner;
+
+/** Footer button: download every page and lecture so the site works offline. */
+export const OfflineButton: React.FC = () => {
+  const { lang } = useI18n();
+  const vi = lang === 'vi';
+  const [state, setState] = useState<string>('');
+  if (!('serviceWorker' in navigator)) return null;
+  const go = async () => {
+    const reg = await navigator.serviceWorker.ready.catch(() => null);
+    if (!reg?.active) { setState(vi ? 'Trình duyệt chưa sẵn sàng, tải lại trang rồi thử lại.' : 'Reload and try again.'); return; }
+    setState(vi ? 'Đang tải…' : 'Downloading…');
+    const onMsg = (e: MessageEvent) => {
+      const d = e.data as { type?: string; done?: number; total?: number };
+      if (d.type === 'cache-progress') setState(`${vi ? 'Đang tải' : 'Downloading'} ${d.done}/${d.total}`);
+      if (d.type === 'cache-done') { setState(vi ? '✓ Đã tải xong, học được cả khi mất mạng' : '✓ Ready offline'); navigator.serviceWorker.removeEventListener('message', onMsg); }
+      if (d.type === 'cache-error') { setState(vi ? 'Tải lỗi, thử lại sau.' : 'Failed.'); navigator.serviceWorker.removeEventListener('message', onMsg); }
+    };
+    navigator.serviceWorker.addEventListener('message', onMsg);
+    reg.active.postMessage({ type: 'cache-all' });
+  };
+  return (
+    <button type="button" onClick={() => void go()} className="inline-flex items-center gap-1 hover:text-blue-700">
+      <Download className="h-3.5 w-3.5" aria-hidden="true" />{state || (vi ? 'Tải để học offline' : 'Save for offline')}
+    </button>
+  );
+};

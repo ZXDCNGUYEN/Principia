@@ -15,7 +15,7 @@
   ],
   "shortcuts": [
     { "name": "Bài mới", "url": "/#studio" },
-    { "name": "Luyện code", "url": "/#practice" },
+    { "name": "Bài tập", "url": "/#practice" },
     { "name": "Flashcard", "url": "/#flashcards" }
   ]
 }

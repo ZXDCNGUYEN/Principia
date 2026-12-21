@@ -1,5 +1,5 @@
 /* Principia service worker: offline shell + cached static assets. API calls always go to the network. */
-const VERSION = 'principia-v1';
+const VERSION = 'principia-v2';
 const SHELL = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -63,4 +63,23 @@ self.addEventListener('notificationclick', (event) => {
       return self.clients.openWindow(target);
     })
   );
+});
+
+/* "Tải để học offline": cache every built asset (all lectures and pages) on request. */
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'cache-all') return;
+  const reply = (m) => event.source && event.source.postMessage(m);
+  event.waitUntil((async () => {
+    try {
+      const list = await (await fetch('/asset-list.json', { cache: 'no-store' })).json();
+      const cache = await caches.open(VERSION);
+      let done = 0;
+      for (const url of list) {
+        if (!(await cache.match(url))) { try { const r = await fetch(url); if (r.ok) await cache.put(url, r); } catch { /* skip */ } }
+        done++;
+        if (done % 10 === 0 || done === list.length) reply({ type: 'cache-progress', done, total: list.length });
+      }
+      reply({ type: 'cache-done', total: list.length });
+    } catch (e) { reply({ type: 'cache-error' }); }
+  })());
 });

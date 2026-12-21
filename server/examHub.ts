@@ -77,7 +77,7 @@ export interface QuizContest {
 export type RatedSubject = 'math' | 'physics' | 'chemistry' | 'cs';
 export const RATED_SUBJECTS: RatedSubject[] = ['math', 'physics', 'chemistry', 'cs'];
 export interface KnowledgeRating { rating: number; contests: number; history: Array<{ contestId: string; rating: number; delta: number; rank: number; at: string }> }
-interface ExamFile { attempts: Attempt[]; contests: QuizContest[]; ratings: Record<string, Partial<Record<RatedSubject, KnowledgeRating>>> }
+interface ExamFile { attempts: Attempt[]; contests: QuizContest[]; ratings: Record<string, Partial<Record<RatedSubject, KnowledgeRating>>>; reminders?: Record<string, string[]>; reminded?: string[] }
 
 /** Knowledge rating starts here; each division is rated only for players below its cap (like Codeforces). */
 export const KNOWLEDGE_START = 1200;
@@ -149,6 +149,8 @@ export class ExamHub {
     record: (userId: string, id: string, subject: string, score10: number, correct: boolean) => { gained: number };
     exercises?: { find: (id: string) => Exercise | undefined; bank: () => Exercise[] };
     judge?: { has: (problemId: string) => boolean; run: (problemId: string, language: string, code: string) => Promise<{ verdict: string; passed: number; total: number; compileLog: string }> };
+    notify?: (userId: string, kind: string, text: string, link: string) => void;
+    email?: (to: string, subject: string, html: string) => Promise<void>;
     classes?: { isTeacher: (userId: string, classId: string) => boolean; isMember: (userId: string, classId: string) => boolean; name: (classId: string) => string | null };
   };
   private lastTask = new Map<string, number>();
@@ -160,7 +162,7 @@ export class ExamHub {
     this.store = store;
     this.opts = opts;
     const loaded = readJson<Partial<ExamFile>>(this.file, {});
-    this.data = { attempts: loaded.attempts ?? [], contests: loaded.contests ?? [], ratings: loaded.ratings ?? {} };
+    this.data = { attempts: loaded.attempts ?? [], contests: loaded.contests ?? [], ratings: loaded.ratings ?? {}, reminders: loaded.reminders ?? {}, reminded: loaded.reminded ?? [] };
     const quiz = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8')) as Record<string, Mcq[]>;
     const extra = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'examBank.json'), 'utf-8')) as Array<Mcq & { s: string; l: string }>;
     this.bank = extra.map((m) => ({ ...m, t: m.l === 'basic' ? 1 : 3 }));
@@ -402,10 +404,49 @@ export class ExamHub {
     return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, format: c.format ?? 'mcq', start: c.start, durationMin: c.durationMin, count: c.format === 'problems' ? (c.tasks?.length ?? 0) : c.questions.length, participants: c.team ? Object.keys(c.teams ?? {}).length : Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null,
       classId: c.classId ?? null, className: c.classId ? this.opts.classes?.name(c.classId) ?? null : null, team: !!c.team,
       myTeam: c.team && vk ? { id: vk, ...c.teams![vk], members: c.teams![vk].members.map((m) => this.store.findById(m)?.username ?? '?') } : null,
-      canManage: !!viewer && (this.opts.isAdmin(viewer) || c.createdBy === viewer.id) };
+      canManage: !!viewer && (this.opts.isAdmin(viewer) || c.createdBy === viewer.id),
+      reminded: !!viewer && (this.data.reminders?.[c.id] ?? []).includes(viewer.id) };
+  }
+
+  /** Sends "starts in 30 minutes" reminders (in-app, and email when configured). */
+  tickReminders() {
+    const now = Date.now();
+    const sent = (this.data.reminded ??= []);
+    let changed = false;
+    for (const c of this.data.contests) {
+      const s = Date.parse(c.start);
+      if (s - now > 30 * 60_000 || s < now - 60_000 || sent.includes(c.id)) continue;
+      sent.push(c.id); changed = true;
+      const users = new Set(this.data.reminders?.[c.id] ?? []);
+      for (const t of Object.values(c.teams ?? {})) for (const m of t.members) users.add(m);
+      const mins = Math.max(1, Math.round((s - now) / 60_000));
+      for (const uid of users) {
+        this.opts.notify?.(uid, 'contest', `⏰ ${c.title} bắt đầu sau ${mins} phút`, `#exams/${encodeURIComponent(`contests/${c.id}`)}`);
+        const u = this.store.findById(uid);
+        const to = (u as { email?: string } | undefined)?.email;
+        if (to && this.opts.email) void this.opts.email(to, `[Principia] ${c.title} bắt đầu sau ${mins} phút`, `<p>Kỳ thi <b>${c.title.replace(/</g, '&lt;')}</b> bắt đầu lúc ${new Date(s).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.</p><p>Chúc bạn thi tốt!</p>`).catch(() => undefined);
+      }
+    }
+    if (sent.length > 500) sent.splice(0, sent.length - 500);
+    if (changed) this.save();
   }
 
   register(app: Express) {
+    setInterval(() => { try { this.tickReminders(); } catch { /* keep ticking */ } }, 60_000).unref();
+    setTimeout(() => { try { this.tickReminders(); } catch { /* ignore */ } }, 5_000).unref();
+    app.post('/api/quiz-contests/:id/remind', express.json({ limit: '4kb' }), (req, res) => {
+      const u = this.userOf(req);
+      if (!u) return void res.status(401).json({ error: 'auth_required' });
+      const c = this.data.contests.find((x) => x.id === req.params.id);
+      if (!c || !this.canSee(c, u)) return void res.status(404).json({ error: 'not_found' });
+      const list = ((this.data.reminders ??= {})[c.id] ??= []);
+      const on = req.body?.on !== false;
+      const i = list.indexOf(u.id);
+      if (on && i < 0) list.push(u.id);
+      if (!on && i >= 0) list.splice(i, 1);
+      this.save();
+      res.json({ ok: true, reminded: on });
+    });
     const json = express.json({ limit: '256kb' });
     const need = (req: Request, res: Response) => {
       const u = this.userOf(req);

@@ -1,3 +1,4 @@
+import { OfflineButton } from './InstallBanner';
 import React from 'react';
 import { useI18n } from '../i18n/core';
 import { GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, type PageKey } from '../navigation';
@@ -36,8 +37,9 @@ export const SiteFooter: React.FC<{ onOpenPage: (page: PageKey) => void; onFeedb
       </div>
       <div className="border-t border-slate-100">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500 sm:px-6">
-          <p>© {new Date().getFullYear()} Principia v4.2.1 · {t('home.footerRights')}</p>
+          <p>© {new Date().getFullYear()} Principia v4.3 · {t('home.footerRights')}</p>
           <div className="flex items-center gap-4">
+            <OfflineButton />
             {onSearch && (
               <button type="button" onClick={onSearch} className="font-semibold text-slate-600 hover:text-blue-700">
                 {t('nav.search')} <kbd className="ml-1 rounded border border-slate-200 px-1 font-mono text-[10px]">Ctrl K</kbd>

@@ -838,6 +838,38 @@ export class PracticeHub {
       res.json({ submission: this.publicSubmission(s, canSeeCode), canSeeCode, codeKept: s.code !== undefined });
     });
 
+    /* Personal analytics: solved by topic and rating, and what to do next. */
+    app.get('/api/practice/insights', (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'auth_required' });
+      const solved = this.solvedOf(user.id);
+      const failed = new Map<string, number>();
+      for (const sub of this.data.submissions) if (sub.userId === user.id && sub.verdict !== 'AC' && !solved.has(sub.problemId)) failed.set(sub.problemId, (failed.get(sub.problemId) ?? 0) + 1);
+      const all = CODE_PROBLEMS.filter((p) => this.tests[p.id]);
+      const byTag: Record<string, { solved: number; total: number; tried: number }> = {};
+      const byRating: Record<string, number> = {};
+      for (const p of all) {
+        for (const t of p.tags.slice(0, 3)) {
+          const row = (byTag[t] ??= { solved: 0, total: 0, tried: 0 });
+          row.total++;
+          if (solved.has(p.id)) row.solved++; else if (failed.has(p.id)) row.tried++;
+        }
+        if (solved.has(p.id) && p.rating) { const b = String(Math.floor(p.rating / 100) * 100); byRating[b] = (byRating[b] ?? 0) + 1; }
+      }
+      const solvedRatings = all.filter((p) => solved.has(p.id) && p.rating).map((p) => p.rating!).sort((a, b) => b - a);
+      // Level estimate: average of the 10 hardest solved problems (800 for newcomers).
+      const top = solvedRatings.slice(0, 10);
+      const level = top.length ? Math.round(top.reduce((x, y) => x + y, 0) / top.length / 50) * 50 : 800;
+      const weak = Object.entries(byTag).filter(([t, r]) => r.total >= 5 && t !== 'olympiad').sort((a, b) => a[1].solved / a[1].total - b[1].solved / b[1].total || b[1].tried - a[1].tried).slice(0, 5).map(([t]) => t);
+      const score = (p: (typeof all)[number]) => {
+        const d = (p.rating ?? 1500) - level;
+        return (d >= -100 && d <= 300 ? 0 : Math.abs(d) / 100) - (p.tags.some((t) => weak.includes(t)) ? 1.5 : 0) - (failed.has(p.id) ? 0.7 : 0);
+      };
+      const next = all.filter((p) => !solved.has(p.id)).map((p) => ({ p, sc: score(p) })).sort((a, b) => a.sc - b.sc || a.p.id.localeCompare(b.p.id)).slice(0, 8)
+        .map(({ p }) => ({ id: p.id, title: p.title, rating: p.rating ?? null, tags: p.tags.slice(0, 3), retry: failed.has(p.id), weakTag: p.tags.find((t) => weak.includes(t)) ?? null }));
+      res.json({ level, solved: solved.size, total: all.length, byTag, byRating, weak, next });
+    });
+
     app.get('/api/practice/stats', (req, res) => {
       const user = this.userOf(req);
       const problems: Record<string, { solvedBy: number; submissions: number; accepted: number }> = {};

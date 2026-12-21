@@ -449,7 +449,7 @@ const DIV_META: Record<Div, { name: string; cls: string; vi: string; en: string 
 const DIV_ORDER: Div[] = ['div4', 'div3', 'div2', 'div1', 'gm'];
 const DivBadge: React.FC<{ div?: Div | null }> = ({ div }) => div ? <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_META[div].cls}`}>{DIV_META[div].name}</span> : null;
 
-interface QContest { div?: Div | null; format?: 'mcq' | 'problems'; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null; classId?: string | null; className?: string | null; team?: boolean; myTeam?: { id: string; name: string; members: string[] } | null; canManage?: boolean }
+interface QContest { div?: Div | null; format?: 'mcq' | 'problems'; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null; classId?: string | null; className?: string | null; team?: boolean; myTeam?: { id: string; name: string; members: string[] } | null; canManage?: boolean; reminded?: boolean }
 interface QStanding extends PubUser { rank: number; correct: number; ms: number }
 
 const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: string | null) => void; onOpenProfile: (u: string) => void }> = ({ vi, openId, onOpen, onOpenProfile }) => {
@@ -520,6 +520,12 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           </div>
           <div className="text-right">
             {c.status === 'upcoming' && <p className="font-mono text-2xl font-semibold text-slate-900">{fmtClock(start - now)}</p>}
+            {c.status === 'upcoming' && auth.user && (
+              <button type="button" onClick={() => { void api(`/api/quiz-contests/${c.id}/remind`, { method: 'POST', body: { on: !c.reminded } }).then(() => { loadDetail(); if (!c.reminded && 'Notification' in window && Notification.permission === 'default') void Notification.requestPermission(); }); }}
+                className={`mt-1 block rounded-full px-3 py-1 text-xs font-semibold ${c.reminded ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                {c.reminded ? (vi ? '🔔 Sẽ nhắc trước 30 phút' : '🔔 Reminder on') : (vi ? '🔔 Nhắc tôi trước 30 phút' : '🔔 Remind me')}
+              </button>
+            )}
             {c.status === 'running' && <p className="font-mono text-2xl font-semibold text-emerald-700">{fmtClock(end - now)}</p>}
             {(canCreate || c.canManage) && <button type="button" onClick={() => void remove(c.id)} className="mt-2 inline-flex items-center gap-1 text-xs text-rose-700 hover:underline"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{vi ? 'Xoá' : 'Delete'}</button>}
           </div>

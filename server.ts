@@ -1,3 +1,4 @@
+import { CfHub } from './server/cfHub.ts';
 import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
@@ -80,6 +81,8 @@ const communityHub = new CommunityHub(DATA_ROOT, accountStore, practiceHub, {
   isBlocked: (id) => adminHub.isUserBlocked(id),
 });
 communityHub.register(app);
+const cfHub = new CfHub(DATA_ROOT, accountStore);
+cfHub.register(app, express.json({ limit: '16kb' }));
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {
   process.once(sig, () => {
     try {
@@ -308,6 +311,11 @@ const examHub = new ExamHub(DATA_ROOT, accountStore, {
   record: (userId, id, subject, score10, correct) => practiceHub.recordExercise(userId, id, subject, score10, correct),
   exercises: { find: (id) => exerciseHub.find(id), bank: () => exerciseHub.bankList() },
   judge: { has: (id) => practiceHub.hasTests(id), run: (id, language, code) => practiceHub.judgeQueued(id, language, code) },
+  notify: (u, kind, text, link) => communityHub.notify(u, kind, text, link),
+  // Email reminders only when a Resend key is configured (RESEND_API_KEY, MAIL_FROM).
+  email: process.env.RESEND_API_KEY && process.env.MAIL_FROM ? async (to, subject, html) => {
+    await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject, html }), signal: AbortSignal.timeout(10_000) });
+  } : undefined,
   classes: { isTeacher: (u, c) => communityHub.isTeacher(u, c), isMember: (u, c) => communityHub.isMember(u, c), name: (c) => communityHub.className(c) },
 });
 examHub.register(app);
@@ -797,6 +805,13 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    // List of built files, so the service worker can cache everything for offline use.
+    app.get('/asset-list.json', (_req, res) => {
+      try {
+        const files = fs.readdirSync(path.join(distPath, 'assets')).filter((f) => /\.(js|css|woff2?|svg|png)$/.test(f)).map((f) => `/assets/${f}`);
+        res.json(['/', '/index.html', ...files]);
+      } catch { res.json(['/']); }
+    });
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));

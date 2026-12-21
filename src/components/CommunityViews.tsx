@@ -1,4 +1,5 @@
 import { RatingChart, ShareProfileButton } from './ProfileExtras';
+import { CfPanel } from './Insights';
 /**
  * Leaderboard, submissions (online-judge style) and public profiles.
  */
@@ -720,6 +721,7 @@ export const ProfileView: React.FC<{
       </div>
 
       <RatingChart username={data.user.username} vi={lang === 'vi'} />
+      <CfPanel username={data.user.username} vi={lang === 'vi'} />
 
       {/* Stats */}
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">

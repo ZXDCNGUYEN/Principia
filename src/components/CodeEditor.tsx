@@ -39,12 +39,14 @@ export const CodeEditor: React.FC<{
   height?: number; placeholder?: string; ariaLabel?: string;
 }> = ({ value, onChange, language, height = 380, placeholder, ariaLabel }) => {
   const pre = useRef<HTMLPreElement>(null);
+  // Edit the DOM first so fast typing never works on a stale value, then tell React.
   const set = (el: HTMLTextAreaElement, next: string, caret: number, caretEnd = caret) => {
+    el.value = next;
+    el.setSelectionRange(caret, caretEnd);
     onChange(next);
-    requestAnimationFrame(() => el.setSelectionRange(caret, caretEnd));
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    const el = e.currentTarget; const s = el.selectionStart; const en = el.selectionEnd; const v = value;
+    const el = e.currentTarget; const s = el.selectionStart; const en = el.selectionEnd; const v = el.value;
     if (e.key === 'Tab') {
       e.preventDefault();
       const ls = v.lastIndexOf('\n', s - 1) + 1;

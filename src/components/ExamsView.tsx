@@ -10,6 +10,7 @@ import { EXAM_LIBRARY, type ExamEntry, type ExamScope, type ExamSubject } from '
 import { OLYMPIAD_SETS } from '../data/olympiadProblems';
 import { EXAM_YEARS } from '../data/examYears';
 import { exerciseApi } from '../practice/api';
+import { CustomContestForm, TeamPanel } from './CustomContests';
 import { SignInPrompt, UserChip, errText, useApi, type PubUser } from '../community/shared';
 
 type Tab = 'library' | 'mock' | 'contests';
@@ -448,7 +449,7 @@ const DIV_META: Record<Div, { name: string; cls: string; vi: string; en: string 
 const DIV_ORDER: Div[] = ['div4', 'div3', 'div2', 'div1', 'gm'];
 const DivBadge: React.FC<{ div?: Div | null }> = ({ div }) => div ? <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_META[div].cls}`}>{DIV_META[div].name}</span> : null;
 
-interface QContest { div?: Div | null; format?: 'mcq' | 'problems'; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null }
+interface QContest { div?: Div | null; format?: 'mcq' | 'problems'; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null; classId?: string | null; className?: string | null; team?: boolean; myTeam?: { id: string; name: string; members: string[] } | null; canManage?: boolean }
 interface QStanding extends PubUser { rank: number; correct: number; ms: number }
 
 const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: string | null) => void; onOpenProfile: (u: string) => void }> = ({ vi, openId, onOpen, onOpenProfile }) => {
@@ -520,10 +521,11 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           <div className="text-right">
             {c.status === 'upcoming' && <p className="font-mono text-2xl font-semibold text-slate-900">{fmtClock(start - now)}</p>}
             {c.status === 'running' && <p className="font-mono text-2xl font-semibold text-emerald-700">{fmtClock(end - now)}</p>}
-            {canCreate && <button type="button" onClick={() => void remove(c.id)} className="mt-2 inline-flex items-center gap-1 text-xs text-rose-700 hover:underline"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{vi ? 'Xoá' : 'Delete'}</button>}
+            {(canCreate || c.canManage) && <button type="button" onClick={() => void remove(c.id)} className="mt-2 inline-flex items-center gap-1 text-xs text-rose-700 hover:underline"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{vi ? 'Xoá' : 'Delete'}</button>}
           </div>
         </div>
         {err && <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{err}</p>}
+        {c.team && <TeamPanel vi={vi} contestId={c.id} myTeam={c.myTeam ?? null} ended={c.status === 'ended'} onChanged={() => { loadDetail(); load(); }} />}
         {c.format === 'problems' ? (
           c.status === 'upcoming' ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">{vi ? `Đề gồm ${c.count} bài, độ khó tăng dần, làm trong ${c.durationMin} phút như một vòng Codeforces/AtCoder. Mỗi bài nộp được nhiều lần; xếp hạng theo số bài giải được, bằng nhau thì so thời gian phạt.` : `${c.count} problems in ${c.durationMin} minutes, like a Codeforces round.`}</p>
@@ -585,6 +587,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
             </button>
           ))}
         </div>
+        <CustomContestForm vi={vi} onCreated={(id) => { load(); onOpen(id); }} />
         <ul className="space-y-3">
           {list.filter((c) => (fSubject === 'all' || c.subject === fSubject) && (fDiv === 'all' || c.div === fDiv)).map((c) => (
             <li key={c.id}>

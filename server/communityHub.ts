@@ -207,6 +207,11 @@ export class CommunityHub {
   }
 
   /* ------------------------------- classes -------------------------------- */
+  isTeacher(userId: string, classId: string) { return this.data.classes.some((c) => c.id === classId && c.teacherId === userId); }
+  isMember(userId: string, classId: string) { return this.data.classes.some((c) => c.id === classId && (c.teacherId === userId || c.students.includes(userId))); }
+  className(classId: string) { return this.data.classes.find((c) => c.id === classId)?.name ?? null; }
+  teacherClasses(userId: string) { return this.data.classes.filter((c) => c.teacherId === userId).map((c) => ({ id: c.id, name: c.name })); }
+
   private classView(c: ClassRoom, viewer: StoredUser) {
     const teacher = viewer.id === c.teacherId || this.opts.isAdmin(viewer);
     const doneBy = (userId: string) => {

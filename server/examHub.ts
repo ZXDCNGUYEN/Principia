@@ -63,6 +63,11 @@ export const WEEKLY_DAY: Record<'math' | 'physics' | 'chemistry' | 'cs', number>
 export interface QuizContest {
   id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; div?: Div; start: string; durationMin: number;
   questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number; tasks?: TaskState[]; upsolve?: TaskState[]; upsolveOnly?: boolean }>;
+  /** Private contest of one class (teacher-made). */
+  classId?: string;
+  /** ICPC-style team contest: entries are keyed by team id. */
+  team?: boolean;
+  teams?: Record<string, { name: string; members: string[] }>;
   /** 'problems' = Codeforces-style round (Div 2, Div 1, Grandmaster). */
   format?: 'problems';
   tasks?: ContestTask[];
@@ -144,6 +149,7 @@ export class ExamHub {
     record: (userId: string, id: string, subject: string, score10: number, correct: boolean) => { gained: number };
     exercises?: { find: (id: string) => Exercise | undefined; bank: () => Exercise[] };
     judge?: { has: (problemId: string) => boolean; run: (problemId: string, language: string, code: string) => Promise<{ verdict: string; passed: number; total: number; compileLog: string }> };
+    classes?: { isTeacher: (userId: string, classId: string) => boolean; isMember: (userId: string, classId: string) => boolean; name: (classId: string) => string | null };
   };
   private lastTask = new Map<string, number>();
   private saveTimer: NodeJS.Timeout | null = null;
@@ -325,7 +331,11 @@ export class ExamHub {
     if (c.rewarded || this.status(c) !== 'ended') return;
     c.rewarded = true;
     const total = c.format === 'problems' ? (c.tasks?.length ?? 0) : c.questions.length;
-    for (const [uid, e] of Object.entries(c.entries)) this.opts.record(uid, `qc:${c.id}`, c.subject, (10 * e.correct) / Math.max(1, total), e.correct === total && total > 0);
+    for (const [key, e] of Object.entries(c.entries)) {
+      if (e.upsolveOnly) continue;
+      const users = c.team ? c.teams?.[key]?.members ?? [] : [key];
+      for (const uid of users) this.opts.record(uid, `qc:${c.id}`, c.subject, (10 * e.correct) / Math.max(1, total), e.correct === total && total > 0);
+    }
     this.save();
   }
   /** Elo update for a finished division contest (only players under the division cap are rated). */
@@ -369,9 +379,30 @@ export class ExamHub {
     return rows.sort((a, b) => b.rating - a.rating);
   }
 
+  /** Entry key of a viewer: their team id in team contests, else their user id. */
+  private keyOf(c: QuizContest, userId: string): string | null {
+    if (!c.team) return userId;
+    for (const [tid, t] of Object.entries(c.teams ?? {})) if (t.members.includes(userId)) return tid;
+    return null;
+  }
+  private canSee(c: QuizContest, u: StoredUser | null): boolean {
+    if (!c.classId) return true;
+    if (!u) return false;
+    return this.opts.isAdmin(u) || !!this.opts.classes?.isTeacher(u.id, c.classId) || !!this.opts.classes?.isMember(u.id, c.classId);
+  }
+  private who(c: QuizContest, key: string) {
+    if (!c.team) return this.pub(key);
+    const t = c.teams?.[key];
+    const names = (t?.members ?? []).map((m) => this.store.findById(m)?.username ?? '?');
+    return { userId: key, username: names[0] ?? '—', displayName: `${t?.name ?? '—'} (${names.join(', ')})`, avatarColor: '', avatarDataUrl: '' };
+  }
   private contestView(c: QuizContest, viewer: StoredUser | null) {
-    const mine = viewer ? c.entries[viewer.id] : undefined;
-    return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, format: c.format ?? 'mcq', start: c.start, durationMin: c.durationMin, count: c.format === 'problems' ? (c.tasks?.length ?? 0) : c.questions.length, participants: Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null };
+    const vk = viewer ? this.keyOf(c, viewer.id) : null;
+    const mine = vk ? c.entries[vk] : undefined;
+    return { id: c.id, title: c.title, kind: c.kind, subject: c.subject, div: c.div ?? null, format: c.format ?? 'mcq', start: c.start, durationMin: c.durationMin, count: c.format === 'problems' ? (c.tasks?.length ?? 0) : c.questions.length, participants: c.team ? Object.keys(c.teams ?? {}).length : Object.keys(c.entries).length, status: this.status(c), mine: mine ? { correct: mine.correct, at: mine.at } : null,
+      classId: c.classId ?? null, className: c.classId ? this.opts.classes?.name(c.classId) ?? null : null, team: !!c.team,
+      myTeam: c.team && vk ? { id: vk, ...c.teams![vk], members: c.teams![vk].members.map((m) => this.store.findById(m)?.username ?? '?') } : null,
+      canManage: !!viewer && (this.opts.isAdmin(viewer) || c.createdBy === viewer.id) };
   }
 
   register(app: Express) {
@@ -449,10 +480,11 @@ export class ExamHub {
       const viewer = this.userOf(req);
       for (const c of this.data.contests) this.reward(c);
       const now = Date.now();
-      const live = this.data.contests.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 > now);
-      const past = this.data.contests.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 <= now).sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 40);
+      const visible = this.data.contests.filter((c) => this.canSee(c, viewer));
+      const live = visible.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 > now);
+      const past = visible.filter((c) => Date.parse(c.start) + c.durationMin * 60_000 <= now).sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 40);
       const list = [...live.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)), ...past];
-      res.json({ contests: list.map((c) => this.contestView(c, viewer)), canCreate: !!viewer && this.opts.isAdmin(viewer) });
+      res.json({ contests: list.map((c) => this.contestView(c, viewer)), canCreate: !!viewer && this.opts.isAdmin(viewer), canCreateCustom: !!viewer });
     });
 
     app.get('/api/quiz-contests/upcoming', (req, res) => {
@@ -475,8 +507,10 @@ export class ExamHub {
       if (!c) return void res.status(404).json({ error: 'not_found' });
       this.reward(c);
       const viewer = this.userOf(req);
+      if (!this.canSee(c, viewer)) return void res.status(403).json({ error: 'class_only' });
       const st = this.status(c);
-      const mine = viewer ? c.entries[viewer.id] : undefined;
+      const vkey = viewer ? this.keyOf(c, viewer.id) : null;
+      const mine = vkey ? c.entries[vkey] : undefined;
       res.json({
         contest: this.contestView(c, viewer),
         now: new Date().toISOString(),
@@ -486,8 +520,8 @@ export class ExamHub {
         tasks: c.format === 'problems' && st !== 'upcoming' && (st === 'ended' || viewer) ? this.taskViews(c, st === 'ended') : [],
         myTasks: mine?.upsolveOnly ? null : mine?.tasks ?? null,
         myUpsolve: mine?.upsolve ?? null,
-        standings: st === 'upcoming' ? [] : this.standings(c).slice(0, 200).map((r) => ({ ...this.pub(r.userId), rank: r.rank, correct: r.correct, ms: r.ms, tasks: c.format === 'problems' ? (c.entries[r.userId]?.tasks ?? []).map((t) => (t ? { ok: t.ok, tries: t.tries, solvedMs: t.solvedMs ?? null } : null)) : undefined, upsolved: (c.entries[r.userId]?.upsolve ?? []).filter((t) => t?.ok).length })),
-        upsolvers: c.format === 'problems' ? Object.entries(c.entries).filter(([, e]) => (e.upsolve ?? []).some((t) => t?.ok)).map(([uid, e]) => ({ ...this.pub(uid), solved: (e.upsolve ?? []).filter((t) => t?.ok).length, inContest: !e.upsolveOnly })).sort((a, b) => b.solved - a.solved).slice(0, 100) : undefined,
+        standings: st === 'upcoming' ? [] : this.standings(c).slice(0, 200).map((r) => ({ ...this.who(c, r.userId), rank: r.rank, correct: r.correct, ms: r.ms, tasks: c.format === 'problems' ? (c.entries[r.userId]?.tasks ?? []).map((t) => (t ? { ok: t.ok, tries: t.tries, solvedMs: t.solvedMs ?? null } : null)) : undefined, upsolved: (c.entries[r.userId]?.upsolve ?? []).filter((t) => t?.ok).length })),
+        upsolvers: c.format === 'problems' ? Object.entries(c.entries).filter(([, e]) => (e.upsolve ?? []).some((t) => t?.ok)).map(([uid, e]) => ({ ...this.who(c, uid), solved: (e.upsolve ?? []).filter((t) => t?.ok).length, inContest: !e.upsolveOnly })).sort((a, b) => b.solved - a.solved).slice(0, 100) : undefined,
       });
     });
 
@@ -521,7 +555,11 @@ export class ExamHub {
       const last = this.lastTask.get(u.id) ?? 0;
       if (now - last < 3000) return void res.status(429).json({ error: 'rate_limited' });
       this.lastTask.set(u.id, now);
-      const entry = (c.entries[u.id] ??= { answers: [], correct: 0, at: new Date().toISOString(), ms: 0, tasks: [], upsolveOnly: upsolving });
+
+      if (!this.canSee(c, u)) return void res.status(403).json({ error: 'class_only' });
+      const ekey = this.keyOf(c, u.id);
+      if (!ekey) return void res.status(400).json({ error: 'no_team' });
+      const entry = (c.entries[ekey] ??= { answers: [], correct: 0, at: new Date().toISOString(), ms: 0, tasks: [], upsolveOnly: upsolving });
       const tasks = upsolving ? (entry.upsolve ??= []) : (entry.tasks ??= []);
       if (upsolving && entry.tasks?.[idx]?.ok) return void res.status(400).json({ error: 'already_solved' });
       const state = (tasks[idx] ??= { ok: false, tries: 0 });
@@ -553,6 +591,85 @@ export class ExamHub {
       if (!upsolving) Object.assign(entry, ExamHub.tally(tasks), { at: new Date().toISOString() });
       this.save();
       res.json({ ok, verdict, detail, task: state, correct: entry.correct, penaltyMs: entry.ms, upsolve: upsolving });
+    });
+
+    /* Custom contests: a teacher for their class, or anyone (signed in) for an open team contest. Unrated. */
+    app.post('/api/quiz-contests/custom', json, (req, res) => {
+      const u = need(req, res); if (!u) return;
+      const b = req.body ?? {};
+      const classId = typeof b.classId === 'string' && b.classId ? b.classId : undefined;
+      const admin = this.opts.isAdmin(u);
+      if (classId && !admin && !this.opts.classes?.isTeacher(u.id, classId)) return void res.status(403).json({ error: 'not_teacher' });
+      if (!classId && !admin) {
+        const mineOpen = this.data.contests.filter((c) => c.createdBy === u.id && this.status(c) !== 'ended').length;
+        if (mineOpen >= 3) return void res.status(429).json({ error: 'too_many' });
+      }
+      const start = Date.parse(b.start);
+      if (Number.isNaN(start) || start < Date.now() - 60_000) return void res.status(400).json({ error: 'bad_start' });
+      const subject = (['math', 'physics', 'chemistry', 'cs'] as const).find((x) => x === b.subject);
+      if (!subject) return void res.status(400).json({ error: 'bad_input' });
+      const count = Math.min(12, Math.max(1, Number(b.count) || 5));
+      const lo = Math.max(800, Number(b.minRating) || 800), hi = Math.min(3500, Math.max(lo, Number(b.maxRating) || 3500));
+      const tag = typeof b.tag === 'string' ? b.tag.trim().toLowerCase().slice(0, 40) : '';
+      const ids: string[] = Array.isArray(b.problems) ? b.problems.filter((x: unknown): x is string => typeof x === 'string').slice(0, 12) : [];
+      const seed = Date.now();
+      const rnd = (() => { let x = seed % 2 ** 31 || 1; return () => ((x = (x * 1103515245 + 12345) % 2 ** 31) / 2 ** 31); })();
+      const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      let tasks: ContestTask[] = [];
+      if (subject === 'cs') {
+        const has = (id: string) => this.opts.judge?.has(id) ?? true;
+        const chosen = ids.length ? CODE_PROBLEMS.filter((p) => ids.includes(p.id) && has(p.id))
+          : shuffle(CODE_PROBLEMS.filter((p) => has(p.id) && (p.rating ?? 1500) >= lo && (p.rating ?? 1500) <= hi && (!tag || p.tags.some((t) => t.toLowerCase().includes(tag)) || p.title.vi.toLowerCase().includes(tag)))).slice(0, count);
+        tasks = chosen.sort((a, b2) => (a.rating ?? 0) - (b2.rating ?? 0)).map((p) => ({ ref: p.id, kind: 'code' as const, rating: p.rating }));
+      } else {
+        const bank = this.opts.exercises?.bank().filter((e) => e.subject === subject && e.numeric?.length) ?? [];
+        const rOf = (e: Exercise) => (e.paper ? 2700 : e.track === 'chuyen' ? (e.level >= 3 ? 2200 : 1700) : 1200);
+        const chosen = ids.length ? bank.filter((e) => ids.includes(e.id))
+          : shuffle(bank.filter((e) => rOf(e) >= lo && rOf(e) <= hi && (!tag || `${e.title} ${e.topic ?? ''}`.toLowerCase().includes(tag)))).slice(0, count);
+        tasks = chosen.sort((a, b2) => rOf(a) - rOf(b2)).map((e) => ({ ref: e.id, kind: 'answer' as const, rating: rOf(e) }));
+      }
+      if (!tasks.length) return void res.status(400).json({ error: 'no_problems' });
+      const c: QuizContest = {
+        id: `qc-${rid()}`, kind: 'official', subject, start: new Date(start).toISOString(), entries: {}, createdBy: u.id, questions: [], format: 'problems', tasks,
+        durationMin: Math.min(300, Math.max(15, Number(b.durationMin) || 120)),
+        title: typeof b.title === 'string' && b.title.trim() ? b.title.trim().slice(0, 120) : `${b.team ? 'Thi đồng đội' : 'Kỳ thi'} ${SUBJECT_VI[subject]}`,
+        ...(classId ? { classId } : {}),
+        ...(b.team ? { team: true, teams: {} } : {}),
+      };
+      this.data.contests.push(c);
+      this.save();
+      res.json({ id: c.id, count: tasks.length });
+    });
+
+    /* Team registration (captain names up to 2 teammates by username). */
+    app.post('/api/quiz-contests/:id/team', json, (req, res) => {
+      const u = need(req, res); if (!u) return;
+      const c = this.data.contests.find((x) => x.id === req.params.id);
+      if (!c || !c.team) return void res.status(404).json({ error: 'not_found' });
+      if (!this.canSee(c, u)) return void res.status(403).json({ error: 'class_only' });
+      if (this.status(c) === 'ended') return void res.status(400).json({ error: 'closed' });
+      const teams = (c.teams ??= {});
+      const existing = this.keyOf(c, u.id);
+      if (req.body?.leave) {
+        if (existing && !c.entries[existing]) { teams[existing].members = teams[existing].members.filter((m) => m !== u.id); if (!teams[existing].members.length) delete teams[existing]; this.save(); }
+        return void res.json({ ok: true });
+      }
+      if (existing) return void res.status(400).json({ error: 'already_in_team' });
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 40) : '';
+      if (!name) return void res.status(400).json({ error: 'bad_name' });
+      const names: string[] = (Array.isArray(req.body?.members) ? req.body.members : []).map((x: unknown) => String(x).trim().replace(/^@/, '')).filter(Boolean).slice(0, 2);
+      const members = [u.id];
+      for (const n of names) {
+        const m = this.store.findByUsername?.(n);
+        if (!m) return void res.status(400).json({ error: 'unknown_user', username: n });
+        if (this.keyOf(c, m.id)) return void res.status(400).json({ error: 'member_taken', username: n });
+        if (c.classId && !this.canSee(c, m)) return void res.status(400).json({ error: 'not_in_class', username: n });
+        if (!members.includes(m.id)) members.push(m.id);
+      }
+      const tid = `t-${rid()}`;
+      teams[tid] = { name, members };
+      this.save();
+      res.json({ ok: true, id: tid });
     });
 
     app.post('/api/quiz-contests', json, async (req, res) => {
@@ -594,7 +711,8 @@ export class ExamHub {
 
     app.delete('/api/quiz-contests/:id', (req, res) => {
       const u = need(req, res); if (!u) return;
-      if (!this.opts.isAdmin(u)) return void res.status(403).json({ error: 'forbidden' });
+      const target = this.data.contests.find((x) => x.id === req.params.id);
+      if (!this.opts.isAdmin(u) && target?.createdBy !== u.id) return void res.status(403).json({ error: 'forbidden' });
       this.data.contests = this.data.contests.filter((x) => x.id !== req.params.id);
       this.save();
       res.json({ ok: true });

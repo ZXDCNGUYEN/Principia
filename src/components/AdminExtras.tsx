@@ -49,7 +49,7 @@ export const AdminProblems: React.FC<{ vi: boolean }> = ({ vi }) => {
           limits: f.limits, tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean), lecture: f.lecture, editorial: { vi: f.editorialVi }, tests,
         },
       });
-      setMsg(vi ? 'Đã lưu. Bài đã xuất hiện trong Luyện code.' : 'Saved.');
+      setMsg(vi ? 'Đã lưu. Bài đã xuất hiện trong Bài tập.' : 'Saved.');
       setF(EMPTY); setEditing(false); load();
     } catch (e) {
       const c = errOf(e);

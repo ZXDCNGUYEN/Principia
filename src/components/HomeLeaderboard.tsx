@@ -5,7 +5,7 @@ import { practiceApi, type LeaderRow } from '../practice/api';
 import { Avatar } from './Avatar';
 
 const S = {
-  vi: { title: 'Bảng xếp hạng tuần', sub: 'Giải bài code, học bài giảng và làm quiz để ghi điểm.', all: 'Xem đầy đủ', empty: 'Tuần này chưa ai ghi điểm. Giải một bài code để đứng đầu!', pts: 'điểm', go: 'Luyện code ngay' },
+  vi: { title: 'Bảng xếp hạng tuần', sub: 'Giải bài code, học bài giảng và làm quiz để ghi điểm.', all: 'Xem đầy đủ', empty: 'Tuần này chưa ai ghi điểm. Giải một bài code để đứng đầu!', pts: 'điểm', go: 'Bài tập ngay' },
   en: { title: 'This week’s leaderboard', sub: 'Solve problems, study lectures and take quizzes to score.', all: 'Full leaderboard', empty: 'Nobody has scored this week yet. Solve a problem to take the lead!', pts: 'pts', go: 'Start coding' },
   zh: { title: '本周排行榜', sub: '解题、学习课程和做测验即可得分。', all: '查看完整榜单', empty: '本周还没有人得分。解一道题就能登顶！', pts: '分', go: '去做题' },
 };

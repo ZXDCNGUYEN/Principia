@@ -98,7 +98,7 @@ export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) 
                 ))}
               </div>
             )}
-            {c.status === 'upcoming' && <p className="mb-6 rounded-2xl bg-blue-50 p-4 text-sm text-blue-900">{vi ? 'Đề bài sẽ hiện khi kỳ thi bắt đầu. Bài nộp trong giờ thi ở trang Luyện code sẽ tự được tính vào bảng điểm.' : 'Problems appear at the start. Submissions on the practice page during the contest count automatically.'}</p>}
+            {c.status === 'upcoming' && <p className="mb-6 rounded-2xl bg-blue-50 p-4 text-sm text-blue-900">{vi ? 'Đề bài sẽ hiện khi kỳ thi bắt đầu. Bài nộp trong giờ thi ở trang Bài tập sẽ tự được tính vào bảng điểm.' : 'Problems appear at the start. Submissions on the practice page during the contest count automatically.'}</p>}
             {(c.status === 'running' || c.status === 'ended') && (
               <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
                 <table className="w-full text-sm">

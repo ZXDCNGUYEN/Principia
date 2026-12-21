@@ -66,12 +66,12 @@ const STEPS: Step[] = [
   {
     id: 'practice', icon: FileCode2, page: 'practice',
     title: tr('Nộp bài lập trình đầu tiên', 'Submit your first program', '提交第一份程序'),
-    body: tr('Luyện code có bài lập trình chấm tự động. Chọn bài "A + B", chọn ngôn ngữ (C++, Python, C, JavaScript), viết code đọc dữ liệu từ bàn phím và in kết quả, rồi bấm Nộp bài.',
+    body: tr('Bài tập có bài lập trình chấm tự động. Chọn bài "A + B", chọn ngôn ngữ (C++, Python, C, JavaScript), viết code đọc dữ liệu từ bàn phím và in kết quả, rồi bấm Nộp bài.',
       'Code practice has auto-judged problems. Open "A + B", choose a language (C++, Python, C, JavaScript), read from standard input, print the answer and submit.',
       '编程练习有自动评测的题目。打开“A + B”，选择语言（C++、Python、C、JavaScript），从标准输入读取并输出结果，然后提交。'),
     tips: [tr('AC = đúng, WA = sai đáp án, TLE = quá thời gian, RE = lỗi khi chạy, CE = lỗi biên dịch.', 'AC = accepted, WA = wrong answer, TLE = time limit, RE = runtime error, CE = compile error.', 'AC 通过，WA 答案错误，TLE 超时，RE 运行错误，CE 编译错误。'),
       tr('Không in thêm chữ như "Nhập n:", máy chấm chỉ so kết quả.', 'Do not print prompts like "Enter n:"; the judge compares output only.', '不要输出“请输入”之类的提示，评测只比较输出。')],
-    action: tr('Mở Luyện code', 'Open code practice', '打开编程练习'),
+    action: tr('Mở Bài tập', 'Open code practice', '打开编程练习'),
   },
   {
     id: 'roadmap', icon: MapIcon, page: 'roadmap',
@@ -116,11 +116,11 @@ const PATHS: Array<{ who: Tr; steps: Tr; page: PageKey }> = [
   { who: tr('Học sinh tiểu học, THCS', 'Primary and lower-secondary students', '小学、初中生'), steps: tr('Kiến thức phổ thông → Phòng học → Bài tập phổ thông', 'Curriculum → Study room → School exercises', '基础课程 → 自习室 → 基础习题'), page: 'curriculum' },
   { who: tr('Học sinh THPT ôn thi', 'High-school students preparing for exams', '备考高中生'), steps: tr('Bài tập & chấm bài → Lộ trình Vật lý / Hóa học → Phòng học', 'Exercises → Physics/chemistry roadmap → Study room', '习题批改 → 物理/化学路线 → 自习室'), page: 'exercises' },
   { who: tr('Học sinh chuyên Toán, Lý, Hóa', 'Math, physics, chemistry olympiad students', '数理化竞赛生'), steps: tr('Chuyên đề nâng cao → Bài tập mức Chuyên → Lộ trình', 'Advanced topics → Olympiad exercises → Roadmaps', '进阶专题 → 竞赛习题 → 学习路线'), page: 'lectures-math' },
-  { who: tr('Người mới học lập trình, học sinh chuyên Tin', 'New programmers and CS olympiad students', '编程新手、信息学竞赛生'), steps: tr('Lộ trình Tin học M1 → Luyện code → Chuyên đề Tin học → Sinh test', 'CS roadmap M1 → Code practice → CS topics → Test generator', '信息学路线 M1 → 编程练习 → 信息学专题 → 数据生成'), page: 'roadmap' },
+  { who: tr('Người mới học lập trình, học sinh chuyên Tin', 'New programmers and CS olympiad students', '编程新手、信息学竞赛生'), steps: tr('Lộ trình Tin học M1 → Bài tập → Chuyên đề Tin học → Sinh test', 'CS roadmap M1 → Code practice → CS topics → Test generator', '信息学路线 M1 → 编程练习 → 信息学专题 → 数据生成'), page: 'roadmap' },
 ];
 
 const T = {
-  vi: { title: 'Hướng dẫn cho người mới', sub: 'Mới đến Principia? Làm lần lượt 9 bước dưới đây, mỗi bước chỉ mất 1–2 phút. Bấm "Đã xong" để đánh dấu.', progress: 'Đã xong {d}/{n} bước', done: 'Đã xong', paths: 'Bạn nên bắt đầu từ đâu?', start: 'Bắt đầu', firstCode: 'Bài code đầu tiên: A + B', firstCodeSub: 'Đọc hai số nguyên và in tổng. Chọn một ngôn ngữ, chép vào bài "A + B" ở Luyện code rồi bấm Nộp bài.' },
+  vi: { title: 'Hướng dẫn cho người mới', sub: 'Mới đến Principia? Làm lần lượt 9 bước dưới đây, mỗi bước chỉ mất 1–2 phút. Bấm "Đã xong" để đánh dấu.', progress: 'Đã xong {d}/{n} bước', done: 'Đã xong', paths: 'Bạn nên bắt đầu từ đâu?', start: 'Bắt đầu', firstCode: 'Bài code đầu tiên: A + B', firstCodeSub: 'Đọc hai số nguyên và in tổng. Chọn một ngôn ngữ, chép vào bài "A + B" ở Bài tập rồi bấm Nộp bài.' },
   en: { title: 'Getting started', sub: 'New to Principia? Go through these 9 short steps, 1–2 minutes each. Press "Done" to tick them off.', progress: '{d}/{n} steps done', done: 'Done', paths: 'Where should you start?', start: 'Start', firstCode: 'Your first program: A + B', firstCodeSub: 'Read two integers and print their sum. Pick a language, paste it into "A + B" in Code practice and submit.' },
   zh: { title: '新手指南', sub: '第一次使用 Principia？按顺序完成下面 9 个步骤，每步 1–2 分钟。点击“完成”打勾。', progress: '已完成 {d}/{n} 步', done: '完成', paths: '你该从哪里开始？', start: '开始', firstCode: '第一份程序：A + B', firstCodeSub: '读入两个整数并输出它们的和。选择一种语言，粘贴到编程练习的“A + B”中提交。' },
 };

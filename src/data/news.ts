@@ -156,7 +156,7 @@ export const NEWS_POSTS: NewsPost[] = [
     action: 'practice',
     title: {
       en: 'Code practice with an automatic judge',
-      vi: 'Luyện code có chấm bài tự động',
+      vi: 'Bài tập có chấm bài tự động',
       zh: '带自动评测的编程练习',
     },
     summary: {

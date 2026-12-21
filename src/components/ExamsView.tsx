@@ -257,7 +257,7 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; on
                 </a>
               )}
               <button type="button" onClick={() => onPractice(e)} className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />{e.subject === 'cs' ? (vi ? 'Luyện bài code' : 'Practise code') : vi ? 'Thi thử kiểu này' : 'Mock test like this'}
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />{e.subject === 'cs' ? (vi ? 'Làm bài tập' : 'Practise code') : vi ? 'Thi thử kiểu này' : 'Mock test like this'}
               </button>
             </div>
           </article>

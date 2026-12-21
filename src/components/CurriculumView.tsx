@@ -20,7 +20,7 @@ const S = {
     progress: 'Đã học {d}/{n} nội dung',
     ask: 'Hỏi gia sư',
     practice: 'Luyện bài tập',
-    code: 'Luyện code',
+    code: 'Bài tập',
     askPrompt: 'Giảng cho mình bài "{t}" ({c}, chương "{u}") theo chương trình lớp {g}: ý chính, ví dụ minh họa và một câu hỏi để mình tự kiểm tra.',
     khtn: 'Ở lớp 6–9, Vật lý và Hóa học nằm trong môn Khoa học tự nhiên.',
   },

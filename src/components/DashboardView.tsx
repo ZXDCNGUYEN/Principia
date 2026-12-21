@@ -221,7 +221,7 @@ export const DashboardView: React.FC<{
   };
   const quick: Array<[React.ComponentType<{ className?: string }>, string, string, () => void]> = [
     [PenLine, 'Bài mới với gia sư', 'New tutor problem', onNewProblem],
-    [FileCode2, 'Luyện code', 'Code practice', () => onOpenPage('practice')],
+    [FileCode2, 'Bài tập', 'Code practice', () => onOpenPage('practice')],
     [ScrollText, 'Thi thử', 'Mock exam', () => onOpenPage('exams')],
     [Swords, 'Kỳ thi', 'Contests', () => onOpenPage('contests')],
     [Users, 'Học nhóm', 'Study rooms', () => onOpenPage('rooms')],

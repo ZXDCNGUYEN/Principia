@@ -44,7 +44,7 @@ export const vi: Dictionary = {
     all: 'Tất cả',
   },
   practice: {
-    title: 'Luyện code',
+    title: 'Bài tập',
     subtitle: 'Giải bài lập trình và được chấm bằng bộ test ẩn. Bạn chọn ngôn ngữ khi nộp bài.',
     easy: 'Dễ',
     medium: 'Trung bình',
@@ -86,8 +86,8 @@ export const vi: Dictionary = {
     filterAria: 'Lọc theo độ khó',
     tutorPrompt: 'Mình đang làm bài lập trình này và muốn được gợi ý từng bước, không cần lời giải đầy đủ:',
     inStudioTitle: 'Bài tập lập trình',
-    inStudioDesc: 'Luyện code với bài được chấm bằng test ẩn: tổng tiền tố, sàng nguyên tố, quay lui, quy hoạch động, đồ thị, bao lồi và nhiều hơn nữa.',
-    openPractice: 'Mở Luyện code',
+    inStudioDesc: 'Các bài lập trình được chấm bằng test ẩn: tổng tiền tố, sàng nguyên tố, quay lui, quy hoạch động, đồ thị, bao lồi và nhiều hơn nữa.',
+    openPractice: 'Mở Bài tập',
     problems: '{n} bài',
   },
   geometry: {
@@ -163,7 +163,7 @@ export const vi: Dictionary = {
     feedback: 'Góp ý & báo lỗi',
     admin: 'Quản trị',
     groupLectures: 'Chuyên đề nâng cao',
-    practice: 'Luyện code',
+    practice: 'Bài tập',
     lecturesCs: 'Tin học',
     lecturesMath: 'Toán học',
     lecturesPhysics: 'Vật lý',

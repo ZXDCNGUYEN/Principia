@@ -23,7 +23,7 @@ interface Item {
 }
 
 const L = {
-  vi: { placeholder: 'Tìm bài giảng, bài code, công cụ, công thức…', empty: 'Không tìm thấy kết quả.', pages: 'Trang', lectures: 'Bài giảng', practice: 'Luyện code', samples: 'Bài mẫu', formulas: 'Công thức', open: 'Mở', hint: 'Mẹo: nhấn Ctrl + K ở bất kỳ đâu để mở tìm kiếm.' },
+  vi: { placeholder: 'Tìm bài giảng, bài code, công cụ, công thức…', empty: 'Không tìm thấy kết quả.', pages: 'Trang', lectures: 'Bài giảng', practice: 'Bài tập', samples: 'Bài mẫu', formulas: 'Công thức', open: 'Mở', hint: 'Mẹo: nhấn Ctrl + K ở bất kỳ đâu để mở tìm kiếm.' },
   en: { placeholder: 'Search lectures, problems, tools, formulas…', empty: 'No results.', pages: 'Pages', lectures: 'Lectures', practice: 'Code practice', samples: 'Samples', formulas: 'Formulas', open: 'Open', hint: 'Tip: press Ctrl + K anywhere to search.' },
   zh: { placeholder: '搜索讲义、编程题、工具、公式…', empty: '没有结果。', pages: '页面', lectures: '讲义', practice: '编程练习', samples: '例题', formulas: '公式', open: '打开', hint: '提示：随时按 Ctrl + K 打开搜索。' },
 };

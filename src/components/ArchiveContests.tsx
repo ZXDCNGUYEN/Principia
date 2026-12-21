@@ -106,7 +106,7 @@ export const ArchiveDetail: React.FC<{ id: string; vi: boolean; onBack: () => vo
             </div>
           </div>
           {error && <p className="mb-3 text-sm text-rose-600" role="alert">{error}</p>}
-          {!running && <p className="mb-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{vi ? 'Khi bấm Bắt đầu, đồng hồ của riêng bạn chạy. Mở từng bài, nộp code như ở Luyện code; chỉ bài nộp trong giờ thi của bạn được tính vào bảng điểm. Bạn vẫn có thể đọc đề trước, nhưng làm vậy thì kết quả kém công bằng hơn.' : 'Starting runs your personal timer. Only submissions made during your window count.'}</p>}
+          {!running && <p className="mb-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{vi ? 'Khi bấm Bắt đầu, đồng hồ của riêng bạn chạy. Mở từng bài, nộp code như ở Bài tập; chỉ bài nộp trong giờ thi của bạn được tính vào bảng điểm. Bạn vẫn có thể đọc đề trước, nhưng làm vậy thì kết quả kém công bằng hơn.' : 'Starting runs your personal timer. Only submissions made during your window count.'}</p>}
           <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {s.problems.map((p, i) => (
               <button key={p.id} type="button" onClick={() => onOpenProblem(p.id)} className="rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-amber-400">

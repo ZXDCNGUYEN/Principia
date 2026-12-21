@@ -191,6 +191,8 @@ export interface ExerciseItem {
   quick?: number;
   paper?: string;
   paperTitle?: string;
+  /** Exam-library id (imo, usamo, ipho, icho) the paper belongs to. */
+  examId?: string;
   exam?: string;
 }
 

@@ -6,6 +6,8 @@ import { useAuth } from '../auth/AuthContext';
 import { useToast } from './Toasts';
 import { MathText } from './MathText';
 import { EXAM_LIBRARY, type ExamEntry, type ExamScope, type ExamSubject } from '../data/examLibrary';
+import { OLYMPIAD_SETS } from '../data/olympiadProblems';
+import { exerciseApi } from '../practice/api';
 import { SignInPrompt, UserChip, errText, useApi, type PubUser } from '../community/shared';
 
 type Tab = 'library' | 'mock' | 'contests';
@@ -138,17 +140,42 @@ const Review: React.FC<{ vi: boolean; questions: PubQ[]; answers: number[] | nul
 /* ------------------------------------------------------------------ */
 /* Library                                                             */
 /* ------------------------------------------------------------------ */
-const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void }> = ({ vi, onPractice }) => {
+type RealPaper = { id: string; title: string; n: number; open: () => void };
+
+const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; onOpenContest: (id: string) => void; onOpenPaper: (subject: ExamSubject, paper: string) => void }> = ({ vi, onPractice, onOpenContest, onOpenPaper }) => {
   const [subject, setSubject] = useState<ExamSubject>('math');
   const [scope, setScope] = useState<ExamScope | 'all'>('all');
   const [q, setQ] = useState('');
   const L = vi ? 'vi' : 'en';
   const ORDER: ExamScope[] = ['school', 'national', 'regional', 'international', 'online'];
-  const inSubject = EXAM_LIBRARY.filter((e) => e.subject === subject);
+  const [paperItems, setPaperItems] = useState<Array<{ paper?: string; paperTitle?: string; examId?: string }>>([]);
+  useEffect(() => {
+    if (subject === 'cs') return setPaperItems([]);
+    let alive = true;
+    exerciseApi.bank({ subject, track: 'chuyen' }).then((r) => alive && setPaperItems(r.items.filter((x) => x.paper))).catch(() => alive && setPaperItems([]));
+    return () => { alive = false; };
+  }, [subject]);
+  /** Papers that can be taken on Principia, per exam-library id. */
+  const realPapers = useMemo(() => {
+    const m = new Map<string, RealPaper[]>();
+    if (subject === 'cs') {
+      for (const st of OLYMPIAD_SETS) m.set(st.exam, [...(m.get(st.exam) ?? []), { id: st.id, title: vi ? st.title.vi : st.title.en, n: st.problems.length, open: () => onOpenContest(st.id) }]);
+    } else {
+      const seen = new Map<string, RealPaper>();
+      for (const x of paperItems) {
+        const cur = seen.get(x.paper!);
+        if (cur) { cur.n++; continue; }
+        const rp: RealPaper = { id: x.paper!, title: x.paperTitle ?? x.paper!, n: 1, open: () => onOpenPaper(subject, x.paper!) };
+        seen.set(x.paper!, rp); m.set(x.examId ?? '', [...(m.get(x.examId ?? '') ?? []), rp]);
+      }
+    }
+    return m;
+  }, [subject, paperItems, vi]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inSubject = EXAM_LIBRARY.filter((e) => e.subject === subject).sort((a, b) => (realPapers.has(b.id) ? 1 : 0) - (realPapers.has(a.id) ? 1 : 0));
   const needle = q.trim().toLowerCase();
   const list = inSubject
     .filter((e) => (scope === 'all' || e.scope === scope) && (!needle || `${e.name.vi} ${e.name.en} ${e.desc[L]}`.toLowerCase().includes(needle)))
-    .sort((a, b) => ORDER.indexOf(a.scope) - ORDER.indexOf(b.scope));
+    .sort((a, b) => (realPapers.has(b.id) ? 1 : 0) - (realPapers.has(a.id) ? 1 : 0) || ORDER.indexOf(a.scope) - ORDER.indexOf(b.scope));
   return (
     <div>
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -188,6 +215,20 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void }> 
             <h3 className="mt-2 font-semibold text-slate-950">{e.name[L]}</h3>
             <p className="mt-1 flex-1 text-sm text-slate-600">{e.desc[L]}</p>
             <p className="mt-2 text-xs text-slate-500"><Clock className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{e.format[L]}</p>
+            {realPapers.has(e.id) && (
+              <div className="mt-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
+                <p className="mb-2 text-xs font-semibold text-amber-900">
+                  {e.subject === 'cs' ? (vi ? '🏅 Đề thật, làm và chấm ngay (có thi ảo):' : '🏅 Real papers, judged here (virtual contest):') : vi ? '🏅 Đề thật, làm và chấm ngay:' : '🏅 Real papers, graded here:'}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {realPapers.get(e.id)!.map((rp) => (
+                    <button key={rp.id} type="button" onClick={rp.open} className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-300 hover:bg-amber-100">
+                      {rp.title} <span className="font-normal text-amber-600">· {rp.n} {vi ? 'bài' : rp.n > 1 ? 'tasks' : 'task'}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap gap-2">
               {e.url && (
                 <a href={e.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
@@ -203,7 +244,7 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void }> 
       </div>
       <p className="mt-6 text-xs text-slate-500">
         {vi
-          ? 'Principia không sao chép đề gốc. Bấm “Mở kho đề” để xem đề chính thức, hoặc “Thi thử kiểu này” để làm một đề mới cùng phong cách.'
+          ? 'Các đề có nhãn 🏅 được Principia dịch và viết lại bằng tiếng Việt để làm và chấm ngay trên web. Với các kỳ thi khác, bấm “Mở kho đề” để xem đề chính thức, hoặc “Thi thử kiểu này” để làm một đề mới cùng phong cách.'
           : 'Principia does not copy original papers. Open the archive for the official papers, or take a new mock test in the same style.'}
       </p>
     </div>
@@ -565,7 +606,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
 };
 
 /* ------------------------------------------------------------------ */
-export const ExamsView: React.FC<{ sub: string | null; onNavigate: (sub: string | null) => void; onOpenPractice: () => void; onOpenProfile: (u: string) => void }> = ({ sub, onNavigate, onOpenPractice, onOpenProfile }) => {
+export const ExamsView: React.FC<{ sub: string | null; onNavigate: (sub: string | null) => void; onOpenPractice: () => void; onOpenProfile: (u: string) => void; onOpenContest: (id: string) => void; onOpenPaper: (subject: ExamSubject, paper: string) => void }> = ({ sub, onNavigate, onOpenPractice, onOpenProfile, onOpenContest, onOpenPaper }) => {
   const { lang } = useI18n();
   const vi = lang === 'vi';
   const tab: Tab = sub?.startsWith('contests') ? 'contests' : sub === 'mock' ? 'mock' : 'library';
@@ -591,7 +632,7 @@ export const ExamsView: React.FC<{ sub: string | null; onNavigate: (sub: string 
         ))}
       </div>
       {tab === 'library' && (
-        <LibraryTab vi={vi} onPractice={(e) => {
+        <LibraryTab vi={vi} onOpenContest={onOpenContest} onOpenPaper={onOpenPaper} onPractice={(e) => {
           if (e.subject === 'cs') return onOpenPractice();
           setPreset({ subject: e.subject, level: e.level, topic: e.name.vi });
           onNavigate('mock');

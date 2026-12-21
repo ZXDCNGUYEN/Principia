@@ -881,7 +881,7 @@ export default function App() {
               onNewProblem={handleNewProblem}
             />
           )}
-          {activeView === 'exams' && <ExamsView sub={subRoute ?? null} onNavigate={(sub) => navigate('exams', sub ?? undefined)} onOpenPractice={() => navigate('practice')} onOpenProfile={(u) => navigate('profile', u)} />}
+          {activeView === 'exams' && <ExamsView sub={subRoute ?? null} onNavigate={(sub) => navigate('exams', sub ?? undefined)} onOpenPractice={() => navigate('practice')} onOpenProfile={(u) => navigate('profile', u)} onOpenContest={(id) => navigate('contests', id)} onOpenPaper={(subj, paper) => { setExercisePreset({ subject: subj === 'cs' ? 'math' : subj, track: 'chuyen', paper, nonce: Date.now() }); navigate('exercises'); }} />}
           {activeView === 'rooms' && <StudyRoomsView roomId={subRoute ?? null} onOpen={(id) => navigate('rooms', id ?? undefined)} onOpenProblem={(id) => navigate('practice', id)} />}
           {activeView === 'contests' && <ContestsView contestId={subRoute} onOpen={(id) => navigate('contests', id)} onOpenProblem={(id) => navigate('practice', id)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'classes' && <ClassesView classId={subRoute} onOpen={(id) => navigate('classes', id)} onGo={(v, sub) => navigate(v as ActiveView, sub)} onOpenProfile={(u) => navigate('profile', u)} />}

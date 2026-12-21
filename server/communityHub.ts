@@ -393,7 +393,7 @@ export class CommunityHub {
       const st = mine ? Date.parse(mine) : 0;
       const status = !mine ? 'none' : Date.now() < st + set.durationMin * 60_000 ? 'running' : 'ended';
       return {
-        id: set.id, title: set.title, durationMin: set.durationMin, participants: Object.keys(starts).length,
+        id: set.id, exam: set.exam, year: set.year, title: set.title, durationMin: set.durationMin, participants: Object.keys(starts).length,
         problems: set.problems.map((pid) => { const p = CODE_PROBLEMS.find((x) => x.id === pid); return { id: pid, title: p?.title, difficulty: p?.difficulty, source: p?.source }; }),
         my: mine ? { start: mine, status } : null,
       };

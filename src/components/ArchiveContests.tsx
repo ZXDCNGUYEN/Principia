@@ -5,7 +5,7 @@ import { errText, useApi, UserChip, type PubUser } from '../community/shared';
 
 /** Olympiad archive contests ("Thi ảo"): each user starts their own timer, submissions go to the normal judge. */
 interface SetView {
-  id: string; title: { vi: string; en: string }; durationMin: number; participants: number;
+  id: string; exam: string; year: number; title: { vi: string; en: string }; durationMin: number; participants: number;
   problems: Array<{ id: string; title?: { vi: string; en: string }; difficulty?: string; source?: string }>;
   my: { start: string; status: 'running' | 'ended' } | null;
 }
@@ -31,25 +31,35 @@ export const ArchiveList: React.FC<{ vi: boolean; onOpen: (id: string) => void }
     <section>
       <h2 className="mb-1 text-sm font-semibold text-slate-950">{vi ? 'Kho đề olympic · Thi ảo' : 'Olympiad archive · Virtual contests'}</h2>
       <p className="mb-2 text-xs text-slate-500">{vi ? 'Đề thật từ IOI, APIO, JOI, USACO. Bấm "Bắt đầu" để chạy đồng hồ riêng của bạn, nộp bài cho máy chấm và so điểm với những người đã thi.' : 'Real IOI, APIO, JOI and USACO tasks. Start your own timer, submit to the judge, compare with others.'}</p>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {sets.map((s) => (
-          <li key={s.id}>
-            <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-amber-400">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Medal className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-slate-950">{vi ? s.title.vi : s.title.en}</span>
-                <span className="mt-0.5 flex flex-wrap gap-3 text-xs text-slate-500">
-                  <span>{s.problems.length} {vi ? 'bài' : 'tasks'}</span>
-                  <span className="inline-flex items-center gap-1"><Timer className="h-3.5 w-3.5" />{s.durationMin}′</span>
-                  <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{s.participants}</span>
-                  {s.my?.status === 'running' && <span className="font-semibold text-emerald-700">{vi ? 'Bạn đang thi' : 'In progress'}</span>}
-                  {s.my?.status === 'ended' && <span className="text-slate-600">{vi ? 'Đã thi' : 'Done'}</span>}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {['ioi', 'apio', 'joi', 'usaco'].map((ex) => {
+        const group = sets.filter((x) => x.exam === ex);
+        if (!group.length) return null;
+        return (
+          <div key={ex} className="mb-3">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">{{ ioi: 'IOI', apio: 'APIO', joi: 'JOI Final', usaco: 'USACO Silver' }[ex]}</p>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {group.map((s) => (
+                <li key={s.id}>
+                  <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left hover:border-amber-400">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Medal className="h-4 w-4" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-slate-950">{vi ? s.title.vi : s.title.en}</span>
+                      <span className="mt-0.5 flex flex-wrap gap-2 text-xs text-slate-500">
+                        <span>{s.problems.length} {vi ? 'bài' : 'tasks'}</span>
+                        <span className="inline-flex items-center gap-1"><Timer className="h-3.5 w-3.5" />{s.durationMin}′</span>
+                        <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{s.participants}</span>
+                        {s.my?.status === 'running' && <span className="font-semibold text-emerald-700">{vi ? 'Đang thi' : 'Live'}</span>}
+                        {s.my?.status === 'ended' && <span className="text-slate-600">{vi ? 'Đã thi' : 'Done'}</span>}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-500">{s.problems.map((p) => (p.title ? (vi ? p.title.vi : p.title.en) : p.id)).join(' · ')}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </section>
   );
 };

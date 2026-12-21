@@ -12,6 +12,8 @@ export interface ExercisePreset {
   grade?: number;
   topic?: string;
   track?: ExTrack;
+  /** Open a real-exam paper (tab "Đề thi thật"). */
+  paper?: string;
   nonce: number;
 }
 
@@ -197,6 +199,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
   const [image, setImage] = useState('');
   const [result, setResult] = useState<{ grade: ExerciseGrade; answer: string; solution: string; best: number } | null>(null);
   const [showSol, setShowSol] = useState(false);
+  const [paper, setPaper] = useState(preset?.paper ?? '');
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -205,7 +208,8 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
     setTrack(preset.track ?? 'pt');
     setGrade(preset.grade ?? 0);
     setTopic(preset.topic ?? '');
-    setTab(preset.topic ? 'ai' : 'bank');
+    setTab(preset.paper ? 'exam' : preset.topic ? 'ai' : 'bank');
+    if (preset.paper) setPaper(preset.paper);
   }, [preset?.nonce]);
 
   useEffect(() => {
@@ -221,7 +225,6 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
   }, [subject, track]);
 
   const [examItems, setExamItems] = useState<ExerciseItem[] | null>(null);
-  const [paper, setPaper] = useState('');
   useEffect(() => {
     if (tab !== 'exam') return;
     let alive = true;
@@ -235,10 +238,15 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
     };
   }, [tab, subject]);
   const papers = useMemo(() => {
-    const m = new Map<string, { title: string; n: number }>();
-    for (const e of examItems ?? []) m.set(e.paper!, { title: e.paperTitle ?? e.paper!, n: (m.get(e.paper!)?.n ?? 0) + 1 });
+    const m = new Map<string, { title: string; n: number; exam: string }>();
+    for (const e of examItems ?? []) m.set(e.paper!, { title: e.paperTitle ?? e.paper!, n: (m.get(e.paper!)?.n ?? 0) + 1, exam: (e.examId ?? '').toUpperCase() });
     return [...m.entries()];
   }, [examItems]);
+  const paperGroups = useMemo(() => {
+    const g = new Map<string, Array<[string, { title: string; n: number }]>>();
+    for (const [k, v] of papers) g.set(v.exam, [...(g.get(v.exam) ?? []), [k, v]]);
+    return [...g.entries()];
+  }, [papers]);
   useEffect(() => { if (papers.length && !papers.some(([k]) => k === paper)) setPaper(papers[0][0]); }, [papers, paper]);
   const [bankTopic, setBankTopic] = useState('all');
   const [bankQ, setBankQ] = useState('');
@@ -305,6 +313,11 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-xs font-semibold ${active ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'}`;
 
+  useEffect(() => {
+    if (tab !== 'exam' || !examItems || (current && current.paper === paper)) return;
+    const first = examItems.find((e) => e.paper === paper);
+    if (first) open(first);
+  }, [tab, examItems, paper]); // eslint-disable-line react-hooks/exhaustive-deps
   const list = tab === 'ai' ? aiItems : tab === 'exam' ? (examItems ?? []).filter((e) => e.paper === paper) : bankShown.slice(0, bankN);
 
   return (
@@ -425,10 +438,14 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
                 <p className="text-xs text-amber-900">{s.examIntro}</p>
                 {papers.length > 0 && (
                   <select value={paper} onChange={(e) => setPaper(e.target.value)} aria-label={s.tabExam} className="h-9 w-full rounded-lg border border-amber-200 bg-white px-2 text-sm text-slate-800">
-                    {papers.map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v.title} ({v.n})
-                      </option>
+                    {paperGroups.map(([exam, ps]) => (
+                      <optgroup key={exam} label={exam.replace('IPHO', 'IPhO').replace('ICHO', 'IChO')}>
+                        {ps.map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v.title} ({v.n} {L === 'vi' ? 'bài' : v.n > 1 ? 'problems' : 'problem'})
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 )}

@@ -40,6 +40,8 @@ export interface Exercise {
   /** Real exam problems: paper id/title (one "đề") and the original exam, e.g. "IMO 1988 · Bài 6". */
   paper?: string;
   paperTitle?: string;
+  /** Exam-library id (imo, usamo, ipho, icho) the paper belongs to. */
+  examId?: string;
   exam?: string;
 }
 

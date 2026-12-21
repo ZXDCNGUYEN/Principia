@@ -4,8 +4,10 @@ import json, os
 OUT = os.path.join(os.path.dirname(__file__), '..', 'server', 'exercise-bank-3.json')
 items = []
 def add(subject, paper, ptitle, exam, topic, level, title, statement, answer, solution, numeric=None, tol=0):
+    head = exam.split(' · ')[0]                      # "IMO 1988"
+    comp, year = head.split()[0], head.split()[1]
     e = dict(id=f'x3-{len(items)+1:03d}', subject=subject, track='chuyen', topic=topic, level=level, title=title, statement=statement,
-             answer=answer, solution=solution, source='bank', paper=paper, paperTitle=ptitle, exam=exam)
+             answer=answer, solution=solution, source='bank', paper=f'{comp.lower()}-{year}', paperTitle=head, examId=comp.lower(), exam=exam)
     if numeric is not None: e['numeric'] = numeric; e['tol'] = tol
     items.append(e)
 
@@ -102,6 +104,8 @@ add('chemistry', *P, 'IChO 1975 · Bài 4', 'Axit – bazơ', 3, 'Pha loãng axi
 add('chemistry', *P, 'IChO 1975 · Bài 6', 'Cân bằng hoá học', 2, 'Cân bằng H₂ + I₂ ⇌ 2HI', 'Phản ứng $\\mathrm{H_2 + I_2 \\rightleftharpoons 2HI}$ có $K = 70{,}0$ ở $600\\,°C$. (a) Trộn $\\mathrm{H_2}$ và $\\mathrm{I_2}$ theo tỉ lệ mol $1:1$: bao nhiêu phần trăm iot chuyển thành HI? (b) Trộn theo tỉ lệ $\\mathrm{H_2 : I_2} = 2 : 1$ thì sao? (c) Cần trộn bao nhiêu mol $\\mathrm{H_2}$ với $1$ mol $\\mathrm{I_2}$ để $99\\%$ iot phản ứng? Ghi ba kết quả theo thứ tự (a) %, (b) %, (c) mol.',
     '(a) $80{,}7\\%$; (b) $95{,}1\\%$; (c) $6{,}59$ mol.', '(a) $\\frac{4\\alpha^2}{(1-\\alpha)^2} = 70$, $\\alpha = \\frac{\\sqrt{70}}{2 + \\sqrt{70}} = 0{,}807$. (b) $\\frac{4x^2}{(2-x)(1-x)} = 70$, tức $66x^2 - 210x + 140 = 0$, $x = 0{,}951$. (c) $\\frac{1{,}98^2}{0{,}01(n - 0{,}99)} = 70$, $n = 6{,}59$ mol.', [80.7, 95.1, 6.59], 0.01)
 
+items.sort(key=lambda e: (e['subject'], e['examId'], e['paper']))
 json.dump(items, open(OUT, 'w'), ensure_ascii=False, indent=0)
+print(sorted({e['paperTitle'] for e in items}))
 from collections import Counter
 print(len(items), Counter(e['subject'] for e in items))

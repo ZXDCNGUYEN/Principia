@@ -173,11 +173,5 @@ p('closing','USACO 2016 Open Silver · Closing the Farm','medium',['dsu','offlin
  'Làm ngược: mở chuồng theo thứ tự ngược lại và hợp nhất bằng DSU, đếm số thành phần liên thông.',
  'Process closings in reverse as openings with DSU; report connectivity at each stage.')
 
-CONTESTS = [
- ('arch-ioi-classic', 'IOI cổ điển (1994–2002)', 'Classic IOI (1994–2002)', 240, ['triangle','game','palindrome','mobiles','batch']),
- ('arch-ioi-2007-2009', 'IOI 2007–2009', 'IOI 2007–2009', 300, ['miners','poi','raisins','islands']),
- ('arch-ioi-2010-2019', 'IOI 2010–2019', 'IOI 2010–2019', 300, ['ricehub','shoes','quality','dreaming','race','wall']),
- ('arch-apio', 'APIO tuyển chọn', 'APIO selection', 300, ['backup','oil','commando','palindromes']),
- ('arch-joi-final', 'JOI Final (Nhật Bản)', 'JOI Final (Japan)', 180, ['stove','bitaro','exhibition','jjooii']),
- ('arch-usaco-silver', 'USACO Silver', 'USACO Silver', 240, ['haybales','lemonade','grass','cowdance','closing']),
-]
+# Sets are built per competition and year from each task's source, e.g. "IOI 2011 · Rice Hub" -> set "arch-ioi-2011".
+EXAM_OF = {'IOI': 'ioi', 'APIO': 'apio', 'JOI': 'joi', 'USACO': 'usaco'}

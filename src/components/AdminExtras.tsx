@@ -17,7 +17,23 @@ const errOf = (e: unknown) => (e as { code?: string })?.code ?? 'error';
 /* Custom code problems                                                */
 /* ------------------------------------------------------------------ */
 interface Row { id: string; title: { vi: string }; difficulty: string; tests: number; createdAt: string; by: string }
-const EMPTY = { id: '', difficulty: 'easy', titleVi: '', titleEn: '', statementVi: '', inputVi: '', outputVi: '', limits: '', tags: '', lecture: '', editorialVi: '', tests: '' };
+const EMPTY = { id: '', difficulty: 'easy', titleVi: '', titleEn: '', statementVi: '', inputVi: '', outputVi: '', limits: '', tags: '', lecture: '', editorialVi: '', tests: '', checker: 'exact', subtasks: '' };
+
+/** "30: 1-3; 70: 4-10" (1-based test numbers) -> subtasks. */
+function parseSubtasks(raw: string) {
+  return raw.split(';').map((part) => {
+    const [pts, rng] = part.split(':');
+    const tests: number[] = [];
+    for (const r of (rng ?? '').split(',')) {
+      const [a, b] = r.split('-').map((x) => Number(x.trim()));
+      if (Number.isInteger(a)) for (let i = a; i <= (Number.isInteger(b) ? b : a); i++) tests.push(i - 1);
+    }
+    return { points: Number(pts), tests };
+  }).filter((x) => x.points > 0 && x.tests.length);
+}
+function formatSubtasks(st?: Array<{ points: number; tests: number[] }>) {
+  return (st ?? []).map((x) => `${x.points}: ${x.tests.map((i) => i + 1).join(',')}`).join('; ');
+}
 
 /** Tests are written as blocks separated by a line "===", each block "input" then a line "---" then "output". */
 function parseTests(raw: string) {
@@ -28,38 +44,48 @@ function formatTests(tests: Array<{ stdin: string; expectedOutput: string }>) {
   return tests.map((t) => `${t.stdin}---\n${t.expectedOutput}`).join('===\n');
 }
 
-export const AdminProblems: React.FC<{ vi: boolean }> = ({ vi }) => {
+interface Prop { id: string; username: string; at: string; status: string; note?: string; problemId?: string; title?: string; tests?: number; body?: { id: string; title: { vi: string }; statement: { vi: string } } }
+
+export const AdminProblems: React.FC<{ vi: boolean; mode?: 'admin' | 'propose' }> = ({ vi, mode = 'admin' }) => {
   const req = useReq();
+  const propose = mode === 'propose';
   const [rows, setRows] = useState<Row[]>([]);
+  const [props, setProps] = useState<Prop[]>([]);
   const [f, setF] = useState(EMPTY);
   const [msg, setMsg] = useState('');
   const [editing, setEditing] = useState(false);
   const load = useCallback(() => {
+    if (propose) { req<{ items: Prop[] }>('/api/practice/proposals/mine').then((r) => setProps(r.items)).catch(() => undefined); return; }
     req<{ problems: Row[] }>('/api/admin/code-problems').then((r) => setRows(r.problems)).catch(() => undefined);
-  }, [req]);
+    req<{ items: Prop[] }>('/api/admin/proposals').then((r) => setProps(r.items)).catch(() => undefined);
+  }, [req, propose]);
+  const decide = async (id: string, action: 'approve' | 'reject') => {
+    const note = action === 'reject' ? window.prompt(vi ? 'Lý do từ chối (tuỳ chọn):' : 'Reason (optional):') ?? '' : '';
+    try { await req(`/api/admin/proposals/${id}`, { method: 'POST', body: { action, note } }); load(); } catch (e) { setMsg(errOf(e)); }
+  };
   useEffect(load, [load]);
   const tests = parseTests(f.tests);
   const save = async () => {
     setMsg('');
     try {
-      await req('/api/admin/code-problems', {
+      await req(propose ? '/api/practice/proposals' : '/api/admin/code-problems', {
         method: 'POST',
         body: {
           id: f.id, difficulty: f.difficulty, title: { vi: f.titleVi, en: f.titleEn }, statement: { vi: f.statementVi }, input: { vi: f.inputVi }, output: { vi: f.outputVi },
-          limits: f.limits, tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean), lecture: f.lecture, editorial: { vi: f.editorialVi }, tests,
+          limits: f.limits, tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean), lecture: f.lecture, editorial: { vi: f.editorialVi }, tests, checker: f.checker, subtasks: parseSubtasks(f.subtasks),
         },
       });
-      setMsg(vi ? 'Đã lưu. Bài đã xuất hiện trong Bài tập.' : 'Saved.');
+      setMsg(propose ? (vi ? 'Đã gửi đề. Admin sẽ duyệt rồi đưa lên Bài tập.' : 'Sent for review.') : (vi ? 'Đã lưu. Bài đã xuất hiện trong Bài tập.' : 'Saved.'));
       setF(EMPTY); setEditing(false); load();
     } catch (e) {
       const c = errOf(e);
-      setMsg(({ bad_id: 'Mã bài chỉ gồm chữ thường, số và dấu gạch (ví dụ: tong-hai-so).', id_taken: 'Mã bài trùng với bài có sẵn.', missing_text: 'Cần tên bài và đề bài.', no_tests: 'Cần ít nhất một test.' } as Record<string, string>)[c] ?? c);
+      setMsg(({ bad_id: 'Mã bài chỉ gồm chữ thường, số và dấu gạch (ví dụ: tong-hai-so).', id_taken: 'Mã bài trùng với bài có sẵn.', missing_text: 'Cần tên bài và đề bài.', no_tests: 'Cần ít nhất một test.', too_many_pending: 'Bạn đang có 5 đề chờ duyệt, đợi admin duyệt rồi gửi tiếp.', auth_required: 'Cần đăng nhập để gửi đề.' } as Record<string, string>)[c] ?? c);
     }
   };
   const edit = async (id: string) => {
-    const r = await req<{ problem: { id: string; difficulty: string; title: { vi: string; en: string }; statement: { vi: string }; input: { vi: string }; output: { vi: string }; limits: string; tags: string[]; lecture?: string; editorial?: { vi: string } }; tests: Array<{ stdin: string; expectedOutput: string }> }>(`/api/admin/code-problems/${id}`);
+    const r = await req<{ problem: { id: string; difficulty: string; title: { vi: string; en: string }; statement: { vi: string }; input: { vi: string }; output: { vi: string }; limits: string; tags: string[]; lecture?: string; editorial?: { vi: string }; checker?: string; subtasks?: Array<{ points: number; tests: number[] }> }; tests: Array<{ stdin: string; expectedOutput: string }> }>(`/api/admin/code-problems/${id}`);
     const p = r.problem;
-    setF({ id: p.id, difficulty: p.difficulty, titleVi: p.title.vi, titleEn: p.title.en, statementVi: p.statement.vi, inputVi: p.input.vi, outputVi: p.output.vi, limits: p.limits, tags: p.tags.join(', '), lecture: p.lecture ?? '', editorialVi: p.editorial?.vi ?? '', tests: formatTests(r.tests) });
+    setF({ id: p.id, difficulty: p.difficulty, titleVi: p.title.vi, titleEn: p.title.en, statementVi: p.statement.vi, inputVi: p.input.vi, outputVi: p.output.vi, limits: p.limits, tags: p.tags.join(', '), lecture: p.lecture ?? '', editorialVi: p.editorial?.vi ?? '', tests: formatTests(r.tests), checker: p.checker ?? 'exact', subtasks: formatSubtasks(p.subtasks) });
     setEditing(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -73,7 +99,7 @@ export const AdminProblems: React.FC<{ vi: boolean }> = ({ vi }) => {
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
       <section className={box}>
-        <h3 className="font-semibold text-slate-950">{editing ? (vi ? `Sửa bài ${f.id}` : `Edit ${f.id}`) : vi ? 'Thêm bài code mới' : 'Add a code problem'}</h3>
+        <h3 className="font-semibold text-slate-950">{editing ? (vi ? `Sửa bài ${f.id}` : `Edit ${f.id}`) : propose ? (vi ? 'Gửi đề cho cộng đồng (admin sẽ duyệt)' : 'Propose a problem') : vi ? 'Thêm bài code mới' : 'Add a code problem'}</h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <input className={input} placeholder={vi ? 'Mã bài (vd: tong-hai-so)' : 'id'} value={f.id} onChange={set('id')} disabled={editing} />
           <select className={input} value={f.difficulty} onChange={set('difficulty')}><option value="easy">easy</option><option value="medium">medium</option><option value="hard">hard</option></select>
@@ -88,14 +114,64 @@ export const AdminProblems: React.FC<{ vi: boolean }> = ({ vi }) => {
           <input className={input} placeholder={vi ? 'Thẻ, cách nhau dấu phẩy' : 'Tags'} value={f.tags} onChange={set('tags')} />
         </div>
         <textarea className={`${input} mt-2`} rows={3} placeholder={vi ? 'Lời giải tham khảo (editorial)' : 'Editorial'} value={f.editorialVi} onChange={set('editorialVi')} />
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <label className="text-xs text-slate-600">{vi ? 'Cách so kết quả (checker)' : 'Checker'}
+            <select className={input} value={f.checker} onChange={set('checker')}>
+              <option value="exact">{vi ? 'Khớp chính xác' : 'Exact'}</option>
+              <option value="tokens">{vi ? 'Bỏ qua khoảng trắng / xuống dòng' : 'Tokens'}</option>
+              <option value="yesno">{vi ? 'Không phân biệt hoa thường (YES/yes)' : 'Case-insensitive'}</option>
+              <option value="float:1e-6">{vi ? 'Số thực, sai số 1e-6' : 'Float 1e-6'}</option>
+              <option value="float:1e-4">{vi ? 'Số thực, sai số 1e-4' : 'Float 1e-4'}</option>
+              <option value="unordered">{vi ? 'Nhiều đáp án: các số theo thứ tự bất kỳ' : 'Any order (tokens)'}</option>
+              <option value="lines-unordered">{vi ? 'Nhiều đáp án: các dòng theo thứ tự bất kỳ' : 'Any order (lines)'}</option>
+            </select>
+          </label>
+          <label className="text-xs text-slate-600">{vi ? 'Subtask (để trống = chỉ AC/WA). Vd: 30: 1-3; 70: 4-10' : 'Subtasks, e.g. 30: 1-3; 70: 4-10'}
+            <input className={input} value={f.subtasks} onChange={set('subtasks')} placeholder="30: 1-3; 70: 4-10" />
+          </label>
+        </div>
         <p className="mt-3 text-xs text-slate-500">{vi ? 'Test: mỗi test gồm phần input, một dòng "---", rồi output. Ngăn cách các test bằng một dòng "===". Test đầu tiên là ví dụ công khai.' : 'Tests: input, a line "---", output; separate tests with a line "===". The first test is public.'}</p>
         <textarea className={`${input} mt-1 font-mono`} rows={8} placeholder={'1 2\n---\n3\n===\n5 7\n---\n12'} value={f.tests} onChange={set('tests')} />
         <p className="mt-1 text-xs text-slate-500">{vi ? `Đã nhận ${tests.length} test` : `${tests.length} tests`}</p>
         {msg && <p className="mt-2 text-sm text-blue-800">{msg}</p>}
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => void save()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"><Plus className="mr-1 inline h-4 w-4" />{vi ? 'Lưu bài' : 'Save'}</button>
+          <button type="button" onClick={() => void save()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"><Plus className="mr-1 inline h-4 w-4" />{propose ? (vi ? 'Gửi đề' : 'Submit') : vi ? 'Lưu bài' : 'Save'}</button>
           {editing && <button type="button" onClick={() => { setF(EMPTY); setEditing(false); }} className={btn}>{vi ? 'Huỷ' : 'Cancel'}</button>}
         </div>
+      </section>
+      {propose ? (
+        <section className={box}>
+          <h3 className="font-semibold text-slate-950">{vi ? 'Đề bạn đã gửi' : 'Your proposals'}</h3>
+          {!props.length && <p className="mt-2 text-sm text-slate-500">{vi ? 'Chưa gửi đề nào.' : 'None yet.'}</p>}
+          <ul className="mt-2 divide-y divide-slate-100">
+            {props.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <span><b>{p.title}</b> <span className="font-mono text-xs text-slate-500">{p.problemId}</span>{p.note && <span className="block text-xs text-slate-500">{p.note}</span>}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${p.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : p.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>{p.status === 'approved' ? (vi ? 'Đã duyệt' : 'Approved') : p.status === 'rejected' ? (vi ? 'Từ chối' : 'Rejected') : (vi ? 'Chờ duyệt' : 'Pending')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (<>
+      <section className={box}>
+        <h3 className="font-semibold text-slate-950">{vi ? `Đề người dùng gửi, chờ duyệt (${props.length})` : `Pending proposals (${props.length})`}</h3>
+        {!props.length && <p className="mt-2 text-sm text-slate-500">{vi ? 'Không có đề nào chờ duyệt.' : 'Nothing pending.'}</p>}
+        <ul className="mt-2 divide-y divide-slate-100">
+          {props.map((p) => (
+            <li key={p.id} className="py-2 text-sm">
+              <details>
+                <summary className="flex cursor-pointer items-center justify-between gap-2">
+                  <span><b>{p.body?.title.vi}</b> <span className="font-mono text-xs text-slate-500">{p.body?.id} · {p.tests} test · {vi ? 'gửi bởi' : 'by'} {p.username}</span></span>
+                  <span className="flex gap-1">
+                    <button type="button" className={btn} onClick={(e) => { e.preventDefault(); void decide(p.id, 'approve'); }}>{vi ? 'Duyệt' : 'Approve'}</button>
+                    <button type="button" className={btn} onClick={(e) => { e.preventDefault(); void decide(p.id, 'reject'); }}>{vi ? 'Từ chối' : 'Reject'}</button>
+                  </span>
+                </summary>
+                <MathText text={p.body?.statement.vi ?? ''} className="mt-2 text-slate-700" />
+              </details>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className={box}>
         <h3 className="font-semibold text-slate-950">{vi ? `Bài do admin thêm (${rows.length})` : `Custom problems (${rows.length})`}</h3>
@@ -112,6 +188,7 @@ export const AdminProblems: React.FC<{ vi: boolean }> = ({ vi }) => {
           ))}
         </ul>
       </section>
+      </>)}
     </div>
   );
 };

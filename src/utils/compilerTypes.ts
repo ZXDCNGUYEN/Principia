@@ -276,14 +276,15 @@ export function evaluateTestCaseResult(
     exitCode: number | null;
     timedOut: boolean;
     durationMs: number;
-  }
+  },
+  check?: (expected: string, got: string) => boolean
 ): CompilerTestResult {
   const actualNormalized = normalizeOutputForComparison(execution.stdout);
   const expectedNormalized = normalizeOutputForComparison(testCase.expectedOutput);
   const passed =
     !execution.timedOut &&
     execution.exitCode === 0 &&
-    actualNormalized === expectedNormalized;
+    (actualNormalized === expectedNormalized || (!!check && check(testCase.expectedOutput, execution.stdout)));
 
   return {
     id: testCase.id,

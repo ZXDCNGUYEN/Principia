@@ -228,6 +228,8 @@ export async function compileAndExecuteCode(input: {
   testCases?: CompilerTestCase[];
   /** Stop at the first failing test (online-judge style). */
   stopOnFirstFailure?: boolean;
+  /** Custom output checker (float tolerance, any order…). */
+  check?: (expected: string, got: string) => boolean;
   /** Output cap per run (default 64 KB); the test generator needs more. */
   maxOutputBytes?: number;
 }): Promise<CompilerRunResult> {
@@ -304,7 +306,7 @@ export async function compileAndExecuteCode(input: {
           maxOutputBytes: input.maxOutputBytes,
         });
         totalDuration += res.durationMs;
-        const evaluated = evaluateTestCaseResult(tc, res);
+        const evaluated = evaluateTestCaseResult(tc, res, input.check);
         testResults.push(evaluated);
         if (input.stopOnFirstFailure && !evaluated.passed) break;
       }

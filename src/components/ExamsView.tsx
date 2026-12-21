@@ -457,7 +457,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   const now = useNow();
   const [list, setList] = useState<QContest[]>([]);
   const [canCreate, setCanCreate] = useState(false);
-  const [detail, setDetail] = useState<{ contest: QContest; questions: PubQ[]; key: KeyRow[] | null; myAnswers: number[] | null; standings: QStanding[]; tasks?: RoundTask[]; myTasks?: Array<TaskState | null> | null } | null>(null);
+  const [detail, setDetail] = useState<{ contest: QContest; questions: PubQ[]; key: KeyRow[] | null; myAnswers: number[] | null; standings: QStanding[]; tasks?: RoundTask[]; myTasks?: Array<TaskState | null> | null; myUpsolve?: Array<TaskState | null> | null; upsolvers?: Array<{ username: string; displayName: string; solved: number; inContest: boolean }> } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [form, setForm] = useState({ title: '', subject: 'mixed' as Subject, start: '', durationMin: 30, count: 20, level: 'any', source: 'bank', div: '' });
@@ -528,7 +528,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           c.status === 'upcoming' ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">{vi ? `Đề gồm ${c.count} bài, độ khó tăng dần, làm trong ${c.durationMin} phút như một vòng Codeforces/AtCoder. Mỗi bài nộp được nhiều lần; xếp hạng theo số bài giải được, bằng nhau thì so thời gian phạt.` : `${c.count} problems in ${c.durationMin} minutes, like a Codeforces round.`}</p>
           ) : (
-            <DivRound vi={vi} contestId={c.id} status={c.status} signedIn={!!auth.user} tasks={detail.tasks ?? []} myTasks={detail.myTasks ?? null} standings={detail.standings as unknown as RoundStanding[]} onChanged={() => { loadDetail(); load(); }} onOpenProfile={onOpenProfile} />
+            <DivRound vi={vi} contestId={c.id} status={c.status} signedIn={!!auth.user} tasks={detail.tasks ?? []} myTasks={detail.myTasks ?? null} myUpsolve={detail.myUpsolve ?? null} upsolvers={detail.upsolvers ?? []} standings={detail.standings as unknown as RoundStanding[]} onChanged={() => { loadDetail(); load(); }} onOpenProfile={onOpenProfile} />
           )
         ) : (<>
         {c.status === 'upcoming' && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">{vi ? 'Đề sẽ hiện khi kỳ thi bắt đầu. Mỗi người được nộp một lần; xếp hạng theo số câu đúng, bằng nhau thì ai nộp sớm hơn đứng trên.' : 'Questions appear at the start. One submission each; ranked by correct answers, then by time.'}</p>}

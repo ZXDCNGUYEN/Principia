@@ -15,6 +15,7 @@
  *
  * Everything lives in one JSON file in DATA_DIR (practice.json).
  */
+import { autoChecker, CHECKERS, defaultSubtasks, makeChecker, scoreOf, type Subtask } from './checkers.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,6 +59,8 @@ export interface Submission {
   timeMs: number;
   at: string;
   code?: string;
+  /** 0–100 for problems with subtasks. */
+  score?: number;
 }
 
 interface QuizRecord {
@@ -186,6 +189,11 @@ export function parseCustomProblem(body: unknown, builtinIds: Set<string>): { er
   const tags = (Array.isArray(b.tags) ? b.tags : []).map((x) => cleanText(x, 30).trim()).filter(Boolean).slice(0, 8);
   const editorial = cleanPair(b.editorial, 6000);
   const lecture = cleanText(b.lecture, 80).trim();
+  const checker = typeof b.checker === 'string' && (CHECKERS as readonly string[]).includes(b.checker) && b.checker !== 'exact' ? b.checker : undefined;
+  const subtasks = (Array.isArray(b.subtasks) ? b.subtasks : []).map((x) => {
+    const o = (x ?? {}) as { points?: unknown; tests?: unknown };
+    return { points: Math.max(0, Math.min(100, Math.round(Number(o.points) || 0))), tests: (Array.isArray(o.tests) ? o.tests : []).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < tests.length) };
+  }).filter((x) => x.points > 0 && x.tests.length).slice(0, 10);
   return {
     problem: {
       id,
@@ -198,6 +206,8 @@ export function parseCustomProblem(body: unknown, builtinIds: Set<string>): { er
       input: cleanPair(b.input, 2000),
       output: cleanPair(b.output, 2000),
       ...(editorial.vi ? { editorial } : {}),
+      ...(checker ? { checker } : {}),
+      ...(subtasks.length ? { subtasks } : {}),
       custom: true,
     },
     tests,
@@ -224,6 +234,20 @@ export class PracticeHub {
   private queued = 0;
   private saveTimer: NodeJS.Timeout | null = null;
   private extraQuiz: (id: string) => QuizQuestion[] = () => [];
+  private meta = new Map<string, { checker?: string; subtasks?: Subtask[] }>();
+
+  /** Checker and subtasks of a problem (explicit, custom, or automatic). */
+  judgeMeta(id: string): { checker?: string; subtasks?: Subtask[] } {
+    const hit = this.meta.get(id); if (hit) return hit;
+    const tests = this.tests[id] ?? [];
+    const p = CODE_PROBLEMS.find((x) => x.id === id) ?? this.custom.find((c) => c.problem.id === id)?.problem;
+    const m = {
+      checker: p?.checker ?? autoChecker(tests),
+      subtasks: p?.subtasks ?? (id.startsWith('oly-') ? defaultSubtasks(tests.length) : undefined),
+    };
+    this.meta.set(id, m);
+    return m;
+  }
 
   constructor(dataDir: string, store: AccountStore, options: PracticeHubOptions = {}) {
     this.file = path.join(dataDir, 'practice.json');
@@ -271,6 +295,7 @@ export class PracticeHub {
       this.custom.push(entry);
     }
     this.tests[entry.problem.id] = entry.tests;
+    this.meta.delete(entry.problem.id);
     this.difficulty.set(entry.problem.id, entry.problem.difficulty);
     writeJsonAtomic(this.customFile, this.custom);
     return { problem: entry.problem };
@@ -555,16 +580,19 @@ export class PracticeHub {
 
   async judge(problemId: string, language: JudgeLanguage, code: string) {
     const tests = this.tests[problemId] ?? [];
+    const meta = this.judgeMeta(problemId);
     const result = await compileAndExecuteCode({
       language,
       code,
-      stopOnFirstFailure: true,
+      // With subtasks every test must run so partial points can be counted.
+      stopOnFirstFailure: !meta.subtasks,
+      check: makeChecker(meta.checker) ?? undefined,
       // Some problems print large outputs; never cap below twice the largest expected output.
       maxOutputBytes: Math.max(64 * 1024, 2 * Math.max(0, ...tests.map((t) => Buffer.byteLength(t.expectedOutput, 'utf-8'))) + 4096),
       testCases: tests.map((t, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}`, stdin: t.stdin, expectedOutput: t.expectedOutput })),
     });
     if (result.phase === 'compile' && !result.ok) {
-      return { verdict: 'CE' as Verdict, passed: 0, total: tests.length, timeMs: 0, compileLog: (result.compileOutput || result.stderr).slice(0, 4000), rows: [] };
+      return { verdict: 'CE' as Verdict, passed: 0, total: tests.length, timeMs: 0, compileLog: (result.compileOutput || result.stderr).slice(0, 4000), rows: [], score: meta.subtasks ? 0 : undefined, subtasks: undefined, checker: meta.checker };
     }
     const rows = (result.testResults ?? []).map((r, i) => {
       const verdict = verdictOf(r);
@@ -574,7 +602,12 @@ export class PracticeHub {
         : { verdict, durationMs: r.durationMs, isSample: false, expected: '', got: '', stderr: verdict === 'RE' ? r.stderr.slice(0, 600) : '' };
     });
     const firstBad = rows.find((r) => r.verdict !== 'AC');
+    const passedArr = tests.map((_, i) => rows[i]?.verdict === 'AC');
+    const subtaskRows = meta.subtasks?.map((st) => ({ points: st.points, ok: st.tests.every((i) => passedArr[i]), tests: st.tests.length }));
     return {
+      score: meta.subtasks ? scoreOf(meta.subtasks, passedArr) : undefined,
+      subtasks: subtaskRows,
+      checker: meta.checker,
       verdict: firstBad ? firstBad.verdict : ('AC' as Verdict),
       passed: rows.filter((r) => r.verdict === 'AC').length,
       total: tests.length,
@@ -634,6 +667,51 @@ export class PracticeHub {
       if ('error' in r) return void res.status(400).json(r);
       res.json(r);
     });
+    /* Problem proposals from users: anyone signed in proposes, an admin approves. */
+    const propFile = path.join(path.dirname(this.customFile), 'problemProposals.json');
+    type Proposal = { id: string; userId: string; username: string; at: string; status: 'pending' | 'approved' | 'rejected'; note?: string; body: Record<string, unknown> };
+    const proposals: Proposal[] = readJson<Proposal[]>(propFile, []);
+    const saveProps = () => writeJsonAtomic(propFile, proposals);
+    app.post('/api/practice/proposals', bigJson, (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'auth_required' });
+      const mine = proposals.filter((p) => p.userId === user.id && p.status === 'pending').length;
+      if (mine >= 5) return void res.status(429).json({ error: 'too_many_pending' });
+      const builtin = new Set(CODE_PROBLEMS.map((p) => p.id));
+      const parsed = parseCustomProblem(req.body, builtin);
+      if ('error' in parsed) return void res.status(400).json(parsed);
+      if (JSON.stringify(req.body).length > 3_000_000) return void res.status(413).json({ error: 'too_large' });
+      const p: Proposal = { id: crypto.randomBytes(6).toString('base64url'), userId: user.id, username: user.username, at: new Date().toISOString(), status: 'pending', body: req.body };
+      proposals.push(p);
+      if (proposals.length > 500) proposals.splice(0, proposals.length - 500);
+      saveProps();
+      res.json({ ok: true, id: p.id });
+    });
+    app.get('/api/practice/proposals/mine', (req, res) => {
+      const user = this.userOf(req);
+      if (!user) return void res.status(401).json({ error: 'auth_required' });
+      res.json({ items: proposals.filter((p) => p.userId === user.id).map(({ body, ...r }) => ({ ...r, problemId: String(body.id ?? ''), title: (body.title as { vi?: string })?.vi ?? '' })).reverse() });
+    });
+    app.get('/api/admin/proposals', (req, res) => {
+      if (!adminOnly(req, res)) return;
+      res.json({ items: proposals.filter((p) => p.status === 'pending').map((p) => ({ ...p, tests: Array.isArray(p.body.tests) ? p.body.tests.length : 0 })) });
+    });
+    app.post('/api/admin/proposals/:id', json, (req, res) => {
+      const admin = adminOnly(req, res);
+      if (!admin) return;
+      const p = proposals.find((x) => x.id === req.params.id);
+      if (!p || p.status !== 'pending') return void res.status(404).json({ error: 'not_found' });
+      const note = typeof req.body?.note === 'string' ? req.body.note.slice(0, 500) : '';
+      if (req.body?.action === 'approve') {
+        const r = this.upsertCustom(p.body, `${p.username} (duyệt: ${admin.username})`);
+        if ('error' in r) return void res.status(400).json(r);
+        p.status = 'approved';
+      } else p.status = 'rejected';
+      p.note = note;
+      saveProps();
+      res.json({ ok: true, status: p.status });
+    });
+
     app.delete('/api/admin/code-problems/:id', (req, res) => {
       if (!adminOnly(req, res)) return;
       res.json({ ok: this.deleteCustom(String(req.params.id)) });
@@ -670,6 +748,7 @@ export class PracticeHub {
             timeMs: outcome.timeMs,
             at: new Date().toISOString(),
             code,
+            ...(outcome.score != null ? { score: outcome.score } : {}),
           };
           this.data.submissions.push(s);
           if (this.data.submissions.length > MAX_SUBMISSIONS) this.data.submissions.splice(0, this.data.submissions.length - MAX_SUBMISSIONS);

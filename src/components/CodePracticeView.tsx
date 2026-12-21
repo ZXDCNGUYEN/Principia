@@ -1,3 +1,5 @@
+import { CodeEditor, RunBox } from './CodeEditor';
+import { AdminProblems } from './AdminExtras';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Circle, Copy, ListChecks, Lightbulb, Loader2, Send, Trash2, Trophy, Users, X, XCircle } from 'lucide-react';
 import { CODE_PROBLEMS, type CodeDifficulty, type CodeProblem } from '../data/codeProblems';
@@ -27,6 +29,8 @@ interface JudgeOutcome {
   total: number;
   compileLog: string;
   rows: Array<{ verdict: Verdict; durationMs: number; isSample: boolean; expected: string; got: string; stderr: string }>;
+  score?: number;
+  subtasks?: Array<{ points: number; ok: boolean; tests: number }>;
 }
 
 const DIFF_CLS: Record<CodeDifficulty, string> = {
@@ -142,7 +146,7 @@ const PX = {
 
 async function judge(problem: CodeProblem, language: CompilerLanguage, code: string): Promise<JudgeOutcome & { gained: number }> {
   const res = await practiceApi.submit(problem.id, language, code);
-  return { verdict: res.verdict, language, passed: res.passed, total: res.total, compileLog: res.compileLog, rows: res.rows, gained: res.gained };
+  return { verdict: res.verdict, language, passed: res.passed, total: res.total, compileLog: res.compileLog, rows: res.rows, gained: res.gained, score: res.score, subtasks: res.subtasks };
 }
 
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
@@ -179,6 +183,7 @@ export const CodePracticeView: React.FC<{
   const [stats, setStats] = useState<Record<string, { solvedBy: number; submissions: number; accepted: number }>>({});
   const L = lang === 'vi' ? 'vi' : 'en';
   const [filter, setFilter] = useState<CodeDifficulty | 'all'>('all');
+  const [proposing, setProposing] = useState(false);
   const [selectedId, setSelectedId] = useState<string>(initialProblemId || CODE_PROBLEMS[0].id);
   const [solved, setSolved] = useState<Record<string, true>>(readSolved);
   const [search, setSearch] = useState('');
@@ -318,11 +323,18 @@ export const CodePracticeView: React.FC<{
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">{t('practice.title')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('practice.subtitle')}</p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">{t('practice.title')}</h1>
+          <p className="mt-1 text-sm text-slate-600">{t('practice.subtitle')}</p>
+        </div>
+        <button type="button" onClick={() => (auth.user ? setProposing((v) => !v) : auth.openAuth('login'))}
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-blue-300">
+          {proposing ? (L === 'vi' ? '← Quay lại danh sách bài' : '← Back') : (L === 'vi' ? '✍️ Gửi đề của bạn' : '✍️ Propose a problem')}
+        </button>
       </div>
 
+      {proposing ? <AdminProblems vi={L === 'vi'} mode="propose" /> : (
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
         {/* Problem list */}
         <aside className="space-y-3">
@@ -544,16 +556,9 @@ export const CodePracticeView: React.FC<{
               </button>
             </div>
             <div className="keep-dark bg-slate-950">
-              <textarea
-                value={code}
-                onChange={(e) => updateCode(e.target.value)}
-                onKeyDown={onKeyDown}
-                spellCheck={false}
-                placeholder={t('practice.codePlaceholder')}
-                aria-label={t('practice.yourCode')}
-                className="block h-[380px] w-full resize-y bg-transparent p-4 font-mono text-[13px] leading-6 text-slate-100 placeholder:text-slate-500 focus:outline-none"
-              />
+              <CodeEditor value={code} onChange={updateCode} language={language} placeholder={t('practice.codePlaceholder')} ariaLabel={t('practice.yourCode')} />
             </div>
+            <RunBox code={code} language={language} vi={L === 'vi'} />
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 px-4 py-3">
               {!auth.user && (
                 <button type="button" onClick={() => auth.openAuth('login')} className="mr-auto inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-700">
@@ -593,6 +598,18 @@ export const CodePracticeView: React.FC<{
                   )}
                 </span>
               </div>
+              {outcome.score != null && (
+                <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-sm font-semibold text-slate-800">{L === 'vi' ? 'Điểm' : 'Score'}: <span className={outcome.score === 100 ? 'text-emerald-700' : outcome.score > 0 ? 'text-amber-700' : 'text-rose-700'}>{outcome.score}/100</span></div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {outcome.subtasks?.map((st, i) => (
+                      <span key={i} className={`rounded-lg px-2 py-1 text-xs font-semibold ${st.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                        Subtask {i + 1}: {st.ok ? st.points : 0}/{st.points} · {st.tests} test
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
               {outcome.verdict === 'CE' && outcome.compileLog && (
                 <pre className="keep-dark mt-4 max-h-64 overflow-auto rounded-xl bg-slate-950 p-3 font-mono text-xs text-red-300">{outcome.compileLog}</pre>
               )}
@@ -626,6 +643,7 @@ export const CodePracticeView: React.FC<{
           )}
         </section>
       </div>
+      )}
 
       {dialogOpen && (
         <div

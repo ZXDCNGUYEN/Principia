@@ -62,7 +62,7 @@ export const WEEKLY_DAY: Record<'math' | 'physics' | 'chemistry' | 'cs', number>
 
 export interface QuizContest {
   id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; div?: Div; start: string; durationMin: number;
-  questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number; tasks?: TaskState[] }>;
+  questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number; tasks?: TaskState[]; upsolve?: TaskState[]; upsolveOnly?: boolean }>;
   /** 'problems' = Codeforces-style round (Div 2, Div 1, Grandmaster). */
   format?: 'problems';
   tasks?: ContestTask[];
@@ -315,6 +315,7 @@ export class ExamHub {
   }
   standings(c: QuizContest) {
     return Object.entries(c.entries)
+      .filter(([, e]) => !e.upsolveOnly)
       .map(([userId, e]) => ({ userId, correct: e.correct, ms: e.ms }))
       .sort((a, b) => b.correct - a.correct || a.ms - b.ms)
       .map((r, i) => ({ ...r, rank: i + 1 }));
@@ -483,8 +484,10 @@ export class ExamHub {
         key: st === 'ended' ? c.questions.map((m) => ({ a: m.a, e: m.e })) : null,
         myAnswers: mine?.answers ?? null,
         tasks: c.format === 'problems' && st !== 'upcoming' && (st === 'ended' || viewer) ? this.taskViews(c, st === 'ended') : [],
-        myTasks: mine?.tasks ?? null,
-        standings: st === 'upcoming' ? [] : this.standings(c).slice(0, 200).map((r) => ({ ...this.pub(r.userId), rank: r.rank, correct: r.correct, ms: r.ms, tasks: c.format === 'problems' ? (c.entries[r.userId]?.tasks ?? []).map((t) => (t ? { ok: t.ok, tries: t.tries, solvedMs: t.solvedMs ?? null } : null)) : undefined })),
+        myTasks: mine?.upsolveOnly ? null : mine?.tasks ?? null,
+        myUpsolve: mine?.upsolve ?? null,
+        standings: st === 'upcoming' ? [] : this.standings(c).slice(0, 200).map((r) => ({ ...this.pub(r.userId), rank: r.rank, correct: r.correct, ms: r.ms, tasks: c.format === 'problems' ? (c.entries[r.userId]?.tasks ?? []).map((t) => (t ? { ok: t.ok, tries: t.tries, solvedMs: t.solvedMs ?? null } : null)) : undefined, upsolved: (c.entries[r.userId]?.upsolve ?? []).filter((t) => t?.ok).length })),
+        upsolvers: c.format === 'problems' ? Object.entries(c.entries).filter(([, e]) => (e.upsolve ?? []).some((t) => t?.ok)).map(([uid, e]) => ({ ...this.pub(uid), solved: (e.upsolve ?? []).filter((t) => t?.ok).length, inContest: !e.upsolveOnly })).sort((a, b) => b.solved - a.solved).slice(0, 100) : undefined,
       });
     });
 
@@ -512,12 +515,15 @@ export class ExamHub {
       if (!task) return void res.status(404).json({ error: 'not_found' });
       const start = Date.parse(c.start);
       const now = Date.now();
-      if (now < start || now > start + c.durationMin * 60_000 + GRACE_MS) return void res.status(400).json({ error: 'closed' });
+      if (now < start) return void res.status(400).json({ error: 'closed' });
+      // After the round: upsolve, unrated and outside the standings.
+      const upsolving = now > start + c.durationMin * 60_000 + GRACE_MS;
       const last = this.lastTask.get(u.id) ?? 0;
       if (now - last < 3000) return void res.status(429).json({ error: 'rate_limited' });
       this.lastTask.set(u.id, now);
-      const entry = (c.entries[u.id] ??= { answers: [], correct: 0, at: new Date().toISOString(), ms: 0, tasks: [] });
-      const tasks = (entry.tasks ??= []);
+      const entry = (c.entries[u.id] ??= { answers: [], correct: 0, at: new Date().toISOString(), ms: 0, tasks: [], upsolveOnly: upsolving });
+      const tasks = upsolving ? (entry.upsolve ??= []) : (entry.tasks ??= []);
+      if (upsolving && entry.tasks?.[idx]?.ok) return void res.status(400).json({ error: 'already_solved' });
       const state = (tasks[idx] ??= { ok: false, tries: 0 });
       if (state.ok) return void res.status(400).json({ error: 'already_solved' });
       let ok = false, verdict = '', detail = '';
@@ -544,9 +550,9 @@ export class ExamHub {
         state.tries++;
         if (ok) { state.ok = true; state.solvedMs = Math.max(0, Math.min(Date.now(), start + c.durationMin * 60_000) - start); }
       }
-      Object.assign(entry, ExamHub.tally(tasks), { at: new Date().toISOString() });
+      if (!upsolving) Object.assign(entry, ExamHub.tally(tasks), { at: new Date().toISOString() });
       this.save();
-      res.json({ ok, verdict, detail, task: state, correct: entry.correct, penaltyMs: entry.ms });
+      res.json({ ok, verdict, detail, task: state, correct: entry.correct, penaltyMs: entry.ms, upsolve: upsolving });
     });
 
     app.post('/api/quiz-contests', json, async (req, res) => {

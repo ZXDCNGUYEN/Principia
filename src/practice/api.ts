@@ -27,6 +27,9 @@ export interface JudgeResult {
   rows: Array<{ verdict: Verdict; durationMs: number; isSample: boolean; expected: string; got: string; stderr: string }>;
   submission: SubmissionRow | null;
   gained: number;
+  score?: number;
+  subtasks?: Array<{ points: number; ok: boolean; tests: number }>;
+  checker?: string;
 }
 
 export interface LeaderRow {

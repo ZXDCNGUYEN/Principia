@@ -15,6 +15,10 @@ export type CodeDifficulty = 'easy' | 'medium' | 'hard';
 
 export interface CodeProblem {
   id: string;
+  /** Output checker, e.g. 'float:1e-6' or 'unordered' (see server/checkers.ts). */
+  checker?: string;
+  /** Partial scoring: points for a group of test indices (sum 100). */
+  subtasks?: Array<{ points: number; tests: number[] }>;
   difficulty: CodeDifficulty;
   tags: string[];
   /** Lecture id to read first (see data/lectures). */

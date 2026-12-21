@@ -204,7 +204,7 @@ export const CodePracticeView: React.FC<{
       (p) =>
         (filter === 'all' || p.difficulty === filter) &&
         (topic === 'all' || p.tags[0] === topic) &&
-        (!q || p.title.vi.toLowerCase().includes(q) || p.title.en.toLowerCase().includes(q) || p.id.includes(q) || p.tags.some((tag) => tag.toLowerCase().includes(q)))
+        (!q || p.title.vi.toLowerCase().includes(q) || (p.source ?? '').toLowerCase().includes(q) || p.title.en.toLowerCase().includes(q) || p.id.includes(q) || p.tags.some((tag) => tag.toLowerCase().includes(q)))
     );
   }, [filter, search, topic, allProblems]);
   const topics = useMemo(() => {
@@ -345,6 +345,7 @@ export const CodePracticeView: React.FC<{
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-slate-900">{p.title[L]}</span>
+                      {p.source && <span className="block truncate text-[11px] font-semibold text-amber-700">🏅 {p.source}</span>}
                       <span className="block truncate font-mono text-[11px] text-slate-500">
                         {P.points.replace('{n}', String(PROBLEM_POINTS[p.difficulty]))}
                         {stats[p.id]?.solvedBy ? ` · ${P.solvedBy.replace('{n}', String(stats[p.id].solvedBy))}` : ''} · {p.tags.join(' · ')}
@@ -375,6 +376,7 @@ export const CodePracticeView: React.FC<{
                 <h2 className="text-xl font-semibold text-slate-950">{problem.title[L]}</h2>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span className={`rounded-full px-2 py-0.5 font-semibold ring-1 ${DIFF_CLS[problem.difficulty]}`}>{t(`practice.${problem.difficulty}`)}</span>
+                  {problem.source && <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800 ring-1 ring-amber-200">🏅 {problem.source}</span>}
                   <span>
                     {t('practice.limits')}: <span className="font-mono">{problem.limits}</span>
                   </span>

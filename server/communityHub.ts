@@ -6,6 +6,7 @@
  *  - notifications for all of the above
  */
 import crypto from 'node:crypto';
+import { OLYMPIAD_SETS } from '../src/data/olympiadProblems.ts';
 import path from 'node:path';
 import express, { type Express, type Request, type Response } from 'express';
 import { readJson, writeJsonAtomic, type AccountStore, type StoredUser } from './accountStore.ts';
@@ -28,6 +29,8 @@ interface RatingRow { rating: number; contests: number; history: Array<{ contest
 interface CommunityFile {
   posts: Post[]; classes: ClassRoom[]; contests: Contest[];
   notifications: Record<string, Notification[]>; ratings: Record<string, RatingRow>;
+  /** Virtual participation in archive contests: setId -> userId -> start (ISO). */
+  virtual?: Record<string, Record<string, string>>;
 }
 
 const SUBJECTS = ['math', 'physics', 'chemistry', 'cs', 'ai', 'other'];
@@ -380,6 +383,52 @@ export class CommunityHub {
       else if (!aid && !sid) c.students = c.students.filter((x) => x !== u.id); // a student leaves
       else return void res.status(403).json({ error: 'forbidden' });
       this.save(); res.json({ ok: true });
+    });
+
+    /* olympiad archive: virtual contests with a personal timer */
+    const setView = (setId: string, viewer: { id: string } | null) => {
+      const set = OLYMPIAD_SETS.find((x) => x.id === setId)!;
+      const starts = this.data.virtual?.[set.id] ?? {};
+      const mine = viewer ? starts[viewer.id] : undefined;
+      const st = mine ? Date.parse(mine) : 0;
+      const status = !mine ? 'none' : Date.now() < st + set.durationMin * 60_000 ? 'running' : 'ended';
+      return {
+        id: set.id, title: set.title, durationMin: set.durationMin, participants: Object.keys(starts).length,
+        problems: set.problems.map((pid) => { const p = CODE_PROBLEMS.find((x) => x.id === pid); return { id: pid, title: p?.title, difficulty: p?.difficulty, source: p?.source }; }),
+        my: mine ? { start: mine, status } : null,
+      };
+    };
+    app.get('/api/archive', (req, res) => {
+      const viewer = this.userOf(req);
+      res.json({ sets: OLYMPIAD_SETS.map((s) => setView(s.id, viewer)) });
+    });
+    app.get('/api/archive/:id', (req, res) => {
+      const set = OLYMPIAD_SETS.find((x) => x.id === req.params.id);
+      if (!set) return void res.status(404).json({ error: 'not_found' });
+      const viewer = this.userOf(req);
+      const starts = this.data.virtual?.[set.id] ?? {};
+      const rows: Array<ReturnType<typeof standings>[number] & { finished: boolean }> = [];
+      for (const [uid, at] of Object.entries(starts)) {
+        const from = Date.parse(at), to = from + set.durationMin * 60_000;
+        const fake: Contest = { id: set.id, title: '', kind: 'official', start: at, durationMin: set.durationMin, problems: set.problems, rated: false, participants: [uid] };
+        const subs = this.practice.submissionsBetween(set.problems, from, Math.min(Date.now() + 1, to)).filter((x) => x.userId === uid);
+        const r = standings(fake, subs)[0] ?? { userId: uid, solved: 0, penalty: 0, cells: {}, rank: 0 };
+        rows.push({ ...r, finished: Date.now() >= to });
+      }
+      rows.sort((a, b) => b.solved - a.solved || a.penalty - b.penalty);
+      let rank = 0;
+      const table = rows.map((r, i) => { if (i === 0 || r.solved !== rows[i - 1].solved || r.penalty !== rows[i - 1].penalty) rank = i + 1; return { ...this.pub(r.userId), rank, solved: r.solved, penalty: r.penalty, cells: r.cells, finished: r.finished, start: starts[r.userId] }; });
+      res.json({ set: setView(set.id, viewer), now: new Date().toISOString(), standings: table });
+    });
+    app.post('/api/archive/:id/start', (req, res) => {
+      const u = need(req, res); if (!u) return;
+      const set = OLYMPIAD_SETS.find((x) => x.id === req.params.id);
+      if (!set) return void res.status(404).json({ error: 'not_found' });
+      const map = ((this.data.virtual ??= {})[set.id] ??= {});
+      const cur = map[u.id];
+      if (cur && Date.now() < Date.parse(cur) + set.durationMin * 60_000) return void res.status(400).json({ error: 'already_running' });
+      map[u.id] = new Date().toISOString();
+      this.save(); res.json({ ok: true, start: map[u.id] });
     });
 
     /* contests */

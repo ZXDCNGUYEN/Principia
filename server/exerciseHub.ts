@@ -37,6 +37,10 @@ export interface Exercise {
   numeric?: number[];
   /** 0 = exact match; otherwise relative tolerance (with a small absolute slack for rounding). */
   tol?: number;
+  /** Real exam problems: paper id/title (one "đề") and the original exam, e.g. "IMO 1988 · Bài 6". */
+  paper?: string;
+  paperTitle?: string;
+  exam?: string;
 }
 
 /** Pulls the numbers out of a typed answer: "x = 2,5; y = -3/4" -> [2.5, -0.75]. */

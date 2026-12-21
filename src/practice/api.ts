@@ -189,6 +189,9 @@ export interface ExerciseItem {
   source: 'bank' | 'ai';
   /** Number of expected numeric answers: graded instantly without AI. */
   quick?: number;
+  paper?: string;
+  paperTitle?: string;
+  exam?: string;
 }
 
 export interface ExerciseGrade {

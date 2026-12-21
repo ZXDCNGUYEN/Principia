@@ -1,6 +1,6 @@
 /** Math / physics / chemistry exercises with AI grading. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Atom, BookOpenCheck, Camera, CheckCircle2, ExternalLink, FlaskConical, Globe, Loader2, PenLine, Pi, Send, Sparkles, Trash2, XCircle } from 'lucide-react';
+import { Atom, BookOpenCheck, Camera, CheckCircle2, ExternalLink, FlaskConical, Globe, Loader2, Medal, PenLine, Pi, Send, Sparkles, Trash2, XCircle } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/core';
 import { exerciseApi, PracticeApiError, type ExerciseGrade, type ExerciseItem, type ExSubject, type ExTrack } from '../practice/api';
@@ -27,6 +27,9 @@ const S = {
     allGrades: 'Mọi lớp',
     grade: 'Lớp {g}',
     tabBank: 'Ngân hàng bài',
+    tabExam: 'Đề thi thật',
+    examIntro: 'Bài thật từ các kỳ thi olympic (IMO, USAMO, IPhO, IChO), dịch và viết lại bằng tiếng Việt. Chọn một đề rồi làm lần lượt từng bài: bài chứng minh do AI chấm theo đáp án gốc, bài có đáp số được chấm ngay.',
+    noExam: 'Môn này chưa có đề thi thật.',
     quick: 'Chấm ngay',
     quickPh: 'Ghi đáp số. Nhiều đáp số thì cách nhau bằng dấu chấm phẩy, ví dụ: 12; 840. Dấu thập phân dùng dấu phẩy hoặc dấu chấm đều được.',
     quickNote: 'Bài này chấm tự động theo đáp số, không cần AI.',
@@ -80,6 +83,9 @@ const S = {
     allGrades: 'All grades',
     grade: 'Grade {g}',
     tabBank: 'Problem bank',
+    tabExam: 'Real exams',
+    examIntro: 'Real olympiad problems (IMO, USAMO, IPhO, IChO). Pick a paper and solve each problem; proofs are graded by AI against the official answer, numeric answers instantly.',
+    noExam: 'No real exam papers for this subject yet.',
     quick: 'Instant',
     quickPh: 'Type the answer. Separate several answers with semicolons, e.g. 12; 840.',
     quickNote: 'This problem is graded instantly from the final answer, no AI needed.',
@@ -179,7 +185,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
   const [subject, setSubject] = useState<ExSubject>(preset?.subject ?? 'math');
   const [track, setTrack] = useState<ExTrack>(preset?.track ?? 'pt');
   const [grade, setGrade] = useState<number>(preset?.grade ?? 0);
-  const [tab, setTab] = useState<'bank' | 'ai' | 'web'>(preset?.topic ? 'ai' : 'bank');
+  const [tab, setTab] = useState<'bank' | 'exam' | 'ai' | 'web'>(preset?.topic ? 'ai' : 'bank');
   const [bank, setBank] = useState<ExerciseItem[] | null>(null);
   const [aiItems, setAiItems] = useState<ExerciseItem[]>([]);
   const [current, setCurrent] = useState<ExerciseItem | null>(null);
@@ -214,11 +220,31 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
     };
   }, [subject, track]);
 
+  const [examItems, setExamItems] = useState<ExerciseItem[] | null>(null);
+  const [paper, setPaper] = useState('');
+  useEffect(() => {
+    if (tab !== 'exam') return;
+    let alive = true;
+    setExamItems(null);
+    exerciseApi
+      .bank({ subject, track: 'chuyen' })
+      .then((r) => alive && setExamItems(r.items.filter((e) => e.paper)))
+      .catch(() => alive && setExamItems([]));
+    return () => {
+      alive = false;
+    };
+  }, [tab, subject]);
+  const papers = useMemo(() => {
+    const m = new Map<string, { title: string; n: number }>();
+    for (const e of examItems ?? []) m.set(e.paper!, { title: e.paperTitle ?? e.paper!, n: (m.get(e.paper!)?.n ?? 0) + 1 });
+    return [...m.entries()];
+  }, [examItems]);
+  useEffect(() => { if (papers.length && !papers.some(([k]) => k === paper)) setPaper(papers[0][0]); }, [papers, paper]);
   const [bankTopic, setBankTopic] = useState('all');
   const [bankQ, setBankQ] = useState('');
   const [bankN, setBankN] = useState(60);
   const bankByGrade = useMemo(
-    () => (bank ?? []).filter((e) => track === 'chuyen' || !grade || e.grade === grade).sort((a, b) => (a.grade ?? 0) - (b.grade ?? 0)),
+    () => (bank ?? []).filter((e) => !e.paper && (track === 'chuyen' || !grade || e.grade === grade)).sort((a, b) => (a.grade ?? 0) - (b.grade ?? 0)),
     [bank, grade, track]
   );
   const bankTopics = useMemo(() => {
@@ -279,7 +305,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-xs font-semibold ${active ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'}`;
 
-  const list = tab === 'ai' ? aiItems : bankShown.slice(0, bankN);
+  const list = tab === 'ai' ? aiItems : tab === 'exam' ? (examItems ?? []).filter((e) => e.paper === paper) : bankShown.slice(0, bankN);
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6">
@@ -330,9 +356,10 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
 
       <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <aside className="space-y-3">
-          <div role="tablist" className="grid grid-cols-3 rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold">
+          <div role="tablist" className="grid grid-cols-2 gap-0.5 rounded-xl border border-slate-200 bg-white p-1 text-xs font-semibold">
             {([
               ['bank', s.tabBank, BookOpenCheck],
+              ['exam', s.tabExam, Medal],
               ['ai', s.tabAi, Sparkles],
               ['web', s.tabWeb, Globe],
             ] as const).map(([id, label, Icon]) => (
@@ -393,7 +420,22 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
             </div>
           ) : (
             <>
-            {tab === 'bank' && bank && bankByGrade.length > 0 && (
+            {tab === 'exam' && (
+              <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
+                <p className="text-xs text-amber-900">{s.examIntro}</p>
+                {papers.length > 0 && (
+                  <select value={paper} onChange={(e) => setPaper(e.target.value)} aria-label={s.tabExam} className="h-9 w-full rounded-lg border border-amber-200 bg-white px-2 text-sm text-slate-800">
+                    {papers.map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v.title} ({v.n})
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {examItems && papers.length === 0 && <p className="text-sm text-slate-500">{s.noExam}</p>}
+              </div>
+            )}
+                        {tab === 'bank' && bank && bankByGrade.length > 0 && (
               <div className="space-y-2">
                 <input
                   type="search"
@@ -417,7 +459,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
               </div>
             )}
             <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              {tab === 'bank' && !bank && (
+              {((tab === 'bank' && !bank) || (tab === 'exam' && !examItems)) && (
                 <li className="flex items-center gap-2 px-4 py-6 text-sm text-slate-500">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />…
                 </li>
@@ -426,6 +468,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
               {list.map((e, i) => (
                 <li key={e.id} className={i ? 'border-t border-slate-100' : ''}>
                   <button type="button" onClick={() => open(e)} aria-current={current?.id === e.id ? 'true' : undefined} className={`w-full px-4 py-3 text-left ${current?.id === e.id ? 'bg-blue-50' : 'hover:bg-slate-50'}`}>
+                    {e.exam && <span className="block text-[11px] font-semibold text-amber-700">🏅 {e.exam}</span>}
                     <span className="block text-sm font-semibold text-slate-900">{e.title}</span>
                     <span className="mt-0.5 block text-[11px] text-slate-500">
                       {e.grade ? `${s.grade.replace('{g}', String(e.grade))} · ` : ''}
@@ -462,6 +505,7 @@ export const ExercisesView: React.FC<{ preset?: ExercisePreset | null }> = ({ pr
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   {s.subjects[current.subject]} · {current.track === 'chuyen' ? s.chuyen : current.grade ? s.grade.replace('{g}', String(current.grade)) : s.pt} · {current.topic}
                 </p>
+                {current.exam && <p className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">🏅 {current.exam}</p>}
                 <h2 className="mt-1 text-xl font-semibold text-slate-950">{current.title}</h2>
                 <MathText text={current.statement} className="mt-3 block text-[15px] leading-relaxed text-slate-800" />
                 {current.quick ? <p className="mt-3 text-xs font-medium text-emerald-700">{s.quickNote}</p> : null}

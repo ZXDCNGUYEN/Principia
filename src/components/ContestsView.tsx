@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CalendarClock, Plus, Swords, Timer, Trophy, Users } from 'lucide-react';
 import { useI18n } from '../i18n/core';
 import { useAuth } from '../auth/AuthContext';
+import { ArchiveDetail, ArchiveList } from './ArchiveContests';
 import { errText, ratingColor, ratingTitle, SignInPrompt, useApi, UserChip, type PubUser } from '../community/shared';
 
 interface CView {
@@ -60,6 +61,7 @@ export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) 
   const act = async (fn: () => Promise<unknown>, after?: () => void) => { setError(''); try { await fn(); after?.(); } catch (e) { setError(errText(e, vi)); } };
   const isAdmin = !!auth.user?.isAdmin;
 
+  if (contestId?.startsWith('arch-')) return <ArchiveDetail id={contestId} vi={vi} onBack={() => onOpen()} onOpenProblem={onOpenProblem} onOpenProfile={onOpenProfile} />;
   if (contestId) {
     const c = detail?.contest;
     const start = c ? Date.parse(c.start) : 0, end = start + (c?.durationMin ?? 0) * 60_000;
@@ -170,6 +172,7 @@ export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) 
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-6">
+          <ArchiveList vi={vi} onOpen={(id) => onOpen(id)} />
           {groups.map(([label, cs]) => cs.length > 0 && (
             <section key={label}>
               <h2 className="mb-2 text-sm font-semibold text-slate-950">{label}</h2>

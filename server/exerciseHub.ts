@@ -117,7 +117,33 @@ export interface ExerciseHubOptions {
   ai: AiJson | null;
   schemas: { exercise: unknown; grade: unknown };
   recordScore: (userId: string, exerciseId: string, subject: ExSubject, score: number, correct?: boolean) => { gained: number; best: number };
+  isAdmin?: (u: StoredUser) => boolean;
 }
+
+/** A paper an admin uploaded as PDF/image; Gemini splits it into problems, the admin reviews and publishes it. */
+export interface PaperImport {
+  id: string; title: string; subject: ExSubject; examId: string; createdAt: string; createdBy: string;
+  status: 'draft' | 'published'; items: Exercise[];
+}
+
+/** JSON schema Gemini fills when it reads an uploaded paper. */
+export const IMPORT_SCHEMA = {
+  type: 'object',
+  properties: {
+    problems: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' }, statement: { type: 'string' }, answer: { type: 'string' }, solution: { type: 'string' },
+          topic: { type: 'string' }, level: { type: 'integer' }, numeric: { type: 'array', items: { type: 'number' } },
+        },
+        required: ['title', 'statement', 'answer', 'solution', 'level'],
+      },
+    },
+  },
+  required: ['problems'],
+};
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SUBJECTS: ExSubject[] = ['math', 'physics', 'chemistry'];
@@ -170,6 +196,8 @@ export class ExerciseHub {
   private store: AccountStore;
   private options: ExerciseHubOptions;
   private last = new Map<string, number>();
+  private importFile: string;
+  private imports: PaperImport[];
 
   constructor(dataDir: string, store: AccountStore, options: ExerciseHubOptions) {
     this.store = store;
@@ -182,6 +210,12 @@ export class ExerciseHub {
     this.aiItems = readJson<Exercise[]>(this.aiFile, []);
     this.lectureFile = path.join(dataDir, 'exercises-lecture.json');
     this.lectureItems = readJson<Exercise[]>(this.lectureFile, []);
+    this.importFile = path.join(dataDir, 'exercises-imported.json');
+    this.imports = readJson<PaperImport[]>(this.importFile, []);
+    for (const im of this.imports) if (im.status === 'published') this.bank.push(...im.items);
+  }
+  private saveImports() {
+    writeJsonAtomic(this.importFile, this.imports);
   }
 
   /** Exercises written for lectures (kept separately so the generic AI pool can rotate). */
@@ -214,6 +248,82 @@ export class ExerciseHub {
   }
 
   register(app: Express) {
+    const admin = (req: Request, res: Response) => {
+      const u = this.userOf(req, res);
+      if (!u || !this.options.isAdmin?.(u)) { res.status(403).json({ error: 'forbidden' }); return null; }
+      return u;
+    };
+    // Admin: upload a paper (PDF or image), Gemini splits it into problems (draft).
+    app.post('/api/exercise/imports', async (req, res) => {
+      const u = admin(req, res); if (!u) return;
+      if (!this.options.ai) return void res.status(503).json({ error: 'ai_unavailable' });
+      const b = req.body ?? {};
+      const mimeType = str(b.mimeType, 60);
+      const data = typeof b.data === 'string' ? b.data.replace(/^data:[^,]*,/, '') : '';
+      if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(mimeType) || !data || data.length > 15_000_000) return void res.status(400).json({ error: 'bad_file' });
+      const subject: ExSubject = SUBJECTS.includes(b.subject) ? b.subject : 'math';
+      const title = str(b.title, 120) || 'Đề tải lên';
+      try {
+        const text = await this.options.ai({
+          system: 'Bạn là giáo viên chuyên, đọc đề thi và tách thành từng bài. Giữ nguyên nội dung đề (tiếng Việt), viết công thức bằng LaTeX trong $...$. Với mỗi bài, tự giải cẩn thận để ghi đáp án và lời giải. Nếu bài có đáp số là các số cụ thể, ghi chúng vào "numeric"; bài chứng minh để "numeric" rỗng. level: 1 dễ, 2 trung bình, 3 khó.',
+          prompt: `Đây là đề thi môn ${SUBJECT_VI[subject]}: "${title}". Tách mọi câu (kể cả các ý a, b của cùng câu thì gộp trong một bài) và trả về JSON đúng schema.`,
+          schema: IMPORT_SCHEMA, image: { mimeType, data }, deep: true,
+        });
+        const parsed = JSON.parse(text) as { problems?: Array<Record<string, unknown>> };
+        const id = `imp${Date.now().toString(36)}`;
+        const items: Exercise[] = (parsed.problems ?? []).slice(0, 40).map((x, i) => {
+          const numeric = Array.isArray(x.numeric) ? (x.numeric as unknown[]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).slice(0, 8) : [];
+          return {
+            id: `${id}-${i + 1}`, subject, track: 'chuyen' as ExTrack, topic: str(x.topic, 80) || title, level: (Math.min(3, Math.max(1, Number(x.level) || 2)) as 1 | 2 | 3),
+            title: str(x.title, 160) || `Bài ${i + 1}`, statement: str(x.statement, 8000), answer: str(x.answer, 4000), solution: str(x.solution, 12000), source: 'bank' as const,
+            ...(numeric.length ? { numeric, tol: 0.01 } : {}), paper: id, paperTitle: title, examId: str(b.examId, 40) || undefined, exam: `${title} · Bài ${i + 1}`,
+          };
+        }).filter((e) => e.statement);
+        if (!items.length) return void res.status(502).json({ error: 'ai_bad_output' });
+        const im: PaperImport = { id, title, subject, examId: str(b.examId, 40), createdAt: new Date().toISOString(), createdBy: u.id, status: 'draft', items };
+        this.imports.unshift(im);
+        this.saveImports();
+        res.json({ import: im });
+      } catch (err) {
+        console.warn('[exercise] import failed', (err as Error).message);
+        res.status(502).json({ error: 'ai_error' });
+      }
+    });
+    app.get('/api/exercise/imports', (req, res) => {
+      if (!admin(req, res)) return;
+      res.json({ imports: this.imports });
+    });
+    // Admin: edit the draft (fix statements/answers) and/or publish it.
+    app.put('/api/exercise/imports/:id', (req, res) => {
+      if (!admin(req, res)) return;
+      const im = this.imports.find((x) => x.id === req.params.id);
+      if (!im) return void res.status(404).json({ error: 'not_found' });
+      const b = req.body ?? {};
+      if (Array.isArray(b.items)) {
+        const byId = new Map(im.items.map((e) => [e.id, e]));
+        const next: Exercise[] = [];
+        for (const x of b.items as Array<Record<string, unknown>>) {
+          const old = byId.get(String(x.id));
+          if (!old) continue;
+          const nums = Array.isArray(x.numeric) ? (x.numeric as unknown[]).map(Number).filter(Number.isFinite) : [];
+          const e: Exercise = { ...old, title: str(x.title, 160), statement: str(x.statement, 8000), answer: str(x.answer, 4000), solution: str(x.solution, 12000), numeric: nums.length ? nums : undefined, tol: nums.length ? 0.01 : undefined };
+          if (e.statement) next.push(e);
+        }
+        im.items = next;
+      }
+      if (typeof b.title === 'string' && b.title.trim()) { im.title = str(b.title, 120); for (const e of im.items) e.paperTitle = im.title; }
+      if (b.publish === true && im.status !== 'published') { im.status = 'published'; this.bank.push(...im.items); }
+      else if (im.status === 'published') { this.bank = this.bank.filter((e) => e.paper !== im.id); this.bank.push(...im.items); }
+      this.saveImports();
+      res.json({ import: im });
+    });
+    app.delete('/api/exercise/imports/:id', (req, res) => {
+      if (!admin(req, res)) return;
+      this.imports = this.imports.filter((x) => x.id !== req.params.id);
+      this.bank = this.bank.filter((e) => e.paper !== req.params.id);
+      this.saveImports();
+      res.json({ ok: true });
+    });
     app.get('/api/exercise/bank', (req, res) => {
       const subject = str(req.query.subject, 20);
       const track = str(req.query.track, 10);

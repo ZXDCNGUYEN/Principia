@@ -244,3 +244,97 @@ export const AdminForum: React.FC<{ vi: boolean }> = ({ vi }) => {
     </div>
   );
 };
+
+/* ------------------------------------------------------------------ */
+/* Paper import: admin uploads a PDF/image, Gemini splits it           */
+/* ------------------------------------------------------------------ */
+interface ImpItem { id: string; title: string; statement: string; answer?: string; solution?: string; numeric?: { value: number; tol: number } }
+interface Imp { id: string; title: string; subject: string; examId?: string; createdAt: string; status: 'draft' | 'published'; items: ImpItem[] }
+
+export const AdminPaperImports: React.FC<{ vi: boolean }> = ({ vi }) => {
+  const req = useReq();
+  const [list, setList] = useState<Imp[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [subject, setSubject] = useState('math');
+  const [title, setTitle] = useState('');
+  const [examId, setExamId] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+
+  const load = useCallback(async () => {
+    try { const r = await req<{ imports: Imp[] }>('/api/exercise/imports'); setList(r.imports); } catch (e) { setMsg(errOf(e)); }
+  }, [req]);
+  useEffect(() => { void load(); }, [load]);
+
+  const upload = async () => {
+    if (!file || !title.trim()) { setMsg(vi ? 'Chọn file và nhập tên đề.' : 'Pick a file and a title.'); return; }
+    if (file.size > 8 * 1024 * 1024) { setMsg(vi ? 'File tối đa 8 MB.' : 'Max 8 MB.'); return; }
+    setBusy(true); setMsg(vi ? 'AI đang đọc đề, có thể mất 1–2 phút…' : 'AI is reading the paper…');
+    try {
+      const data = await new Promise<string>((res, rej) => {
+        const fr = new FileReader(); fr.onerror = () => rej(fr.error);
+        fr.onload = () => res(String(fr.result).split(',')[1] ?? ''); fr.readAsDataURL(file);
+      });
+      await req('/api/exercise/imports', { method: 'POST', body: JSON.stringify({ mimeType: file.type, data, subject, title, examId }) });
+      setMsg(vi ? 'Đã tách xong, kiểm tra rồi bấm Đăng.' : 'Done. Review and publish.'); setFile(null); await load();
+    } catch (e) { setMsg((vi ? 'Lỗi: ' : 'Error: ') + errOf(e)); }
+    setBusy(false);
+  };
+  const edit = (id: string, idx: number, patch: Partial<ImpItem>) =>
+    setList((l) => l.map((p) => p.id !== id ? p : { ...p, items: p.items.map((it, i) => i === idx ? { ...it, ...patch } : it) }));
+  const save = async (p: Imp, publish: boolean) => {
+    try { await req(`/api/exercise/imports/${p.id}`, { method: 'PUT', body: JSON.stringify({ title: p.title, items: p.items, publish }) }); await load(); setMsg(publish ? (vi ? 'Đã đăng đề.' : 'Published.') : (vi ? 'Đã lưu.' : 'Saved.')); }
+    catch (e) { setMsg(errOf(e)); }
+  };
+  const del = async (p: Imp) => {
+    if (!window.confirm(vi ? `Xoá đề "${p.title}"?` : `Delete "${p.title}"?`)) return;
+    try { await req(`/api/exercise/imports/${p.id}`, { method: 'DELETE' }); await load(); } catch (e) { setMsg(errOf(e)); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className={box}>
+        <h3 className="mb-1 font-bold">{vi ? 'Tải đề PDF / ảnh lên' : 'Upload a paper'}</h3>
+        <p className="mb-3 text-xs text-slate-500">{vi ? 'Gemini đọc file, tách từng câu kèm đáp án và lời giải. Bạn kiểm tra, sửa rồi bấm Đăng thì đề hiện trong tab "Đề thi thật".' : 'Gemini splits the paper into problems; review, then publish.'}</p>
+        <div className="grid gap-2 sm:grid-cols-4">
+          <select className={input} value={subject} onChange={(e) => setSubject(e.target.value)}>
+            <option value="math">{vi ? 'Toán' : 'Math'}</option><option value="physics">{vi ? 'Vật lý' : 'Physics'}</option><option value="chemistry">{vi ? 'Hóa học' : 'Chemistry'}</option>
+          </select>
+          <input className={input} placeholder={vi ? 'Tên đề, vd: HSG QG 2024 Toán' : 'Title'} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input className={input} placeholder={vi ? 'Mã kỳ thi (tuỳ chọn), vd: vmo' : 'Exam id (optional)'} value={examId} onChange={(e) => setExamId(e.target.value)} />
+          <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="text-xs" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        </div>
+        <button className={`${btn} mt-3`} disabled={busy} onClick={() => void upload()}><Plus className="h-3.5 w-3.5" />{busy ? '…' : (vi ? 'Tách đề bằng AI' : 'Split with AI')}</button>
+        {msg && <p className="mt-2 text-xs text-slate-600">{msg}</p>}
+      </div>
+      {list.map((p) => (
+        <div key={p.id} className={box}>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <input className={`${input} max-w-sm font-semibold`} value={p.title} onChange={(e) => setList((l) => l.map((x) => x.id === p.id ? { ...x, title: e.target.value } : x))} />
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${p.status === 'published' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{p.status === 'published' ? (vi ? 'Đã đăng' : 'Published') : (vi ? 'Nháp' : 'Draft')}</span>
+            <span className="text-xs text-slate-500">{p.items.length} {vi ? 'bài' : 'items'}</span>
+            <div className="ml-auto flex gap-2">
+              <button className={btn} onClick={() => void save(p, false)}><Pencil className="h-3.5 w-3.5" />{vi ? 'Lưu' : 'Save'}</button>
+              <button className={btn} onClick={() => void save(p, true)}>{vi ? 'Đăng' : 'Publish'}</button>
+              <button className={btn} onClick={() => void del(p)}><Trash2 className="h-3.5 w-3.5" /></button>
+            </div>
+          </div>
+          <div className="space-y-3">
+            {p.items.map((it, i) => (
+              <details key={it.id} className="rounded-xl border border-slate-100 p-3">
+                <summary className="cursor-pointer text-sm font-semibold">{i + 1}. <MathText text={it.title} /></summary>
+                <div className="mt-2 grid gap-2">
+                  <input className={input} value={it.title} onChange={(e) => edit(p.id, i, { title: e.target.value })} />
+                  <textarea className={input} rows={4} value={it.statement} onChange={(e) => edit(p.id, i, { statement: e.target.value })} />
+                  <input className={input} placeholder={vi ? 'Đáp số' : 'Answer'} value={it.answer ?? ''} onChange={(e) => edit(p.id, i, { answer: e.target.value })} />
+                  <textarea className={input} rows={3} placeholder={vi ? 'Lời giải' : 'Solution'} value={it.solution ?? ''} onChange={(e) => edit(p.id, i, { solution: e.target.value })} />
+                  <div className="text-sm text-slate-700"><MathText text={it.statement} /></div>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};

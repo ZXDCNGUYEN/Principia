@@ -21,9 +21,10 @@ import {
   UserCheck,
   Users,
   Wrench,
+  FileUp,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { AdminAiStats, AdminForum, AdminProblems } from './AdminExtras';
+import { AdminAiStats, AdminForum, AdminPaperImports, AdminProblems } from './AdminExtras';
 import { useI18n } from '../i18n/core';
 
 /* ------------------------------------------------------------------ */
@@ -55,7 +56,7 @@ interface Visitor {
 }
 interface AuditEntry { ts: string; by: string; action: string; target: string; detail: string }
 
-type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'feedback' | 'problems' | 'ai' | 'forum' | 'system';
+type Tab = 'overview' | 'activity' | 'users' | 'visitors' | 'feedback' | 'problems' | 'imports' | 'ai' | 'forum' | 'system';
 interface Feedback { id: string; ts: string; category: 'bug' | 'idea' | 'content' | 'other'; message: string; page: string; contact: string; userId: string | null; username: string | null; visitorId: string; ip: string; status: 'new' | 'done' }
 
 /* ------------------------------------------------------------------ */
@@ -65,7 +66,7 @@ interface Feedback { id: string; ts: string; category: 'bug' | 'idea' | 'content
 const VI = {
   title: 'Trung tâm quản trị',
   subtitle: 'Theo dõi ai đang dùng web, họ làm gì, và các sự cố có ảnh hưởng đến web.',
-  tabs: { overview: 'Tổng quan', activity: 'Hoạt động', users: 'Người dùng', visitors: 'Khách truy cập', feedback: 'Góp ý', problems: 'Bài code', ai: 'Thống kê AI', forum: 'Diễn đàn', system: 'Hệ thống' },
+  tabs: { overview: 'Tổng quan', activity: 'Hoạt động', users: 'Người dùng', visitors: 'Khách truy cập', feedback: 'Góp ý', problems: 'Bài code', imports: 'Tải đề PDF', ai: 'Thống kê AI', forum: 'Diễn đàn', system: 'Hệ thống' },
   fb: { new: 'Mới', done: 'Đã xử lý', markDone: 'Đánh dấu đã xử lý', reopen: 'Mở lại', del: 'Xoá', page: 'Trang', contact: 'Liên hệ', cats: { bug: 'Báo lỗi', idea: 'Ý tưởng', content: 'Sai nội dung', other: 'Khác' } as Record<string, string>, empty: 'Chưa có góp ý nào.' },
   refresh: 'Làm mới', auto: 'Tự làm mới 15 giây', updated: 'Cập nhật lúc {t}',
   kpi: {
@@ -128,7 +129,7 @@ const EN: Str = {
   ...VI,
   title: 'Admin center',
   subtitle: 'See who is using the site, what they do, and any incident that affects the site.',
-  tabs: { overview: 'Overview', activity: 'Activity', users: 'Users', visitors: 'Visitors', feedback: 'Feedback', problems: 'Problems', ai: 'AI usage', forum: 'Forum', system: 'System' },
+  tabs: { overview: 'Overview', activity: 'Activity', users: 'Users', visitors: 'Visitors', feedback: 'Feedback', problems: 'Problems', imports: 'Paper import', ai: 'AI usage', forum: 'Forum', system: 'System' },
   fb: { new: 'New', done: 'Resolved', markDone: 'Mark resolved', reopen: 'Reopen', del: 'Delete', page: 'Page', contact: 'Contact', cats: { bug: 'Bug', idea: 'Idea', content: 'Wrong content', other: 'Other' }, empty: 'No feedback yet.' },
   refresh: 'Refresh', auto: 'Auto-refresh every 15 s', updated: 'Updated {t}',
   kpi: {
@@ -394,7 +395,7 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
   }
 
   const tabs: Array<[Tab, React.ComponentType<{ className?: string }>]> = [
-    ['overview', Activity], ['activity', Clock], ['users', Users], ['visitors', Globe2], ['feedback', MessageSquare], ['problems', Code2], ['ai', Bot], ['forum', MessagesSquare], ['system', Server],
+    ['overview', Activity], ['activity', Clock], ['users', Users], ['visitors', Globe2], ['feedback', MessageSquare], ['problems', Code2], ['imports', FileUp], ['ai', Bot], ['forum', MessagesSquare], ['system', Server],
   ];
 
   const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40';
@@ -622,6 +623,7 @@ export const AdminView: React.FC<{ onOpenPage?: (page: 'home') => void }> = () =
       )}
 
       {tab === 'problems' && <AdminProblems vi={lang === 'vi'} />}
+      {tab === 'imports' && <AdminPaperImports vi={lang === 'vi'} />}
       {tab === 'ai' && <AdminAiStats vi={lang === 'vi'} />}
       {tab === 'forum' && <AdminForum vi={lang === 'vi'} />}
       {tab === 'system' && sys && overview && (

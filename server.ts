@@ -277,6 +277,7 @@ const exerciseHub = new ExerciseHub(
     ai: aiJson,
     schemas: { exercise: EXERCISE_SCHEMA, grade: GRADE_SCHEMA },
     recordScore: (userId, id, subject, score, correct) => practiceHub.recordExercise(userId, id, subject, score, correct),
+    isAdmin: (u) => adminHub.isAdmin(u),
   }
 );
 exerciseHub.register(app);

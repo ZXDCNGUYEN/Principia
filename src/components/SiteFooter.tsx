@@ -37,7 +37,7 @@ export const SiteFooter: React.FC<{ onOpenPage: (page: PageKey) => void; onFeedb
       </div>
       <div className="border-t border-slate-100">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500 sm:px-6">
-          <p>© {new Date().getFullYear()} Principia v4.3 · {t('home.footerRights')}</p>
+          <p>© {new Date().getFullYear()} Principia v4.4 · {t('home.footerRights')}</p>
           <div className="flex items-center gap-4">
             <OfflineButton />
             {onSearch && (

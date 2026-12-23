@@ -9,6 +9,8 @@ import { MathText } from './MathText';
 import { EXAM_LIBRARY, type ExamEntry, type ExamScope, type ExamSubject } from '../data/examLibrary';
 import { OLYMPIAD_SETS } from '../data/olympiadProblems';
 import { EXAM_YEARS } from '../data/examYears';
+import { ContestCollections, type RealPaper } from './ContestCollections';
+import { CONTEST_COLLECTIONS } from '../data/contestCollections';
 import { exerciseApi } from '../practice/api';
 import { CustomContestForm, TeamPanel } from './CustomContests';
 import { SignInPrompt, UserChip, errText, useApi, type PubUser } from '../community/shared';
@@ -143,12 +145,12 @@ const Review: React.FC<{ vi: boolean; questions: PubQ[]; answers: number[] | nul
 /* ------------------------------------------------------------------ */
 /* Library                                                             */
 /* ------------------------------------------------------------------ */
-type RealPaper = { id: string; title: string; n: number; open: () => void };
 
 const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; onOpenContest: (id: string) => void; onOpenPaper: (subject: ExamSubject, paper: string) => void }> = ({ vi, onPractice, onOpenContest, onOpenPaper }) => {
-  const [subject, setSubject] = useState<ExamSubject>('math');
+  const [subject, setSubject] = useState<ExamSubject>('cs');
   const [scope, setScope] = useState<ExamScope | 'all'>('all');
   const [q, setQ] = useState('');
+  const [mode, setMode] = useState<'collections' | 'details'>('collections');
   const L = vi ? 'vi' : 'en';
   const ORDER: ExamScope[] = ['school', 'national', 'regional', 'international', 'online'];
   const [paperItems, setPaperItems] = useState<Array<{ paper?: string; paperTitle?: string; examId?: string }>>([]);
@@ -184,16 +186,22 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; on
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(['math', 'physics', 'chemistry', 'cs'] as ExamSubject[]).map((s) => {
           const Icon = SUBJECT_ICON[s];
-          const n = EXAM_LIBRARY.filter((e) => e.subject === s).length;
+          const n = CONTEST_COLLECTIONS.filter((c) => c.subject === s).reduce((k, c) => k + c.contests.length, 0);
           return (
             <button key={s} type="button" onClick={() => setSubject(s)} aria-pressed={subject === s}
               className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${subject === s ? 'border-blue-400 bg-blue-50 ring-2 ring-blue-200' : 'border-slate-200 bg-white hover:bg-slate-50'}`}>
               <Icon className="h-6 w-6 text-blue-700" />
-              <span><span className="block font-semibold text-slate-900">{SUBJECT_LABEL[s][vi ? 0 : 1]}</span><span className="text-xs text-slate-500">{vi ? `${n} kỳ thi` : `${n} exams`}</span></span>
+              <span><span className="block font-semibold text-slate-900">{SUBJECT_LABEL[s][vi ? 0 : 1]}</span><span className="text-xs text-slate-500">{vi ? `${n.toLocaleString('vi-VN')} kỳ thi` : `${n} contests`}</span></span>
             </button>
           );
         })}
       </div>
+      <div className="mb-4 inline-flex rounded-xl bg-slate-100 p-1 text-sm font-semibold">
+        {([['collections', 'Bộ sưu tập đề', 'Collections'], ['details', 'Giới thiệu kỳ thi', 'About the exams']] as const).map(([m, a, b]) => (
+          <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`rounded-lg px-3 py-1.5 ${mode === m ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600'}`}>{vi ? a : b}</button>
+        ))}
+      </div>
+      {mode === 'collections' ? <ContestCollections key={subject} vi={vi} subject={subject} realPapers={realPapers} /> : (<>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {(['all', ...ORDER] as const).filter((sc) => sc === 'all' || inSubject.some((e) => e.scope === sc)).map((sc) => (
           <button key={sc} type="button" aria-pressed={scope === sc} onClick={() => setScope(sc)}
@@ -269,6 +277,7 @@ const LibraryTab: React.FC<{ vi: boolean; onPractice: (e: ExamEntry) => void; on
           ? 'Các đề có nhãn 🏅 được Principia dịch và viết lại bằng tiếng Việt để làm và chấm ngay trên web. Với các kỳ thi khác, bấm “Mở kho đề” để xem đề chính thức, hoặc “Thi thử kiểu này” để làm một đề mới cùng phong cách.'
           : 'Principia does not copy original papers. Open the archive for the official papers, or take a new mock test in the same style.'}
       </p>
+      </>)}
     </div>
   );
 };

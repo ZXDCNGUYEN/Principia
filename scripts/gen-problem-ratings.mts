@@ -10,6 +10,10 @@ const MANUAL: Record<string, number> = {
   'oly-sgame': 1300, 'oly-seq198': 2100, 'oly-polygon': 2000, 'oly-flowers': 1300, 'oly-postoffice': 1900, 'oly-trail': 1800, 'oly-phidias': 1700,
   'oly-mayan': 1300, 'oly-garage': 1100, 'oly-boxes': 2100, 'oly-veg4': 1700, 'oly-neckties': 1600, 'oly-moocast': 1200, 'oly-breedcount': 1000,
   'oly-sevens': 1200, 'oly-angry': 1500, 'oly-helpcross': 1600, 'oly-lifeguards': 1500, 'oly-rental': 1600, 'oly-outofsorts': 1700, 'oly-convention': 1500, 'oly-icyperim': 1300,
+  'oly-loan': 1900, 'oly-wormsort': 1600, 'oly-berries': 1900, 'oly-swapity': 1600, 'oly-trisum': 1700, 'oly-clocktree': 1800, 'oly-dance': 1700, 'oly-notime': 1700,
+  'oly-spacedout': 1600, 'oly-comfy': 1700, 'oly-yearcow': 1500, 'oly-green': 1700, 'oly-soulmates': 1900, 'oly-frisbee': 1400, 'oly-veg3': 2000, 'oly-stamps3': 2000,
+  'oly-snowball': 1700, 'oly-castella': 1200, 'oly-selfstudy': 1700, 'oly-stones2': 1200, 'oly-roomtemp': 1400, 'oly-dispatch': 2100, 'oly-splitseq': 2300, 'oly-sculptures': 2300,
+  'oly-rivers': 2200, 'oly-sails': 2400, 'oly-mecho': 1800,
 };
 const HARD_TAGS: Record<string, number> = {
   centroid: 500, 'segment-tree-beats': 600, 'convex-hull-trick': 400, 'palindromic-tree': 500, 'link-cut': 700, 'suffix-array': 500, fft: 600, flow: 500,

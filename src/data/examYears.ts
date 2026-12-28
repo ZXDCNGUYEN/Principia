@@ -23,8 +23,8 @@ export const EXAM_YEARS: Record<string, YearGroup[]> = {
     {
       name: { vi: 'World Finals (chung kết thế giới)', en: 'World Finals' },
       links: [
-        ...range(2021, 2025).reverse().map((y) => ({ label: `WF ${y}`, url: `https://worldfinals.icpc.global/problems/${y}/finals` })),
-        { label: 'WF 1977–2020', url: 'https://icpc.global/worldfinals/problems' },
+        { label: 'WF 2025', url: 'https://worldfinals.icpc.global/problems/2025/finals/' },
+        { label: 'WF 1977–2024', url: 'https://icpc.global/worldfinals/problems' },
       ],
     },
     {

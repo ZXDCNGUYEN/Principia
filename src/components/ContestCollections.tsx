@@ -20,7 +20,7 @@ const KIND: Record<ContestLinkKind, { vi: string; en: string; cls: string }> = {
 const CollectionDetail: React.FC<{ vi: boolean; c: ContestCollection; real: RealPaper[]; onBack: () => void }> = ({ vi, c, real, onBack }) => {
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
-  const rows = c.contests.filter((x) => !needle || x.name.toLowerCase().includes(needle));
+  const rows = c.contests.filter((x) => !needle || x.name.toLowerCase().includes(needle) || x.problems?.some((p) => p.name.toLowerCase().includes(needle)));
   const byYear = useMemo(() => {
     const m = new Map<number, CollectionContest[]>();
     for (const x of rows) m.set(x.year, [...(m.get(x.year) ?? []), x]);
@@ -39,7 +39,7 @@ const CollectionDetail: React.FC<{ vi: boolean; c: ContestCollection; real: Real
         </div>
         <label className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2 h-4 w-4 text-slate-400" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={vi ? 'Lọc: 2023, Gold, Ngày 1…' : 'Filter…'} aria-label={vi ? 'Lọc kỳ thi' : 'Filter contests'}
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={vi ? 'Lọc: 2023, Gold, tên bài…' : 'Filter…'} aria-label={vi ? 'Lọc kỳ thi' : 'Filter contests'}
             className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-3 text-sm" />
         </label>
       </div>
@@ -68,6 +68,15 @@ const CollectionDetail: React.FC<{ vi: boolean; c: ContestCollection; real: Real
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${KIND[x.kind].cls}`}>{vi ? KIND[x.kind].vi : KIND[x.kind].en}</span>
                     <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                   </a>
+                  {x.problems && x.problems.length > 0 && (
+                    <ul className="flex flex-wrap gap-1.5 px-4 pb-2.5">
+                      {x.problems.map((p) => (
+                        <li key={p.url}>
+                          <a href={p.url} target="_blank" rel="noreferrer" className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700 hover:bg-blue-100 hover:text-blue-800">{p.name}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>

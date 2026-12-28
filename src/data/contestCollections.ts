@@ -67,7 +67,7 @@ function withDirect(id: string, generated: CollectionContest[], cover: 'name' | 
 
 /* ---------------- Tin học ---------------- */
 function icpc(): CollectionContest[] {
-  const wf = range(1977, 2025).map((y) => C(`ICPC World Finals ${y}`, y, y >= 2021 ? `https://worldfinals.icpc.global/problems/${y}/finals` : 'https://icpc.global/worldfinals/problems', 'official', 'World Finals'));
+  const wf = range(1977, 2025).map((y) => C(`ICPC World Finals ${y}`, y, y === 2025 ? `https://worldfinals.icpc.global/problems/${y}/finals/` : 'https://icpc.global/worldfinals/problems', 'official', 'World Finals'));
   const vn = range(2010, 2026).flatMap((y) => [
     C(`ICPC Vietnam National ${y}`, y, vnoj(`ICPC ${y}`), 'judge', 'Việt Nam · Quốc gia'),
     C(`ICPC Vietnam Central / Southern / Northern ${y}`, y, gs(`ICPC Vietnam ${y} miền đề thi`), 'search', 'Việt Nam · Miền'),
@@ -81,15 +81,21 @@ function gcj(): CollectionContest[] {
 function joi(): CollectionContest[] {
   return range(2006, 2026).flatMap((y) => [
     C(`JOI ${y} 予選 (Vòng loại)`, y, gs(`JOI ${y} 予選 問題`), 'search', 'Vòng loại'),
-    C(`JOI ${y} 本選 (Final)`, y, y >= 2019 ? `https://contests.ioi-jp.org/joi-ho-${y}/index-en.html` : ojuz(`JOI ${y} Final`), y >= 2019 ? 'official' : 'search', 'Final'),
-    ...range(1, 4).map((d) => C(`JOI Spring Camp ${y} · Ngày ${d}`, y, y >= 2022 ? `https://atcoder.jp/contests/joisp${y}` : ojuz(`JOI ${y} Spring Camp Day ${d}`), y >= 2022 ? 'judge' : 'search', 'Spring Camp')),
+    C(`JOI ${y} 本選 (Final)`, y, y >= 2019 ? `https://contests.ioi-jp.org/joi-${y >= 2026 ? 'final' : 'ho'}-${y}/index-en.html` : ojuz(`JOI ${y} Final`), y >= 2019 ? 'official' : 'search', 'Final'),
+    ...range(1, 4).map((d) => C(`JOI Spring Camp ${y} · Ngày ${d}`, y, y >= 2023 && y <= 2025 ? `https://atcoder.jp/contests/joisp${y}` : ojuz(`JOI ${y} Spring Camp Day ${d}`), y >= 2023 && y <= 2025 ? 'judge' : 'search', 'Spring Camp')),
     ...(y >= 2014 ? [C(`JOI Open ${y}`, y, ojuz(`JOI Open ${y}`), 'search', 'JOI Open')] : []),
   ]);
 }
+/** Rounds per season as listed on hsin.hr; the 2024/25 archive page is closed (403), so that season opens the COCI home page. */
+const COCI_ROUNDS: Record<number, number> = { 2006: 6, 2007: 6, 2008: 6, 2009: 7, 2010: 7, 2011: 6, 2012: 6, 2013: 6, 2014: 7, 2015: 7, 2016: 7, 2017: 7, 2018: 6, 2019: 6, 2020: 6, 2021: 6, 2022: 5, 2023: 5, 2024: 5, 2025: 6 };
+const COCI_NO_OLYMPIAD = [2022, 2024, 2025];
 function coci(): CollectionContest[] {
   return range(2006, 2025).flatMap((s) => {
-    const url = `https://hsin.hr/coci/archive/${s}_${s + 1}/`;
-    return [...range(1, s >= 2017 ? 5 : 7).map((k) => C(`COCI ${s}/${s + 1} · Vòng ${k}`, s + 1, url, 'official')), C(`Croatian OI ${s + 1}`, s + 1, url, 'official'), C(`COCI ${s}/${s + 1} · Olympiad`, s + 1, url, 'official')];
+    const file = (name: string) => (s === 2024 ? 'https://hsin.hr/coci/' : `https://hsin.hr/coci/archive/${s}_${s + 1}/${name}_tasks.pdf`);
+    return [
+      ...range(1, COCI_ROUNDS[s]).map((k) => C(`COCI ${s}/${s + 1} · Vòng ${k}`, s + 1, file(`contest${k}`), 'official')),
+      ...(COCI_NO_OLYMPIAD.includes(s) ? [] : [C(`COCI ${s}/${s + 1} · Olympiad`, s + 1, file('olympiad'), 'official')]),
+    ];
   });
 }
 function ucup(): CollectionContest[] {

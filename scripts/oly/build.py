@@ -1,11 +1,17 @@
 import os, subprocess, random, sys, json
 from refs3 import R, B
+import refs4
 from gens2 import G
+import gens3
+G.update(gens3.G)
 EXPECT = {'triangle':'30','game':'18 11','palindrome':'2','mobiles':'3\n4','batch':'153','miners':'12','islands':'24','raisins':'77','poi':'3 2',
  'quality':'9','ricehub':'3','race':'2','dreaming':'18','wall':'3\n4\n5\n4\n3\n3\n0\n0\n1\n0','shoes':'4','backup':'4','commando':'9','palindromes':'7','oil':'27',
  'stove':'4','bitaro':'2','jjooii':'2','exhibition':'2','cowdance':'4','lemonade':'3','grass':'3','haybales':'2\n2\n3\n4\n1\n0','closing':'YES\nNO\nYES\nYES',
  'moocast':'3','lifeguards':'7','rental':'725','convention':'4','sevens':'5','angry':'5','breedcount':'3 2 1\n1 0 0\n2 0 1','helpcross':'3','icyperim':'13 22',
- 'outofsorts':'4','flowers':'53','polygon':'33\n1 2','postoffice':'9','trail':'-1\n-1\n-1\n14\n12\n8','phidias':'10','mayan':'2','garage':'5300','boxes':'10','veg4':'3','sgame':'0'}
+ 'outofsorts':'4','flowers':'53','polygon':'33\n1 2','postoffice':'9','trail':'-1\n-1\n-1\n14\n12\n8','phidias':'10','mayan':'2','garage':'5300','boxes':'10','veg4':'3','sgame':'0',
+ 'loan':'2','wormsort':'9','berries':'8','swapity':'1\n2\n4\n3\n5\n7\n6','trisum':'3','clocktree':'1','spacedout':'22','dance':'4\n4\n3\n4\n1','notime':'4\n3',
+ 'comfy':'0\n0\n0\n1\n0\n0\n1\n2\n4','yearcow':'36','green':'8','soulmates':'8\n3\n8\n3\n0\n20','frisbee':'24','veg3':'2','stamps3':'4','snowball':'5\n4\n2\n6',
+ 'castella':'7\n9\n1\n1\n1\n3','selfstudy':'18','stones2':'1\n1\n1\n2\n2\n2','roomtemp':'1','dispatch':'6','splitseq':'108','sculptures':'11','rivers':'4','sails':'10','mecho':'1'}
 os.makedirs('/tmp/oly', exist_ok=True)
 def comp(name, src):
     p = f'/tmp/oly/{name}'
@@ -38,6 +44,7 @@ for key in G:
     if key in EXPECT and tests[0]['expectedOutput'].strip() != EXPECT[key]: print('SAMPLE FAIL', key, tests[0]['expectedOutput'][:80], 'expected', EXPECT[key])
     sz = sum(len(t['stdin'])+len(t['expectedOutput']) for t in tests)
     print(f'{key}: {len(tests)} tests, {sz/1024:.0f} KB'); out[key] = tests
-prev = json.load(open('/tmp/oly/tests.json')) if os.path.exists('/tmp/oly/tests.json') else {}
+OUT = os.environ.get('OUT', '/tmp/oly/tests.json')   # give each parallel run its own OUT; emit.py reads /tmp/oly/tests*.json
+prev = json.load(open(OUT)) if os.path.exists(OUT) else {}
 prev.update(out)
-json.dump(prev, open('/tmp/oly/tests.json','w'))
+json.dump(prev, open(OUT,'w'))

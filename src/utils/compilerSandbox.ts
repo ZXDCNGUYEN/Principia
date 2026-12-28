@@ -229,7 +229,7 @@ export async function compileAndExecuteCode(input: {
   /** Stop at the first failing test (online-judge style). */
   stopOnFirstFailure?: boolean;
   /** Custom output checker (float tolerance, any order…). */
-  check?: (expected: string, got: string) => boolean;
+  check?: (expected: string, got: string, stdin: string) => boolean;
   /** Output cap per run (default 64 KB); the test generator needs more. */
   maxOutputBytes?: number;
 }): Promise<CompilerRunResult> {

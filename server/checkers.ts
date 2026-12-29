@@ -85,6 +85,23 @@ function permScore(expected: string, got: string): number {
   return r <= 3 ? 1 : r < 12 ? Math.max(0, 1 - Math.log10(r - 2)) : 0;
 }
 
+/** APIO 2026 "bike": "OK hash valid". Right lengths with an invalid route give half of the points. */
+function bikeScore(expected: string, got: string): number {
+  const e = /^OK (\d+) 1\s*$/.exec(expected), g = /^OK (\d+) ([01])\s*$/.exec(got);
+  return e && g && e[1] === g[1] ? (g[2] === '1' ? 1 : 0.5) : 0;
+}
+
+/** APIO 2026 "navigation": "OK S subtask", official table of points for S cable types. */
+function navScore(expected: string, got: string): number {
+  const e = /^OK \d+ ([1-5])\s*$/.exec(expected), g = /^OK (\d+) ([1-5])\s*$/.exec(got);
+  if (!e || !g || e[1] !== g[2]) return 0;
+  const s = Number(g[1]), t = Number(g[2]);
+  if (t === 1) return s <= 5 ? 1 : 2 / 6;
+  if (t === 2) return (s <= 5 ? 14 : s === 6 ? 10 : s <= 9 ? 6 : s <= 15 ? 4 : 2) / 14;
+  if (t === 5) return (s <= 5 ? 40 : s === 6 ? 30 : s <= 9 ? 42 - 2 * s : s <= 15 ? 32 - s : 24 - 2 * Math.log2(s)) / 40;
+  return (s <= 4 ? 20 : s === 5 ? 17.5 : s === 6 ? 15 : s <= 9 ? 21 - s : s <= 15 ? 16 - 0.5 * s : 12 - Math.log2(s)) / 20;
+}
+
 /** TST 2025 "smatch": one value per call; the worst call decides. More than 10 questions are reported as 99999. */
 function matchScore(expected: string, got: string, stdin: string): number {
   const e = expected.trim().split(' '), g = got.trim().split(' '), n = toks(stdin);
@@ -147,6 +164,8 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
   if (spec === 'powers') return (_e, g, stdin) => checkPowers(stdin, g);
   if (spec === 'grader:match') return matchScore;
   if (spec === 'grader:permgame') return permScore;
+  if (spec === 'grader:bike') return bikeScore;
+  if (spec === 'grader:navigation') return navScore;
   if (spec.startsWith('grader:')) {
     const score = GRADER_SCORE[spec.slice(7)];
     return (e, g, stdin) => {

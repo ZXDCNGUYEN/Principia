@@ -35,11 +35,11 @@ def run(exe, inp, to=60):
     if r.returncode: raise RuntimeError(f'{exe} rc={r.returncode} {r.stderr[:300]}')
     return r.stdout.strip()
 sys.modules['build'] = sys.modules[__name__]   # gens4 calls comp/run while generating
-import refs6, refs7, refs8, refs9, refs10, refs11
-refs9.GRADER.update(refs10.GRADER); refs9.GRADER.update(refs11.GRADER)
-for m in (refs6, refs7, refs8, refs9, refs10, refs11): R.update(m.R); B.update(m.B)
-import gens4, gens5, gens6, gens7, gens8, gens9, gens10
-for m in (gens4, gens5, gens6, gens7, gens8, gens9, gens10): G.update(m.G)
+import refs6, refs7, refs8, refs9, refs10, refs11, refs12
+refs9.GRADER.update(refs10.GRADER); refs9.GRADER.update(refs11.GRADER); refs9.GRADER.update(refs12.GRADER)
+for m in (refs6, refs7, refs8, refs9, refs10, refs11, refs12): R.update(m.R); B.update(m.B)
+import gens4, gens5, gens6, gens7, gens8, gens9, gens10, gens11
+for m in (gens4, gens5, gens6, gens7, gens8, gens9, gens10, gens11): G.update(m.G)
 only = sys.argv[1:]
 out = {}
 for key in G:

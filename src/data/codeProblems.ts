@@ -19,6 +19,8 @@ export interface CodeProblem {
   checker?: string;
   /** Partial scoring: points for a group of test indices (sum 100). */
   subtasks?: Array<{ points: number; tests: number[] }>;
+  /** Tasks solved by writing functions (C++ only): header in server/graders and the code to start from. */
+  grader?: { header: string; starter: string };
   difficulty: CodeDifficulty;
   tags: string[];
   /** Lecture id to read first (see data/lectures). */

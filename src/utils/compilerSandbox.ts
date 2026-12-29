@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,6 +20,9 @@ export const MAX_OUTPUT_BYTES = 64 * 1024;
 export const MAX_TEST_CASES = 8;
 export const COMPILE_TIMEOUT_MS = 7000;
 export const RUN_TIMEOUT_MS = 4000;
+
+const GRADER_DIR = fileURLToPath(new URL('../../server/graders/', import.meta.url));
+const GRADERS = new Set(existsSync(GRADER_DIR) ? readdirSync(GRADER_DIR).filter((f) => f.endsWith('.h')) : []);
 
 export function isServerCompilerLanguage(lang: unknown): lang is ServerCompilerLanguage {
   return lang === 'python' || lang === 'cpp' || lang === 'c';
@@ -71,7 +76,15 @@ function runSubprocess(
       env: options.env,
       shell: false,
       stdio: ['pipe', 'pipe', 'pipe'],
+      // Own process group, so that processes started by the program can be killed with it.
+      detached: process.platform !== 'win32',
     });
+    const killAll = () => {
+      try {
+        if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL');
+        else child.kill('SIGKILL');
+      } catch { /* already gone */ }
+    };
 
     let stdoutBytes = 0;
     let stderrBytes = 0;
@@ -83,7 +96,7 @@ function runSubprocess(
 
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill('SIGKILL');
+      killAll();
     }, options.timeoutMs);
 
     child.stdout.on('data', (chunk: Buffer) => {
@@ -117,6 +130,9 @@ function runSubprocess(
       reject(err);
     });
 
+    // A leftover child process would keep the output pipe open and 'close' would never come.
+    child.on('exit', killAll);
+
     child.on('close', (code) => {
       if (settled) return;
       settled = true;
@@ -131,6 +147,7 @@ function runSubprocess(
       });
     });
 
+    child.stdin.on('error', () => undefined); // the program may stop before reading all its input
     if (options.stdin) {
       child.stdin.write(options.stdin);
     }
@@ -229,7 +246,9 @@ export async function compileAndExecuteCode(input: {
   /** Stop at the first failing test (online-judge style). */
   stopOnFirstFailure?: boolean;
   /** Custom output checker (float tolerance, any order…). */
-  check?: (expected: string, got: string, stdin: string) => boolean;
+  check?: (expected: string, got: string, stdin: string) => boolean | number;
+  /** Header in server/graders that calls the submitted functions (C++ only). It holds main(), so it is always included first. */
+  grader?: string;
   /** Output cap per run (default 64 KB); the test generator needs more. */
   maxOutputBytes?: number;
 }): Promise<CompilerRunResult> {
@@ -246,7 +265,15 @@ export async function compileAndExecuteCode(input: {
         ? 'main.cjs'
         : 'main.py';
     const sourcePath = resolveSafeWorkFile(workDir, fileName);
-    await fs.writeFile(sourcePath, input.language === 'javascript' ? wrapJavaScript(input.code) : input.code, 'utf-8');
+    let source = input.language === 'javascript' ? wrapJavaScript(input.code) : input.code;
+    if (input.language === 'cpp') {
+      // Tasks solved by writing functions: put the grader headers next to the program.
+      const used = new Set(input.grader ? [input.grader] : []);
+      for (const m of input.code.matchAll(/^\s*#\s*include\s*"(\w+\.h)"/gm)) if (GRADERS.has(m[1])) used.add(m[1]);
+      if (used.size) for (const name of GRADERS) await fs.copyFile(path.join(GRADER_DIR, name), resolveSafeWorkFile(workDir, name));
+      if (input.grader) source = `#include "${input.grader}"\n#line 1 "main.cpp"\n${source}`;
+    }
+    await fs.writeFile(sourcePath, source, 'utf-8');
 
     // Windows installs Python as `python` (python3 is usually only a Store shortcut).
     let runCommand = process.platform === 'win32' ? 'python' : 'python3';

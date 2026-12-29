@@ -104,6 +104,159 @@ add('chemistry', *P, 'IChO 1975 · Bài 4', 'Axit – bazơ', 3, 'Pha loãng axi
 add('chemistry', *P, 'IChO 1975 · Bài 6', 'Cân bằng hoá học', 2, 'Cân bằng H₂ + I₂ ⇌ 2HI', 'Phản ứng $\\mathrm{H_2 + I_2 \\rightleftharpoons 2HI}$ có $K = 70{,}0$ ở $600\\,°C$. (a) Trộn $\\mathrm{H_2}$ và $\\mathrm{I_2}$ theo tỉ lệ mol $1:1$: bao nhiêu phần trăm iot chuyển thành HI? (b) Trộn theo tỉ lệ $\\mathrm{H_2 : I_2} = 2 : 1$ thì sao? (c) Cần trộn bao nhiêu mol $\\mathrm{H_2}$ với $1$ mol $\\mathrm{I_2}$ để $99\\%$ iot phản ứng? Ghi ba kết quả theo thứ tự (a) %, (b) %, (c) mol.',
     '(a) $80{,}7\\%$; (b) $95{,}1\\%$; (c) $6{,}59$ mol.', '(a) $\\frac{4\\alpha^2}{(1-\\alpha)^2} = 70$, $\\alpha = \\frac{\\sqrt{70}}{2 + \\sqrt{70}} = 0{,}807$. (b) $\\frac{4x^2}{(2-x)(1-x)} = 70$, tức $66x^2 - 210x + 140 = 0$, $x = 0{,}951$. (c) $\\frac{1{,}98^2}{0{,}01(n - 0{,}99)} = 70$, $n = 6{,}59$ mol.', [80.7, 95.1, 6.59], 0.01)
 
+# ---------------- IMO 2026 ----------------
+P = ('imo-2026', 'IMO 2026')
+add('math', *P, 'IMO 2026 · Bài 1', 'Số học', 2, 'Khổng Tử và 2026 số trên bảng', r'''Trên bảng có $2026$ số nguyên lớn hơn $1$, không nhất thiết khác nhau. Mỗi bước, Khổng Tử chọn hai số $m > 1$ và $n > 1$ ở hai vị trí khác nhau trên bảng rồi thay chúng bằng hai số
+$$\gcd(m, n) \quad \text{và} \quad \frac{\operatorname{lcm}(m, n)}{\gcd(m, n)}.$$
+Ông tiếp tục cho đến khi không thực hiện được bước nào nữa.
+
+(a) Chứng minh rằng dù Khổng Tử chọn thế nào, sau hữu hạn bước trên bảng còn đúng một số $M$ lớn hơn $1$.
+
+(b) Chứng minh rằng giá trị của $M$ không phụ thuộc vào cách chọn của Khổng Tử.
+
+(Ở đây $\gcd(x, y)$ là ước chung lớn nhất và $\operatorname{lcm}(x, y)$ là bội chung nhỏ nhất của hai số nguyên dương $x, y$.)''',
+    r'''Với mỗi số nguyên tố $p$, gọi $g_p$ là ước chung lớn nhất của các số mũ của $p$ trong $2026$ số ban đầu. Khi đó quá trình luôn dừng và $M = \prod_p p^{g_p}$.''',
+    r'''**Quá trình dừng.** Xét tích $S$ của các số trên bảng và số lượng $k$ các số lớn hơn $1$. Vì $mn = \gcd(m,n)\operatorname{lcm}(m,n)$ nên tích hai số mới bằng $\dfrac{mn}{\gcd(m,n)}$.
+
+- Nếu $\gcd(m,n) > 1$ thì $S$ giảm thật sự.
+- Nếu $\gcd(m,n) = 1$ thì hai số mới là $1$ và $mn$: $S$ giữ nguyên, $k$ giảm đi $1$.
+
+$S$ là số nguyên dương nên chỉ giảm hữu hạn lần, và giữa hai lần giảm $S$ thì $k$ chỉ giảm hữu hạn lần. Vậy quá trình dừng, và khi đó có nhiều nhất một số lớn hơn $1$.
+
+**Luôn còn ít nhất một số lớn hơn 1.** Nếu hai số mới đều bằng $1$ thì $\gcd(m,n) = \operatorname{lcm}(m,n) = 1$, suy ra $m = n = 1$, vô lý. Vậy khi dừng có đúng một số $M > 1$. Đó là câu (a).
+
+**Đại lượng bất biến.** Cố định số nguyên tố $p$, gọi $a, b$ là số mũ của $p$ trong $m, n$. Sau một bước, hai số mũ này thành $\min(a,b)$ và $\max(a,b) - \min(a,b)$. Vì $\gcd(\min(a,b), \max(a,b) - \min(a,b)) = \gcd(a,b)$ (quy ước $\gcd(a,0) = a$) nên ước chung lớn nhất $g_p$ của tất cả số mũ của $p$ trên bảng không đổi.
+
+Khi kết thúc, các số khác $M$ đều bằng $1$ nên có số mũ $0$. Do đó số mũ của $p$ trong $M$ đúng bằng $g_p$. Vậy $M = \prod_p p^{g_p}$ chỉ phụ thuộc các số ban đầu. Đó là câu (b).''')
+add('math', *P, 'IMO 2026 · Bài 2', 'Hình học', 3, 'Tâm đường tròn AKL cách đều hai trung điểm', r'''Cho tam giác $ABC$, gọi $M$ và $N$ lần lượt là trung điểm của các cạnh $AB$ và $AC$. Các điểm $K$ và $L$ lần lượt nằm hẳn bên trong các tam giác $BMC$ và $BNC$, sao cho $K$ nằm hẳn bên trong tam giác $ABL$ và $L$ nằm hẳn bên trong tam giác $AKC$. Giả sử
+$$\angle KBA = \angle ACL, \quad \angle LBK = \angle LNC \quad \text{và} \quad \angle LCK = \angle BMK.$$
+Gọi $O$ là tâm đường tròn ngoại tiếp tam giác $AKL$. Chứng minh rằng $OM = ON$.''',
+    r'''Gọi $X = BK \cap AC$, $Y = CL \cap AB$. Khi đó $M, Y, X, N$ cùng nằm trên một đường tròn, và $BC$ là trục đẳng phương của đường tròn đó với đường tròn $(AKL)$. Vì $MN \parallel BC$ nên $M$ và $N$ có cùng phương tích đối với $(AKL)$, tức là $OM = ON$.''',
+    r'''Gọi $X = BK \cap AC$ và $Y = CL \cap AB$. Ký hiệu $\mathcal{P}(T, \omega)$ là phương tích của điểm $T$ đối với đường tròn $\omega$.
+
+**Bước 1. Ba đường tròn.** Vì $\angle YBX = \angle KBA = \angle ACL = \angle YCX$ nên $B, Y, X, C$ đồng viên, suy ra $AY \cdot AB = AX \cdot AC$. Chia hai vế cho $2$ được $AY \cdot AM = AX \cdot AN$, nên $M, Y, X, N$ cùng thuộc một đường tròn $\omega$.
+
+Vì $K$ nằm trong tam giác $ABL$ và $L$ nằm trong tam giác $BNC$ nên hai góc $\angle LBK$ và $\angle LNC$ cùng hướng. Từ $\angle LBK = \angle LNC$ suy ra $B, N, L, X$ cùng thuộc một đường tròn $\omega_1$. Tương tự, từ $\angle LCK = \angle BMK$ suy ra $C, M, K, Y$ cùng thuộc một đường tròn $\omega_2$. (Nếu $X \equiv N$ hoặc $Y \equiv M$ thì hiểu là đường tròn tiếp xúc với cạnh tương ứng tại điểm đó.)
+
+**Bước 2. Hàm bậc nhất.** Đặt $f(T) = \mathcal{P}(T, (AKL)) - \mathcal{P}(T, \omega)$. Hiệu hai phương tích là hàm bậc nhất theo tọa độ của $T$. Ta có
+$$f(A) = -\mathcal{P}(A, \omega) = -e, \quad e = \overline{AM} \cdot \overline{AY} = \overline{AN} \cdot \overline{AX}.$$
+
+Hàm $\lambda(T) = \mathcal{P}(T, \omega_1) - \mathcal{P}(T, \omega)$ cũng bậc nhất và bằng $0$ trên đường thẳng $AC$, vì cả hai đường tròn cùng đi qua $N$ và $X$. Hơn nữa $\lambda(B) = -\overline{BM} \cdot \overline{BY}$. Viết tọa độ tỉ cự $L = uA + vB + wC$ với $u + v + w = 1$ thì $\lambda(L) = -v\,\overline{BM} \cdot \overline{BY}$. Vì $L$ thuộc cả $(AKL)$ và $\omega_1$ nên $f(L) = -\mathcal{P}(L, \omega) = \lambda(L)$. Do đó
+$$-ue + v f(B) + w f(C) = -v\,\overline{BM} \cdot \overline{BY}. \quad (1)$$
+
+**Bước 3. Rút gọn.** $L$ nằm trên $CY$ nên $u : v = BY : AY$. Mặt khác $AM = BM$, vậy $ue = u \cdot AM \cdot AY = v \cdot BY \cdot BM$. Thay vào $(1)$ được
+$$v f(B) + w f(C) = 0. \quad (2)$$
+Làm tương tự với $K = u'A + v'B + w'C$, dùng $\omega_2$, $K \in BX$ và $AN = CN$, ta được
+$$v' f(B) + w' f(C) = 0. \quad (3)$$
+
+Vì $A, K, L$ không thẳng hàng nên $v : w \ne v' : w'$. Từ $(2)$ và $(3)$ suy ra $f(B) = f(C) = 0$.
+
+**Bước 4. Kết luận.** Hàm bậc nhất $f$ bằng $0$ trên $BC$ nên nhận giá trị không đổi trên mỗi đường thẳng song song với $BC$. Vì $MN \parallel BC$ nên $f(M) = f(N)$. Mà $M, N \in \omega$ nên $\mathcal{P}(M, (AKL)) = \mathcal{P}(N, (AKL))$, tức là $OM^2 - OA^2 = ON^2 - OA^2$. Vậy $OM = ON$.''')
+add('math', *P, 'IMO 2026 · Bài 3', 'Tổ hợp', 3, 'Lưu Bang và Hạng Vũ chia gậy', r'''Cho số nguyên dương $n$. Lưu Bang và Hạng Vũ có một cây gậy dài $1$ và muốn chia nhau cây gậy đó. Đầu tiên Lưu Bang đánh dấu nhiều nhất $n$ điểm trên gậy, sau đó Hạng Vũ đánh dấu nhiều nhất $n$ điểm trên gậy. Các điểm được đánh dấu đôi một khác nhau. Tiếp theo, cây gậy được cắt tại tất cả các điểm đã đánh dấu, tạo thành một số khúc. Sau đó hai người luân phiên lấy, mỗi lượt lấy một khúc tùy ý chưa ai lấy, Lưu Bang lấy trước.
+
+Mỗi người đều muốn tổng độ dài các khúc của mình lớn nhất có thể. Với mỗi $n$, hãy tìm giá trị $c$ lớn nhất sao cho Lưu Bang luôn bảo đảm lấy được tổng độ dài ít nhất là $c$, bất kể Hạng Vũ chơi thế nào.''',
+    r'''$c = \dfrac{2^n}{2^{n+1} - 1}$.''',
+    r'''Đặt $\delta = \dfrac{1}{2^{n+1} - 1}$. Đáp số cần chứng minh là $c = \dfrac{1 + \delta}{2}$.
+
+**Giai đoạn lấy khúc.** Xếp các khúc theo độ dài $p_1 \ge p_2 \ge p_3 \ge \dots$ và đặt $D = p_1 - p_2 + p_3 - p_4 + \dots$. Nếu Lưu Bang luôn lấy khúc dài nhất còn lại thì ở lượt thứ $i$ của mình, anh lấy được khúc dài ít nhất $p_{2i-1}$, nên tổng ít nhất là $p_1 + p_3 + \dots = \frac{1 + D}{2}$. Tương tự, nếu Hạng Vũ luôn lấy khúc dài nhất còn lại thì Hạng Vũ được ít nhất $p_2 + p_4 + \dots$, nên Lưu Bang được nhiều nhất $\frac{1 + D}{2}$. Vậy kết quả đúng bằng $\frac{1+D}{2}$, và chỉ cần xét $D$.
+
+**Phần của Lưu Bang.** Ta chứng minh Lưu Bang bảo đảm được $D \ge \delta$. Lưu Bang chia gậy thành $n + 1$ khúc dài $\delta, 2\delta, 4\delta, \dots, 2^n\delta$. Sau khi Hạng Vũ đánh dấu, có nhiều nhất $2n + 1$ khúc nhỏ. Ghép cặp $(p_1, p_2), (p_3, p_4), \dots$; có nhiều nhất $n$ cặp, và có thể thừa một khúc nhỏ nhất.
+
+Lập đồ thị có $n + 1$ đỉnh là các khúc ban đầu; mỗi cặp $(p_{2i-1}, p_{2i})$ là một cạnh nối hai khúc ban đầu chứa hai khúc nhỏ đó (có thể là khuyên). Số cạnh ít hơn số đỉnh nên có một thành phần liên thông là cây. Tô các đỉnh của cây bằng hai màu sao cho hai đầu mỗi cạnh khác màu, rồi gán dấu $+$ cho một màu và $-$ cho màu kia. Tổng có dấu của các khúc ban đầu trong cây là tổng có dấu của các hiệu $p_{2i-1} - p_{2i}$, có thể cộng hoặc trừ thêm khúc thừa. Trị tuyệt đối của tổng này không vượt quá $D$.
+
+Mặt khác, tổng có dấu của một số lũy thừa khác nhau của $2$ là số nguyên khác $0$ (lũy thừa lớn nhất lớn hơn tổng các lũy thừa còn lại). Vậy tổng nói trên có trị tuyệt đối ít nhất $\delta$, suy ra $D \ge \delta$.
+
+**Phần của Hạng Vũ.** Ta chứng minh Hạng Vũ bảo đảm được $D \le \delta$. Nhận xét: bỏ đi hai khúc bằng nhau thì $D$ không đổi.
+
+Giả sử Lưu Bang tạo ra $k$ khúc. Nếu $k \le n$, Hạng Vũ cắt đôi mọi khúc, khi đó $D = 0$. Nếu $k = n + 1$, xét $2^{n+1}$ tổng con của $n + 1$ độ dài; chúng đều thuộc $[0, 1]$ nên có hai tổng con chênh nhau không quá $\delta$. Bỏ các khúc chung, ta được hai tập khúc rời nhau $A, B$, không cùng rỗng, có tổng $a \ge b$ và $a - b \le \delta$.
+
+- Mỗi khúc không thuộc $A \cup B$ được cắt đôi, hết $n + 1 - |A| - |B|$ điểm.
+- Nếu $B \ne \varnothing$: tưởng tượng xếp các khúc của $A$ liền nhau thành một đoạn, các khúc của $B$ thành một đoạn, hai đoạn có chung đầu trái. Cắt $A$ tại các điểm nối của $B$ và tại điểm cuối của $B$, cắt $B$ tại các điểm nối của $A$. Cần nhiều nhất $(|B| - 1) + 1 + (|A| - 1) = |A| + |B| - 1$ điểm. Các khúc nhỏ của $A$ và $B$ bằng nhau từng cặp, chỉ thừa phần của $A$ có tổng $a - b \le \delta$.
+- Nếu $B = \varnothing$: không cắt $A$, các khúc của $A$ có tổng $a \le \delta$.
+
+Tổng số điểm đã dùng không quá $n$. Sau khi bỏ các cặp bằng nhau, các khúc còn lại có tổng không quá $\delta$ nên $D \le \delta$.
+
+Vậy $c = \dfrac{1 + \delta}{2} = \dfrac{2^n}{2^{n+1} - 1}$.''')
+add('math', *P, 'IMO 2026 · Bài 4', 'Tổ hợp', 2, 'Thiền Vu và Mộc Lan cắt tam giác', r'''Thiền Vu và Mộc Lan chơi một trò chơi với góc $\theta$ cho trước, $0^\circ < \theta < 180^\circ$, mà cả hai đều biết. Đầu tiên, Thiền Vu làm một tam giác giấy $T$ có kích thước tùy ý. Sau đó hai người lặp lại các bước sau:
+
+- Nếu $T$ có ít nhất một góc đúng bằng $\theta$ thì trò chơi dừng và Mộc Lan thắng.
+- Nếu không, Mộc Lan chọn một điểm $P$ trên biên của $T$, khác ba đỉnh, rồi cắt thẳng từ $P$ đến đỉnh đối diện, chia $T$ thành hai tam giác.
+- Thiền Vu bỏ đi một trong hai tam giác. Tam giác còn lại trở thành $T$ mới.
+
+Với những giá trị thực nào của $\theta$ thì Mộc Lan có thể bảo đảm thắng sau hữu hạn bước, bất kể Thiền Vu chơi thế nào?''',
+    r'''$\theta = \dfrac{180^\circ}{n}$ với $n$ là số nguyên, $n \ge 2$.''',
+    r'''Gọi một góc là *tốt* nếu số đo của nó là bội nguyên dương của $\theta$.
+
+**Phần 1.** Nếu $\theta = 180^\circ / n$ với $n \ge 2$ thì Mộc Lan thắng.
+
+Trường hợp $T$ có góc tốt. Giả sử góc đó bằng $k\theta$. Nếu $k = 1$ thì Mộc Lan đã thắng. Nếu $k \ge 2$, Mộc Lan cắt từ đỉnh đó, chia góc thành $\theta$ và $(k-1)\theta$. Dù Thiền Vu bỏ phần nào, tam giác còn lại có góc $\theta$ hoặc góc $(k-1)\theta$. Sau nhiều nhất $k - 1$ bước như vậy, Mộc Lan thắng.
+
+Trường hợp $T$ không có góc tốt. Gọi $\alpha$ là góc lớn nhất, tại đỉnh $A$, hai góc kia là $\beta, \gamma$. Khi $P$ chạy trên cạnh $BC$, góc $\angle APB$ nhận mọi giá trị trong khoảng $(\gamma, \gamma + \alpha)$. Ta chứng minh khoảng này chứa một bội $j\theta$ với $1 \le j \le n - 1$:
+
+- $n \ge 3$: ta có $\alpha \ge 60^\circ \ge \theta$ và $\alpha \ne \theta$ nên $\alpha > \theta$. Khoảng mở có độ dài lớn hơn $\theta$ nên chứa một bội của $\theta$.
+- $n = 2$: $\theta = 90^\circ$. Hai góc nhỏ hơn $\beta, \gamma$ đều nhỏ hơn $90^\circ$ nên $\gamma < 90^\circ < 180^\circ - \beta = \gamma + \alpha$.
+
+Mộc Lan chọn $P$ để $\angle APB = j\theta$; khi đó $\angle APC = (n - j)\theta$. Cả hai tam giác đều có góc tốt, trở về trường hợp trước.
+
+**Phần 2.** Nếu $\theta$ không có dạng trên thì Thiền Vu không bao giờ thua. Khi đó $180^\circ$ không phải là bội của $\theta$. Thiền Vu chọn tam giác ban đầu không có góc tốt. Ta chứng minh Thiền Vu luôn giữ được tính chất này.
+
+Giả sử $T = ABC$ không có góc tốt và Mộc Lan cắt từ $A$ đến $P \in BC$. Đặt $\alpha_1 = \angle BAP$, $\alpha_2 = \angle PAC$, $\varphi = \angle APB$. Hai tam giác có các góc $(\beta, \alpha_1, \varphi)$ và $(\gamma, \alpha_2, 180^\circ - \varphi)$. Giả sử cả hai đều có góc tốt. Vì $\beta, \gamma$ không tốt nên chỉ có bốn khả năng:
+
+- $\alpha_1, \alpha_2$ cùng tốt: suy ra $\alpha = \alpha_1 + \alpha_2$ tốt, vô lý.
+- $\varphi$ và $180^\circ - \varphi$ cùng tốt: suy ra $180^\circ$ là bội của $\theta$, vô lý.
+- $\alpha_1$ và $180^\circ - \varphi$ cùng tốt: vì $180^\circ - \varphi = \beta + \alpha_1$ nên $\beta$ là hiệu dương của hai bội của $\theta$, suy ra $\beta$ tốt, vô lý.
+- $\varphi$ và $\alpha_2$ cùng tốt: vì $\varphi = \gamma + \alpha_2$ nên $\gamma$ tốt, vô lý.
+
+Vậy luôn có một tam giác không có góc tốt để Thiền Vu giữ lại. Tam giác đó không có góc bằng $\theta$, nên trò chơi không bao giờ dừng.''')
+add('math', *P, 'IMO 2026 · Bài 5', 'Đại số', 3, 'Phương trình hàm kẹp giữa hai trung bình', r'''Ký hiệu $\mathbb{R}_{>0}$ là tập hợp các số thực dương. Tìm tất cả các hàm số $f : \mathbb{R}_{>0} \to \mathbb{R}_{>0}$ thỏa mãn
+$$\sqrt{\frac{x^2 + f(y)^2}{2}} \ \ge\ \frac{f(x) + y}{2} \ \ge\ \sqrt{x f(y)}$$
+với mọi $x, y \in \mathbb{R}_{>0}$.''',
+    r'''$f(x) = x + c$ với $c \ge 0$ là hằng số.''',
+    r'''**Thử lại.** Với $f(x) = x + c$, $c \ge 0$, ta có $f(x) + y = x + f(y)$. Hai bất đẳng thức trở thành bất đẳng thức giữa trung bình toàn phương, trung bình cộng và trung bình nhân của $x$ và $f(y)$, nên đúng.
+
+**Bước 1.** Thay $x = f(y)$: hai vế ngoài cùng đều bằng $f(y)$, nên $f(f(y)) + y = 2f(y)$. Đặt $d(y) = f(y) - y$. Khi đó $d(f(y)) = d(y)$, suy ra $f^{k}(y) = y + k\,d(y)$ với mọi $k \ge 0$ ($f^k$ là $f$ lặp $k$ lần). Vì các số này luôn dương nên $d(y) \ge 0$. Ngoài ra, $d\big(y + k\,d(y)\big) = d(y)$.
+
+**Bước 2.** Mọi giá trị dương của $d$ bằng nhau. Đặt $z = f(y)$, $S = x + z$, $D = x - z$. Vì $f(x) + y = S + d(x) - d(y)$ và $2(x^2 + z^2) = S^2 + D^2$ nên bất đẳng thức bên trái tương đương
+$$\big(S + d(x) - d(y)\big)^2 \le S^2 + D^2. \quad (*)$$
+Giả sử có $x_0, y_0$ với $a = d(x_0) > b = d(y_0) > 0$. Áp dụng $(*)$ cho $x = x_0 + ka$ và $y = y_0 + mb$; khi đó $d(x) = a$, $d(y) = b$. Với mỗi $k$ đủ lớn, chọn $m$ để $|D| \le b$. Từ $(*)$ suy ra $2S(a - b) < D^2 \le b^2$, vô lý khi $k \to \infty$ vì $S \to \infty$.
+
+Vậy tồn tại $c > 0$ sao cho $d(x) \in \{0, c\}$ với mọi $x$ (nếu $d$ luôn bằng $0$ thì $f(x) = x$, xong).
+
+**Bước 3.** Điểm có $d = 0$ luôn nhỏ hơn điểm có $d = c$. Giả sử $d(y) = 0$, $d(x_0) = c$ và $y \ge x_0$. Chọn $k$ để $x = x_0 + kc$ thỏa mãn $|x - y| \le c$. Khi đó $z = y$ và $(*)$ cho $(S + c)^2 \le S^2 + c^2$, tức là $2Sc \le 0$, vô lý.
+
+**Bước 4. Không thể có cả hai loại điểm.** Giả sử có cả hai loại. Theo bước 3, tồn tại $t > 0$ là cận trên đúng của các điểm có $d = 0$ và cũng là cận dưới đúng của các điểm có $d = c$. Lấy $x$ có $d(x) = 0$ và $y$ có $d(y) = c$. Bất đẳng thức bên phải cho
+$$\frac{x + y}{2} \ge \sqrt{x(y + c)}.$$
+Cho $x \to t$ và $y \to t$ được $t \ge \sqrt{t(t + c)}$, vô lý vì $c > 0$.
+
+Vậy $d$ là hằng số, tức là $f(x) = x + c$ với $c \ge 0$.''')
+add('math', *P, 'IMO 2026 · Bài 6', 'Số học', 3, 'Dãy tham lam không nguyên tố cùng nhau', r'''Cho dãy vô hạn $a_1, a_2, a_3, \dots$ gồm các số nguyên lớn hơn $1$. Giả sử với mọi số nguyên dương $n$, số $a_{n+1}$ là số nguyên dương nhỏ nhất lớn hơn $a_n$ sao cho $\gcd(a_{n+1}, a_i) > 1$ với mọi $i = 1, 2, \dots, n$. Chứng minh rằng tồn tại các số nguyên dương $T$ và $L$ sao cho
+$$a_{n+T} = a_n + L$$
+với mọi số nguyên dương $n$.''',
+    r'''Một số $m \ge a_1$ thuộc dãy khi và chỉ khi $\gcd(m, a_i) > 1$ với mọi $i$. Chứng minh điều kiện này chỉ phụ thuộc vào hữu hạn số nguyên tố (các số nguyên tố không quá $a_1^2$). Lấy $L$ là tích các số nguyên tố đó và $T$ là số số hạng của dãy trong $[a_1, a_1 + L)$.''',
+    r'''Gọi $S(m)$ là tập các ước nguyên tố của $m$, và $\mathcal{F} = \{S(a_i) : i \ge 1\}$.
+
+**Bước 1. Mô tả dãy.** Ta chứng minh: số $m \ge a_1$ thuộc dãy khi và chỉ khi $\gcd(m, a_i) > 1$ với mọi $i$.
+
+Chiều thuận suy từ định nghĩa, xét cả $i < n$, $i = n$ và $i > n$. Chiều ngược: nếu $m > a_1$ thỏa mãn điều kiện nhưng không thuộc dãy, chọn $n$ sao cho $a_n < m < a_{n+1}$; khi đó $m$ nhỏ hơn $a_{n+1}$ mà vẫn thỏa mãn yêu cầu chọn, vô lý.
+
+Nói cách khác, $m \ge a_1$ thuộc dãy khi và chỉ khi $S(m)$ có phần tử chung với mọi tập của $\mathcal{F}$. Đặc biệt, hai tập bất kỳ của $\mathcal{F}$ có phần tử chung, và việc $m \ge a_1$ có thuộc dãy hay không chỉ phụ thuộc $S(m)$.
+
+**Bước 2. Các tập cực tiểu.** Gọi $\mathcal{M}$ là họ các tập cực tiểu (theo quan hệ bao hàm) của $\mathcal{F}$. Mỗi tập của $\mathcal{F}$ hữu hạn nên chứa một tập của $\mathcal{M}$. Vậy $m \ge a_1$ thuộc dãy khi và chỉ khi $S(m)$ có phần tử chung với mọi tập của $\mathcal{M}$.
+
+**Bước 3.** Mọi số nguyên tố xuất hiện trong $\mathcal{M}$ đều không vượt quá $a_1^2$. Giả sử ngược lại, có số nguyên tố $q > a_1^2$ thuộc một tập $A \in \mathcal{M}$. Đặt $B = A \setminus \{q\}$ và $r$ là tích các phần tử của $B$.
+
+Vì $q > a_1$ nên $q \nmid a_1$. Mà $A$ có phần tử chung với $S(a_1)$, nên $B$ chứa một số nguyên tố $p \mid a_1$, $p \le a_1$. Gọi $N$ là số nhỏ nhất có dạng $r p^e$ ($e \ge 0$) mà $N \ge a_1$. Nếu $r \ge a_1$ thì $N = r$; nếu không thì $N < a_1 p \le a_1^2$.
+
+Ta có $S(N) = B$. Vì $A$ cực tiểu nên $B \notin \mathcal{F}$, do đó $N$ không thuộc dãy. Theo cách chọn dãy, có $a_i < N$ với $\gcd(a_i, N) = 1$, tức là $S(a_i) \cap B = \varnothing$. Nhưng $S(a_i) \cap A \ne \varnothing$ nên $q \mid a_i$. Suy ra $N > a_i \ge q > a_1^2$, vậy $N = r$.
+
+Lấy $C \in \mathcal{M}$ với $C \subseteq S(a_i)$. Vì $C \cap A \ne \varnothing$ và $C \cap B = \varnothing$ nên $q \in C$. Gọi $s$ là tích các phần tử của $C \setminus \{q\}$. Khi đó $qs \le a_i < r$, nên $s < r$.
+
+Vậy từ mỗi tập $A \in \mathcal{M}$ chứa $q$ với tích $r$, ta tìm được tập $C \in \mathcal{M}$ chứa $q$ với tích $s < r$. Lặp lại mãi được một dãy số nguyên dương giảm vô hạn, vô lý.
+
+**Bước 4. Kết luận.** Gọi $L$ là tích các số nguyên tố không vượt quá $a_1^2$. Theo bước 3, mọi số nguyên tố thuộc các tập của $\mathcal{M}$ đều là ước của $L$. Do đó với mọi $m \ge a_1$, hai số $m$ và $m + L$ có cùng ước nguyên tố trong các tập của $\mathcal{M}$. Theo bước 2, $m$ thuộc dãy khi và chỉ khi $m + L$ thuộc dãy.
+
+Gọi $T$ là số số hạng của dãy trong nửa khoảng $[a_1, a_1 + L)$; $T \ge 1$ vì có $a_1$. Phép cộng $L$ là song ánh giữ thứ tự từ các số hạng của dãy vào các số hạng không nhỏ hơn $a_1 + L$. Vì có đúng $T$ số hạng nhỏ hơn $a_1 + L$ nên số hạng thứ $n$ được chuyển thành số hạng thứ $n + T$, tức là $a_{n+T} = a_n + L$ với mọi $n \ge 1$.''')
+
 items.sort(key=lambda e: (e['subject'], e['examId'], e['paper']))
 json.dump(items, open(OUT, 'w'), ensure_ascii=False, indent=0)
 print(sorted({e['paperTitle'] for e in items}))

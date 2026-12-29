@@ -29,9 +29,9 @@ interface JudgeOutcome {
   passed: number;
   total: number;
   compileLog: string;
-  rows: Array<{ verdict: Verdict; durationMs: number; isSample: boolean; expected: string; got: string; stderr: string }>;
+  rows: Array<{ verdict: Verdict; note?: string; durationMs: number; isSample: boolean; expected: string; got: string; stderr: string }>;
   score?: number;
-  subtasks?: Array<{ points: number; ok: boolean; tests: number }>;
+  subtasks?: Array<{ points: number; got?: number; ok: boolean; tests: number }>;
 }
 
 const DIFF_CLS: Record<CodeDifficulty, string> = {
@@ -264,7 +264,8 @@ export const CodePracticeView: React.FC<{
   }, [initialProblemId]);
 
   useEffect(() => {
-    setCode(localStorage.getItem(CODE_KEY(problem.id)) ?? '');
+    setCode(localStorage.getItem(CODE_KEY(problem.id)) ?? problem.grader?.starter ?? '');
+    if (problem.grader) setLanguage('cpp');
     setOutcome(null);
     setError(null);
   }, [problem.id]);
@@ -550,7 +551,7 @@ export const CodePracticeView: React.FC<{
               <span className="text-sm font-semibold text-slate-900">{t('practice.yourCode')}</span>
               <button
                 type="button"
-                onClick={() => updateCode('')}
+                onClick={() => updateCode(problem.grader?.starter ?? '')}
                 className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-700"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -560,7 +561,8 @@ export const CodePracticeView: React.FC<{
             <div className="keep-dark bg-slate-950">
               <CodeEditor value={code} onChange={updateCode} language={language} placeholder={t('practice.codePlaceholder')} ariaLabel={t('practice.yourCode')} />
             </div>
-            <RunBox code={code} language={language} vi={L === 'vi'} />
+            {problem.grader && <p className="border-t border-slate-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">{L === 'vi' ? 'Bài này viết hàm bằng C++, không viết hàm main(). Khi chạy thử, dữ liệu vào theo định dạng của trình chấm ghi trong đề.' : 'Write the C++ functions only, without main(). Custom input follows the grader format in the statement.'}</p>}
+            <RunBox code={code} language={language} vi={L === 'vi'} grader={problem.grader?.header} />
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 px-4 py-3">
               {!auth.user && (
                 <button type="button" onClick={() => auth.openAuth('login')} className="mr-auto inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-700">
@@ -605,8 +607,8 @@ export const CodePracticeView: React.FC<{
                   <div className="text-sm font-semibold text-slate-800">{L === 'vi' ? 'Điểm' : 'Score'}: <span className={outcome.score === 100 ? 'text-emerald-700' : outcome.score > 0 ? 'text-amber-700' : 'text-rose-700'}>{outcome.score}/100</span></div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {outcome.subtasks?.map((st, i) => (
-                      <span key={i} className={`rounded-lg px-2 py-1 text-xs font-semibold ${st.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
-                        Subtask {i + 1}: {st.ok ? st.points : 0}/{st.points} · {st.tests} test
+                      <span key={i} className={`rounded-lg px-2 py-1 text-xs font-semibold ${st.ok ? 'bg-emerald-100 text-emerald-800' : (st.got ?? 0) > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+                        Subtask {i + 1}: {st.got ?? (st.ok ? st.points : 0)}/{st.points} · {st.tests} test
                       </span>
                     ))}
                   </div>
@@ -621,7 +623,7 @@ export const CodePracticeView: React.FC<{
                     <li key={i} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs">
                       <span className="text-slate-600">{r.isSample ? t('practice.sampleTest', { n: i + 1 }) : t('practice.test', { n: i + 1 })}</span>
                       <span className={`font-mono font-semibold ${VERDICT_CLS[r.verdict]}`}>
-                        {r.verdict} · {Math.round(r.durationMs)}ms
+                        {r.verdict === 'WA' && r.note?.startsWith('OK') ? (L === 'vi' ? 'Điểm lẻ' : 'Partial') : r.verdict}{r.note ? ` · ${r.note}` : ''} · {Math.round(r.durationMs)}ms
                       </span>
                     </li>
                   ))}
@@ -664,7 +666,7 @@ export const CodePracticeView: React.FC<{
             </div>
             <p className="mt-5 text-sm font-semibold text-slate-900">{t('practice.chooseLang')}</p>
             <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-2">
-              {(Object.keys(LANGUAGE_SPECS) as CompilerLanguage[]).map((l) => (
+              {(problem.grader ? (['cpp'] as CompilerLanguage[]) : (Object.keys(LANGUAGE_SPECS) as CompilerLanguage[])).map((l) => (
                 <button
                   key={l}
                   type="button"

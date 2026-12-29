@@ -74,13 +74,14 @@ export const DivRound: React.FC<{
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; detail?: string } | null>(null);
   const task = tasks[active];
+  const problem = useMemo(() => (task?.kind === 'code' ? CODE_PROBLEMS.find((p) => p.id === task.ref) : undefined), [task]);
+  const lang: CompilerLanguage = problem?.grader ? 'cpp' : language;
   const codeKey = `principia_round_${contestId}_${active}`;
   useEffect(() => {
     setMsg(null);
     setAnswer('');
-    setCode(localStorage.getItem(codeKey) ?? '');
-  }, [codeKey]);
-  const problem = useMemo(() => (task?.kind === 'code' ? CODE_PROBLEMS.find((p) => p.id === task.ref) : undefined), [task]);
+    setCode(localStorage.getItem(codeKey) ?? problem?.grader?.starter ?? '');
+  }, [codeKey, problem?.id]);
   const L = vi ? 'vi' : 'en';
   const upsolve = status === 'ended';
   const mine = myTasks?.[active];
@@ -92,7 +93,7 @@ export const DivRound: React.FC<{
     setBusy(true);
     setMsg(null);
     try {
-      const body = task.kind === 'answer' ? { answer } : { language, code };
+      const body = task.kind === 'answer' ? { answer } : { language: lang, code };
       const r = await api<{ ok: boolean; verdict: string; detail: string }>(`/api/quiz-contests/${contestId}/task/${active}`, { method: 'POST', body });
       const label = vi ? VERDICT_VI[r.verdict] ?? r.verdict : r.verdict;
       setMsg({ ok: r.ok, text: r.ok ? (upsolve ? (vi ? 'Chính xác! (giải sau giờ, không tính rating)' : 'Accepted (upsolve, unrated)') : (vi ? 'Chính xác! Bài này đã được tính.' : 'Accepted!')) : label, detail: r.verdict === 'CE' ? r.detail : task.kind === 'code' && r.detail ? `${vi ? 'Qua' : 'Passed'} ${r.detail} test` : undefined });
@@ -177,10 +178,10 @@ export const DivRound: React.FC<{
                 </label>
               ) : (
                 <>
-                  <select value={language} onChange={(e) => { setLanguage(e.target.value as CompilerLanguage); localStorage.setItem('principia_practice_lang_v1', e.target.value); }} aria-label={vi ? 'Ngôn ngữ' : 'Language'} className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm">
-                    {LANGS.map((l) => <option key={l} value={l}>{LANGUAGE_SPECS[l].label}</option>)}
+                  <select value={lang} onChange={(e) => { setLanguage(e.target.value as CompilerLanguage); localStorage.setItem('principia_practice_lang_v1', e.target.value); }} aria-label={vi ? 'Ngôn ngữ' : 'Language'} className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm">
+                    {(problem?.grader ? LANGS.slice(0, 1) : LANGS).map((l) => <option key={l} value={l}>{LANGUAGE_SPECS[l].label}</option>)}
                   </select>
-                  <div className="overflow-hidden rounded-xl border border-slate-200"><CodeEditor height={340} value={code} onChange={(v) => { setCode(v); try { localStorage.setItem(codeKey, v); } catch { /* storage full */ } }} language={language} ariaLabel={vi ? 'Mã nguồn' : 'Source code'} placeholder={vi ? 'Dán hoặc viết code ở đây…' : 'Write your code here…'} /><RunBox code={code} language={language} vi={vi} /></div>
+                  <div className="overflow-hidden rounded-xl border border-slate-200"><CodeEditor height={340} value={code} onChange={(v) => { setCode(v); try { localStorage.setItem(codeKey, v); } catch { /* storage full */ } }} language={lang} ariaLabel={vi ? 'Mã nguồn' : 'Source code'} placeholder={vi ? 'Dán hoặc viết code ở đây…' : 'Write your code here…'} /><RunBox code={code} language={lang} vi={vi} grader={problem?.grader?.header} /></div>
                 </>
               )}
               <button type="button" disabled={busy || (task.kind === 'answer' ? !answer.trim() : !code.trim())} onClick={() => void submit()} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">

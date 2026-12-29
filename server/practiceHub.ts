@@ -16,7 +16,7 @@
  * Everything lives in one JSON file in DATA_DIR (practice.json).
  */
 import { TestStore } from './testStore.ts';
-import { autoChecker, CHECKERS, defaultSubtasks, makeChecker, scoreOf, subtaskPoints, type Subtask } from './checkers.ts';
+import { autoChecker, CHECKERS, defaultSubtasks, makeChecker, scoreOf, subtaskPoints, OUTPUT_CAP, type Subtask } from './checkers.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -588,7 +588,7 @@ export class PracticeHub {
       stopOnFirstFailure: !meta.subtasks,
       check: makeChecker(meta.checker) ?? undefined,
       // Some problems print large outputs; never cap below twice the largest expected output.
-      maxOutputBytes: Math.max(64 * 1024, 2 * Math.max(0, ...tests.map((t) => Buffer.byteLength(t.expectedOutput, 'utf-8'))) + 4096),
+      maxOutputBytes: Math.max(64 * 1024, OUTPUT_CAP[meta.checker ?? ''] ?? 0, 2 * Math.max(0, ...tests.map((t) => Buffer.byteLength(t.expectedOutput, 'utf-8'))) + 4096),
       testCases: tests.map((t, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}`, stdin: t.stdin, expectedOutput: t.expectedOutput })),
     });
     if (result.phase === 'compile' && !result.ok) {

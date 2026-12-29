@@ -9,6 +9,7 @@
  *  - camp      : VOI 2026 "Cắm trại": any wiring that connects all camps and is no longer than A
  *  - abs:EPS   : numbers compared with absolute error EPS
  *  - grader:ID : tasks graded by a header in server/graders, which prints "OK value"; the value decides the share of the points
+ *  - powers    : list of operations that builds i^i (TST 2025)
  *  - quake     : VOI 2020 "Động đất": the smallest total length and any valid list of transports that reaches it
  */
 export type CheckerSpec = string;
@@ -67,11 +68,48 @@ const GRADER_SCORE: Record<string, (value: number, reference: number, stdin: str
   valid: () => 1,
   color: (p) => (p <= 1400 ? 1 : p <= 14000 ? 1400 / p : 0),
   magic: (m) => (m <= 56 ? 1 : m === 57 ? 0.8 : m <= 88 ? (176 - 2 * m) / 100 : 0),
+  treasure: (q) => (q <= 17 ? 1 : q <= 24 ? 0.7 + 0.2 * 0.7 ** (q - 18) : q <= 32 ? 0.5 + 0.2 * 0.6 ** (q - 25) : q <= 48 ? 0.25 + 0.25 * 0.7 ** (q - 33) : 0.25 * 0.9 ** (q - 49)),
+  cpoint: (q) => (q <= 66 ? 1 : q < 76 ? 0.9 + 0.1 * 0.8 ** (q - 66) : q < 94 ? 0.4 + 0.5 * 0.8 ** (q - 76) : q < 174 ? 0.2 + 0.2 * 0.95 ** (q - 94) : q <= 276 ? 0.2 * 0.95 ** (q - 174) : 0),
   fest: (p, j, stdin) => {
     const d = p - j;
     return d <= 0 ? 1 : d === 1 ? 0.8 : d === 2 ? 0.6 : d <= Number(toks(stdin)[0]) ? 1 / (d - 1) : 0;
   },
 };
+
+/** TST 2025 "smatch": one value per call; the worst call decides. More than 10 questions are reported as 99999. */
+function matchScore(expected: string, got: string, stdin: string): number {
+  const e = expected.trim().split(' '), g = got.trim().split(' '), n = toks(stdin);
+  if (g[0] !== 'OK' || g.length !== e.length || !g.slice(1).every((x) => /^\d+$/.test(x))) return 0;
+  return Math.min(...g.slice(1).map((x, i) => {
+    const d = Number(x) - Number(e[i + 1]), size = Number(n[1 + 3 * i]);
+    return Number(x) >= 99999 ? 0 : d <= 0 ? 1 : d < 4 ? 0.8 + 0.2 * 0.8 ** d : d <= size ? 0.4 + 0.4 * 0.8 ** (d - 4) : 0.4 * 0.9 ** (d - size - 1);
+  }));
+}
+
+/** TST 2025 "powers": replay the operations modulo two primes and check that cell i holds i^i; fewer operations score more. */
+export function checkPowers(stdin: string, got: string): number {
+  const n = Number(toks(stdin)[0]), t = toks(got), m = Number(t[0]);
+  if (!Number.isInteger(m) || m < 0 || m > 400000 || t.length !== 1 + 4 * m) return 0;
+  for (const p of [67108859, 33554393]) {
+    const a = new Float64Array(n + 1).fill(1);
+    for (let k = 1; k < t.length; k += 4) {
+      const i = Number(t[k + 1]), j = Number(t[k + 2]), to = Number(t[k + 3]);
+      for (const x of [i, j, to]) if (!Number.isInteger(x) || x < 1 || x > n) return 0;
+      if (t[k] !== '+' && t[k] !== '*') return 0;
+      a[to] = (t[k] === '+' ? a[i] + a[j] : a[i] * a[j]) % p;
+    }
+    for (let i = 1; i <= n; i++) {
+      let r = 1, b = i;
+      for (let e = i; e; e >>= 1) { if (e & 1) r = (r * b) % p; b = (b * b) % p; }
+      if (a[i] !== r) return 0;
+    }
+  }
+  const q = m / n;
+  return q <= 5 ? 1 : q <= 20 ? 0.9 ** (q - 4) : 0;
+}
+
+/** Output limit in bytes for tasks whose correct outputs can be much longer than the stored one. */
+export const OUTPUT_CAP: Record<string, number> = { powers: 12 * 1024 * 1024 };
 
 export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string, stdin: string) => boolean | number) | null {
   if (!spec || spec === 'exact') return null;
@@ -97,6 +135,8 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
       return a.length === b.length && a.every((x, i) => (NUM.test(x) && NUM.test(b[i]) ? Math.abs(Number(x) - Number(b[i])) <= eps : x === b[i]));
     };
   }
+  if (spec === 'powers') return (_e, g, stdin) => checkPowers(stdin, g);
+  if (spec === 'grader:match') return matchScore;
   if (spec.startsWith('grader:')) {
     const score = GRADER_SCORE[spec.slice(7)];
     return (e, g, stdin) => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkCamp, checkQuake, makeChecker, scoreOf } from './checkers.ts';
+import { checkCamp, checkPowers, checkQuake, makeChecker, scoreOf } from './checkers.ts';
 
 const IN = '3\n0 120 240\n300.0000\n';
 
@@ -47,4 +47,21 @@ test('a subtask earns the share of its worst test', () => {
   assert.equal(scoreOf(st, [1, 1, 1, 0.8]), 82);
   assert.equal(scoreOf(st, [true, false, true, true]), 90);
   assert.equal(scoreOf(st, [1, 1, 0, 1]), 10);
+});
+
+test('powers checker replays the operations', () => {
+  assert.equal(checkPowers('2\n', '2\n+ 1 1 2\n* 2 2 2\n'), 1);
+  assert.equal(checkPowers('1\n', '0\n'), 1);
+  for (const out of ['1\n+ 1 1 2', '2\n+ 1 1 2\n* 2 2 3', '2\n+ 1 1 2\n* 2 2', '2\n- 1 1 2\n* 2 2 2', '', '3\n+ 1 1 2\n* 2 2 2']) assert.equal(checkPowers('2\n', out), 0, out);
+  const slow = '12\n' + '* 1 1 1\n'.repeat(10) + '+ 1 1 2\n* 2 2 2\n'; // Q = 6
+  assert.ok(Math.abs(checkPowers('2\n', slow) - 0.81) < 1e-9);
+});
+test('smatch scoring uses the worst call', () => {
+  const c = makeChecker('grader:match')!, s = '2\n5 1 5\n6 1 6\n';
+  assert.equal(c('OK 20 30\n', 'OK 20 29\n', s), 1);
+  assert.equal(c('OK 20 30\n', 'OK 19 34\n', s), 0.8);
+  assert.equal(c('OK 20 30\n', 'OK 26 30\n', s), 0.4);
+  for (const g of ['OK 20', 'OK 99999 30', 'WA x', 'OK 20 30 1']) assert.equal(c('OK 20 30\n', g, s), 0, g);
+  assert.deepEqual([17, 18, 25, 49].map((q) => makeChecker('grader:treasure')!('OK 1\n', `OK ${q}\n`, '')), [1, 0.7 + 0.2, 0.7, 0.25]);
+  assert.deepEqual([66, 76, 94, 277].map((q) => makeChecker('grader:cpoint')!('OK 1\n', `OK ${q}\n`, '')), [1, 0.9, 0.4, 0]);
 });

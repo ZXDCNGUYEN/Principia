@@ -1,9 +1,9 @@
 import glob, json
-from meta8 import P, CHECKER, GRADER
-from gens8 import G as BATCH   # the batch being published; everything older is read back from src/data
+from meta9 import P, CHECKER, GRADER
+import gens8, gens9; BATCH = {**gens8.G, **gens9.G}   # the batch being published; everything older is read back from src/data
 def pid(k): return 'oly-' + k
 # Published batches keep their tests and subtasks; the current batch comes from build.py (/tmp/oly8) and goes to the files listed in FILES.
-FILES = ((17, 'tst26'), (18, 'tst25'))
+FILES = ((17, 'tst26'), (18, 'tst25s'), (19, ('tst25p', 'tst25m')))
 tests = {x['id'][4:]: x['tests'] for n in range(7, FILES[0][0]) for x in json.load(open(f'../../src/data/codeProblemTests{n}.json'))}
 new, sub = {}, {}
 pub = open('../../src/data/olympiadProblems.ts').read().split('OLYMPIAD_PROBLEMS: CodeProblem[] = ')[1].split(';\n\nexport interface')[0]
@@ -20,7 +20,7 @@ for m in P:
       'input': {'vi': m['inp'], 'en': m['inp']}, 'output': {'vi': m['out'], 'en': m['out']}, 'editorial': {'vi': m['ed'], 'en': m['ed']}})
 assert len(probs) == len(tests), (len(probs), len(tests))
 import re
-from meta8 import EXAM_OF
+from meta9 import EXAM_OF
 groups = {}
 for m in P:
     head = m['src'].split(' · ')[0]            # "IOI 2011", "JOI 2018 Final", "USACO 2016 Dec Silver"

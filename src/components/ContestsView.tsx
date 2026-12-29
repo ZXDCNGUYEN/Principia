@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CalendarClock, Plus, Swords, Timer, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, Plus, Swords } from 'lucide-react';
 import { useI18n } from '../i18n/core';
 import { useAuth } from '../auth/AuthContext';
+import { ContestSections, type ContestRow } from './ContestSections';
+import { quizRow, type QContest } from './quizContests';
 import { ArchiveDetail, ArchiveList } from './ArchiveContests';
 import { errText, ratingColor, ratingTitle, SignInPrompt, useApi, UserChip, type PubUser } from '../community/shared';
 
@@ -28,7 +30,7 @@ const StatusPill: React.FC<{ s: CView['status']; vi: boolean }> = ({ s, vi }) =>
   return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${m[0]}`}>{m[1]}</span>;
 };
 
-export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) => void; onOpenProblem: (id: string) => void; onOpenProfile: (u: string) => void }> = ({ contestId, onOpen, onOpenProblem, onOpenProfile }) => {
+export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) => void; onOpenProblem: (id: string) => void; onOpenProfile: (u: string) => void; onOpenQuiz: (id: string) => void }> = ({ contestId, onOpen, onOpenProblem, onOpenProfile, onOpenQuiz }) => {
   const { lang } = useI18n();
   const vi = lang === 'vi';
   const auth = useAuth();
@@ -48,7 +50,11 @@ export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) 
   const [cDur, setCDur] = useState(120);
   const [cProbs, setCProbs] = useState<string[]>([]);
 
-  const loadList = useCallback(() => { api<NonNullable<typeof list>>('/api/contests').then(setList).catch(() => undefined); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [quiz, setQuiz] = useState<QContest[]>([]);
+  const loadList = useCallback(() => {
+    api<NonNullable<typeof list>>('/api/contests').then(setList).catch(() => undefined);
+    api<{ contests: QContest[] }>('/api/quiz-contests').then((r) => setQuiz(r.contests)).catch(() => undefined);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const loadDetail = useCallback(() => { if (contestId) api<NonNullable<typeof detail>>(`/api/contests/${contestId}`).then(setDetail).catch(() => setDetail(null)); }, [contestId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { loadList(); }, [loadList, auth.user?.id]);
   useEffect(() => {
@@ -127,11 +133,15 @@ export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) 
     );
   }
 
-  const groups: Array<[string, CView[]]> = list ? [
-    [vi ? 'Đang diễn ra' : 'Live', list.contests.filter((c) => c.status === 'running')],
-    [vi ? 'Sắp tới và lời mời' : 'Upcoming & invites', list.contests.filter((c) => c.status === 'upcoming' || c.status === 'pending').reverse()],
-    [vi ? 'Đã kết thúc' : 'Past', list.contests.filter((c) => c.status === 'ended')],
-  ] : [];
+  const rows: ContestRow[] = [
+    ...(list?.contests ?? []).map((c): ContestRow => ({
+      id: c.id, title: c.title, start: c.start, durationMin: c.durationMin, pending: c.status === 'pending', participants: c.kind === 'duel' ? undefined : c.participants,
+      badge: <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${c.kind === 'duel' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>{c.kind === 'duel' ? (vi ? 'Đấu 1–1' : 'Duel') : c.kind === 'weekly' ? 'Weekly' : vi ? 'Chính thức' : 'Official'}</span>,
+      note: [vi ? 'Lập trình' : 'Programming', `${c.problemCount} ${vi ? 'bài' : 'problems'}`, c.rated ? (vi ? 'tính rating' : 'rated') : '', c.registered && c.status !== 'ended' ? (vi ? 'đã đăng ký' : 'registered') : ''].filter(Boolean).join(' · '),
+      onOpen: () => onOpen(c.id),
+    })),
+    ...quiz.map((c) => quizRow(c, vi, onOpenQuiz)),
+  ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -171,31 +181,9 @@ export const ContestsView: React.FC<{ contestId?: string; onOpen: (id?: string) 
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
+          <ContestSections vi={vi} rows={rows} loading={!list} onPhaseChange={loadList} />
           <ArchiveList vi={vi} onOpen={(id) => onOpen(id)} />
-          {groups.map(([label, cs]) => cs.length > 0 && (
-            <section key={label}>
-              <h2 className="mb-2 text-sm font-semibold text-slate-950">{label}</h2>
-              <ul className="space-y-2">
-                {cs.map((c) => (
-                  <li key={c.id}>
-                    <button type="button" onClick={() => onOpen(c.id)} className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-blue-400">
-                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${c.kind === 'duel' ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'}`}>{c.kind === 'duel' ? <Swords className="h-5 w-5" /> : <Trophy className="h-5 w-5" />}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2"><span className="font-semibold text-slate-950">{c.title}</span><StatusPill s={c.status} vi={vi} /></span>
-                        <span className="mt-0.5 flex flex-wrap gap-3 text-xs text-slate-500">
-                          <span className="inline-flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" />{c.status === 'pending' ? (vi ? 'Chờ đối thủ' : 'Waiting') : new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-GB', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
-                          <span className="inline-flex items-center gap-1"><Timer className="h-3.5 w-3.5" />{c.durationMin}′</span>
-                          {c.kind !== 'duel' && <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{c.participants}</span>}
-                          {c.status === 'upcoming' && <span className="font-mono text-blue-700">{fmtDur(Date.parse(c.start) - now)}</span>}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
         </div>
         <aside className="space-y-4">
           {auth.user ? (

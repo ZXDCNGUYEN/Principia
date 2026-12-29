@@ -31,7 +31,7 @@ function countdown(ms: number, vi: boolean) {
 }
 
 /** Upcoming division contests of the four subjects, with the division that fits the viewer's rating. */
-export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void; onOpenAll?: () => void; compact?: boolean }> = ({ onOpenContest, onOpenAll, compact }) => {
+export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void; onOpenAll?: () => void; compact?: boolean; ratingsOnly?: boolean }> = ({ onOpenContest, onOpenAll, compact, ratingsOnly }) => {
   const { lang } = useI18n();
   const vi = lang === 'vi';
   const api = useApi();
@@ -62,11 +62,11 @@ export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void
           <div>
             <h2 id="upcoming-divs" className="flex items-center gap-2 font-display text-2xl font-semibold tracking-tight text-slate-950">
               <Swords className="h-6 w-6 text-blue-700" aria-hidden="true" />
-              {vi ? 'Kỳ thi Div sắp tới' : 'Upcoming division contests'}
+              {ratingsOnly ? (vi ? 'Rating và Div hợp với bạn' : 'Your ratings and divisions') : vi ? 'Kỳ thi Div sắp tới' : 'Upcoming division contests'}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               {vi
-                ? 'Mỗi môn thi một tối trong tuần lúc 20:00, chia Div 4 đến Div Grandmaster. Thi xong được tính rating kiến thức.'
+                ? 'Mỗi môn thi một tối trong tuần lúc 20:00, chia Div 4 đến Div Grandmaster. Giải bài càng khó so với rating thì cộng càng nhiều, kể cả khi thi một mình.'
                 : 'Each subject runs one evening a week at 20:00, from Div 4 to Div Grandmaster. Results update your knowledge rating.'}
             </p>
           </div>
@@ -78,7 +78,7 @@ export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void
         </div>
       )}
 
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      {!ratingsOnly && <div className="mb-3 flex flex-wrap items-center gap-2">
         {(['all', 'math', 'physics', 'chemistry', 'cs'] as const).map((s) => (
           <button key={s} type="button" aria-pressed={subject === s} onClick={() => setSubject(s)}
             className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${subject === s ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'}`}>
@@ -89,10 +89,10 @@ export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void
           <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="h-3.5 w-3.5 accent-blue-600" />
           {vi ? 'Chỉ Div hợp với mình' : 'Only my division'}
         </label>
-      </div>
+      </div>}
 
       {!compact && (
-        <div className="mb-4 grid gap-2 sm:grid-cols-4">
+        <div className={`${ratingsOnly ? '' : 'mb-4 '}grid gap-2 sm:grid-cols-4`}>
           {(['math', 'physics', 'chemistry', 'cs'] as const).map((s) => {
             const r = data.ratings[s];
             const Icon = SUBJ[s].icon;
@@ -112,7 +112,7 @@ export const UpcomingDivContests: React.FC<{ onOpenContest: (id: string) => void
         </div>
       )}
 
-      {shown.length ? (
+      {ratingsOnly ? null : shown.length ? (
         <ul className="grid gap-2 md:grid-cols-2">
           {shown.map((c) => {
             const left = Date.parse(c.start) - now;

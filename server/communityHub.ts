@@ -31,6 +31,7 @@ interface CommunityFile {
   notifications: Record<string, Notification[]>; ratings: Record<string, RatingRow>;
   /** Virtual participation in archive contests: setId -> userId -> start (ISO). */
   virtual?: Record<string, Record<string, string>>;
+  ratingVersion?: number;
 }
 
 const SUBJECTS = ['math', 'physics', 'chemistry', 'cs', 'ai', 'other'];
@@ -90,6 +91,36 @@ export function ratingDeltas(players: Array<{ userId: string; rating: number; ra
   return out;
 }
 
+/** One graded thing of a round: its rating, the share solved (0..1) and the chance of a lucky guess. */
+export interface RatedTask { rating: number; got: number; guess?: number }
+/**
+ * Rating change from the problems themselves, so a round counts even with a single contestant: every
+ * problem is an opponent with its own rating. Solving more than the rating predicts gains points,
+ * less loses points, and a perfect round always gains at least 1.
+ */
+export function problemDelta(rating: number, tasks: RatedTask[], K = 120): number {
+  if (!tasks.length) return 0;
+  const sum = tasks.reduce((n, t) => {
+    const g = t.guess ?? 0;
+    return n + t.got - (g + (1 - g) / (1 + 10 ** ((t.rating - rating) / 400)));
+  }, 0);
+  const d = Math.round((K * sum) / tasks.length);
+  return tasks.every((t) => t.got >= 1) ? Math.max(1, d) : d;
+}
+/** Current rating rules; ratings stored under older rules are updated once at startup. */
+export const RATING_VERSION = 2;
+/** Adds the problem part to rounds that were rated by the older rules (which compared contestants only). */
+export function upgradeHistory(row: { rating: number; history: Array<{ contestId: string; rating: number; delta: number }> }, tasksOf: (contestId: string) => RatedTask[]) {
+  if (!row.history.length) return;
+  let rating = row.history[0].rating - row.history[0].delta;
+  for (const h of row.history) {
+    h.delta += problemDelta(rating, tasksOf(h.contestId));
+    rating = Math.max(0, rating + h.delta);
+    h.rating = rating;
+  }
+  row.rating = rating;
+}
+
 /** Next Sunday 20:00 Vietnam time at or after `now` (weekly contests run 20:00–21:30). */
 export function weeklySlot(now: number): number {
   const d = new Date(now + VN);
@@ -116,7 +147,18 @@ export class CommunityHub {
     this.opts = opts;
     this.file = path.join(dataDir, 'community.json');
     const d = readJson<Partial<CommunityFile>>(this.file, {});
-    this.data = { posts: d.posts ?? [], classes: d.classes ?? [], contests: d.contests ?? [], notifications: d.notifications ?? {}, ratings: d.ratings ?? {} };
+    this.data = { posts: d.posts ?? [], classes: d.classes ?? [], contests: d.contests ?? [], notifications: d.notifications ?? {}, ratings: d.ratings ?? {}, virtual: d.virtual ?? {}, ratingVersion: d.ratingVersion };
+    if (this.data.ratingVersion !== RATING_VERSION) {
+      for (const [userId, row] of Object.entries(this.data.ratings)) {
+        upgradeHistory(row, (cid) => {
+          const c = this.data.contests.find((x) => x.id === cid);
+          const r = c && this.table(c).find((x) => x.userId === userId);
+          return c && r ? this.ratedTasks(c, r.cells) : [];
+        });
+      }
+      this.data.ratingVersion = RATING_VERSION;
+      this.save();
+    }
   }
 
   private save() {
@@ -173,15 +215,23 @@ export class CommunityHub {
     return now < s ? 'upcoming' : now < e ? 'running' : 'ended';
   }
 
+  /** Final standings of a finished round. */
+  private table(c: Contest) {
+    const start = Date.parse(c.start);
+    return standings(c, this.practice.submissionsBetween(c.problems, start, start + c.durationMin * 60_000));
+  }
+  private ratedTasks(c: Contest, cells: Record<string, { ok: boolean }>): RatedTask[] {
+    return c.problems.map((p) => ({ rating: CODE_PROBLEMS.find((x) => x.id === p)?.rating ?? 1500, got: cells[p]?.ok ? 1 : 0 }));
+  }
+
   private applyRating(c: Contest) {
     if (!c.rated || c.ratingApplied || this.status(c) !== 'ended') return;
     const end = Date.parse(c.start) + c.durationMin * 60_000;
-    const table = standings(c, this.practice.submissionsBetween(c.problems, Date.parse(c.start), end));
-    const players = table.filter((r) => r.solved > 0 || Object.keys(r.cells).length > 0).map((r) => ({ userId: r.userId, rank: r.rank, rating: this.data.ratings[r.userId]?.rating ?? 1500 }));
+    const players = this.table(c).filter((r) => r.solved > 0 || Object.keys(r.cells).length > 0).map((r) => ({ userId: r.userId, rank: r.rank, cells: r.cells, rating: this.data.ratings[r.userId]?.rating ?? 1500 }));
     const deltas = ratingDeltas(players);
     for (const p of players) {
       const row = (this.data.ratings[p.userId] ??= { rating: 1500, contests: 0, history: [] });
-      const d = deltas.get(p.userId) ?? 0;
+      const d = (deltas.get(p.userId) ?? 0) + problemDelta(row.rating, this.ratedTasks(c, p.cells));
       row.rating += d;
       row.contests++;
       row.history.push({ contestId: c.id, rating: row.rating, delta: d, rank: p.rank, at: new Date(end).toISOString() });

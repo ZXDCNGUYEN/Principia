@@ -37,7 +37,7 @@ export const ArchiveList: React.FC<{ vi: boolean; onOpen: (id: string) => void }
         return (
           <div key={ex} className="mb-3">
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">{({ voi: 'VOI (Việt Nam)', 'vnoi-tst': 'Chọn đội tuyển (TST)', ioi: 'IOI', apio: 'APIO', joi: 'JOI Final', usaco: 'USACO Silver' } as Record<string, string>)[ex]}</p>
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {group.map((s) => (
                 <li key={s.id}>
                   <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left hover:border-amber-400">

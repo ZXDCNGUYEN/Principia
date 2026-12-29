@@ -1,4 +1,6 @@
 import { UpcomingDivContests } from './UpcomingDivContests';
+import { ContestSections } from './ContestSections';
+import { DIV_META, DIV_ORDER, DivBadge, quizRow, SUBJECT_LABEL, type Div, type QContest, type Subject } from './quizContests';
 import { DivRound, type RoundStanding, type RoundTask, type TaskState } from './DivRound';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Atom, CheckCircle2, Clock, Cpu, ExternalLink, FlaskConical, History, Library, Pi, Play, Plus, ScrollText, Sparkles, Swords, Trash2, Trophy, XCircle } from 'lucide-react';
@@ -16,14 +18,10 @@ import { CustomContestForm, TeamPanel } from './CustomContests';
 import { SignInPrompt, UserChip, errText, useApi, type PubUser } from '../community/shared';
 
 type Tab = 'library' | 'mock' | 'contests';
-type Subject = 'math' | 'physics' | 'chemistry' | 'cs' | 'ai' | 'mixed';
 interface PubQ { q: string; o: string[] }
 interface KeyRow { a: number; e: string }
 
 const SUBJECT_ICON: Record<ExamSubject, React.ComponentType<{ className?: string }>> = { math: Pi, physics: Atom, chemistry: FlaskConical, cs: Cpu };
-const SUBJECT_LABEL: Record<Subject, [string, string]> = {
-  math: ['Toán học', 'Math'], physics: ['Vật lý', 'Physics'], chemistry: ['Hóa học', 'Chemistry'], cs: ['Tin học', 'Informatics'], ai: ['AI', 'AI'], mixed: ['Tổng hợp', 'Mixed'],
-};
 const SCOPE_LABEL: Record<ExamEntry['scope'], [string, string]> = {
   school: ['Phổ thông', 'School'], national: ['Quốc gia', 'National'], regional: ['Khu vực', 'Regional'], international: ['Quốc tế', 'International'], online: ['Online judge', 'Online judge'],
 };
@@ -447,18 +445,6 @@ const MockTab: React.FC<{ vi: boolean; preset: { subject: Subject; level: 'basic
 /* ------------------------------------------------------------------ */
 /* Knowledge contests                                                  */
 /* ------------------------------------------------------------------ */
-type Div = 'div4' | 'div3' | 'div2' | 'div1' | 'gm';
-const DIV_META: Record<Div, { name: string; cls: string; vi: string; en: string }> = {
-  div4: { name: 'Div 4', cls: 'bg-slate-100 text-slate-700', vi: 'Trắc nghiệm 15 câu, 20 phút · nhập môn', en: '15 quick questions, 20 min' },
-  div3: { name: 'Div 3', cls: 'bg-emerald-100 text-emerald-800', vi: 'Trắc nghiệm 15 câu, 25 phút · phổ thông', en: '15 questions, 25 min' },
-  div2: { name: 'Div 2', cls: 'bg-blue-100 text-blue-800', vi: '7 bài, 90 phút · rating 800–2100', en: '7 problems, 90 min · 800–2100' },
-  div1: { name: 'Div 1', cls: 'bg-violet-100 text-violet-800', vi: '6 bài, 120 phút · rating 1400–2600', en: '6 problems, 120 min · 1400–2600' },
-  gm: { name: 'Div Grandmaster', cls: 'bg-rose-600 text-white', vi: '5 bài, 120 phút · rating 1900–3200', en: '5 problems, 120 min · 1900–3200' },
-};
-const DIV_ORDER: Div[] = ['div4', 'div3', 'div2', 'div1', 'gm'];
-const DivBadge: React.FC<{ div?: Div | null }> = ({ div }) => div ? <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_META[div].cls}`}>{DIV_META[div].name}</span> : null;
-
-interface QContest { div?: Div | null; format?: 'mcq' | 'problems'; id: string; title: string; kind: 'weekly' | 'official'; subject: Subject; start: string; durationMin: number; count: number; participants: number; status: 'upcoming' | 'running' | 'ended'; mine: { correct: number; at: string } | null; classId?: string | null; className?: string | null; team?: boolean; myTeam?: { id: string; name: string; members: string[] } | null; canManage?: boolean; reminded?: boolean }
 interface QStanding extends PubUser { rank: number; correct: number; ms: number }
 
 const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: string | null) => void; onOpenProfile: (u: string) => void }> = ({ vi, openId, onOpen, onOpenProfile }) => {
@@ -466,6 +452,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   const auth = useAuth();
   const now = useNow();
   const [list, setList] = useState<QContest[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [canCreate, setCanCreate] = useState(false);
   const [detail, setDetail] = useState<{ contest: QContest; questions: PubQ[]; key: KeyRow[] | null; myAnswers: number[] | null; standings: QStanding[]; tasks?: RoundTask[]; myTasks?: Array<TaskState | null> | null; myUpsolve?: Array<TaskState | null> | null; upsolvers?: Array<{ username: string; displayName: string; solved: number; inContest: boolean }> } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -475,7 +462,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
   const [fDiv, setFDiv] = useState<Div | 'all'>('all');
 
   const load = useCallback(() => {
-    api<{ contests: QContest[]; canCreate: boolean }>('/api/quiz-contests').then((r) => { setList(r.contests); setCanCreate(r.canCreate); }).catch(() => undefined);
+    api<{ contests: QContest[]; canCreate: boolean }>('/api/quiz-contests').then((r) => { setList(r.contests); setCanCreate(r.canCreate); }).catch(() => undefined).finally(() => setLoaded(true));
   }, [auth.token]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadDetail = useCallback(() => {
     if (!openId) { setDetail(null); return; }
@@ -582,11 +569,13 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
     );
   }
 
+  const rows = list.filter((c) => (fSubject === 'all' || c.subject === fSubject) && (fDiv === 'all' || c.div === fDiv)).map((c) => quizRow(c, vi, onOpen));
+
   return (
     <div className="space-y-6">
-    <UpcomingDivContests onOpenContest={(id) => onOpen(id)} />
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <section>
+    <UpcomingDivContests ratingsOnly onOpenContest={(id) => onOpen(id)} />
+    <div className={`grid gap-6 ${canCreate ? 'lg:grid-cols-[1fr_340px]' : ''}`}>
+      <section className="min-w-0">
         <p className="mb-3 text-sm text-slate-600">{vi ? 'Mỗi môn có kỳ thi riêng hằng tuần lúc 20:00: Toán thứ Ba, Vật lý thứ Tư, Hóa học thứ Năm, Tin học thứ Sáu. Mỗi kỳ chia 5 hạng. Div 4 và Div 3 là trắc nghiệm nhanh. Div 2, Div 1 và Div Grandmaster thi như một vòng Codeforces/AtCoder: 5–7 bài khó dần trong 90–120 phút, Tin học nộp code cho máy chấm, Toán/Lý/Hóa nộp đáp số, xếp hạng theo số bài giải được rồi đến thời gian phạt.' : 'Each subject has its own weekly contest at 20:00 (Vietnam time): Math Tue, Physics Wed, Chemistry Thu, CS Fri, in 5 divisions from Div 4 to Div Grandmaster.'}</p>
         <div className="mb-3 grid gap-2 sm:grid-cols-5">
           {DIV_ORDER.map((d) => (
@@ -603,21 +592,7 @@ const ContestsTab: React.FC<{ vi: boolean; openId: string | null; onOpen: (id: s
           ))}
         </div>
         <CustomContestForm vi={vi} onCreated={(id) => { load(); onOpen(id); }} />
-        <ul className="space-y-3">
-          {list.filter((c) => (fSubject === 'all' || c.subject === fSubject) && (fDiv === 'all' || c.div === fDiv)).map((c) => (
-            <li key={c.id}>
-              <button type="button" onClick={() => onOpen(c.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-blue-300">
-                <span>
-                  <DivBadge div={c.div} />
-                  <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls(c)}`}>{statusLabel(c)}</span>
-                  <span className="font-semibold text-slate-950">{c.title}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{SUBJECT_LABEL[c.subject][vi ? 0 : 1]} · {c.count} {c.format === 'problems' ? (vi ? 'bài' : 'problems') : vi ? 'câu' : 'q'} · {c.durationMin} {vi ? 'phút' : 'min'} · {new Date(c.start).toLocaleString(vi ? 'vi-VN' : 'en-US')} · {c.participants} {vi ? 'người thi' : 'entrants'}</span>
-                </span>
-                {c.mine && <span className="font-mono text-sm font-semibold text-emerald-700">{c.mine.correct}/{c.count}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ContestSections vi={vi} loading={!loaded} rows={rows} onPhaseChange={load} />
       </section>
       {canCreate && (
         <aside className="h-fit rounded-2xl border border-amber-200 bg-amber-50/50 p-5">

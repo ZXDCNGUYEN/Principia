@@ -8,6 +8,7 @@
  *  - yesno     : like tokens, but YES/Yes/yes are equal
  *  - camp      : VOI 2026 "Cắm trại": any wiring that connects all camps and is no longer than A
  *  - abs:EPS   : numbers compared with absolute error EPS
+ *  - grader:ID : tasks graded by a header in server/graders, which prints "OK value"; the value decides the share of the points
  *  - quake     : VOI 2020 "Động đất": the smallest total length and any valid list of transports that reaches it
  */
 export type CheckerSpec = string;
@@ -61,7 +62,18 @@ export function checkQuake(stdin: string, expected: string, got: string): boolea
   return hi - lo <= 1; // the total never changes, so a spread of 0 or 1 is the smallest possible one
 }
 
-export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string, stdin: string) => boolean) | null {
+/** Official scoring of function tasks: the grader's value (and the reference value) -> share of the points. */
+const GRADER_SCORE: Record<string, (value: number, reference: number, stdin: string) => number> = {
+  valid: () => 1,
+  color: (p) => (p <= 1400 ? 1 : p <= 14000 ? 1400 / p : 0),
+  magic: (m) => (m <= 56 ? 1 : m === 57 ? 0.8 : m <= 88 ? (176 - 2 * m) / 100 : 0),
+  fest: (p, j, stdin) => {
+    const d = p - j;
+    return d <= 0 ? 1 : d === 1 ? 0.8 : d === 2 ? 0.6 : d <= Number(toks(stdin)[0]) ? 1 / (d - 1) : 0;
+  },
+};
+
+export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string, stdin: string) => boolean | number) | null {
   if (!spec || spec === 'exact') return null;
   if (spec.startsWith('float')) {
     const eps = Number(spec.split(':')[1]) || 1e-6;
@@ -83,6 +95,13 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
     return (e, g) => {
       const a = toks(e), b = toks(g);
       return a.length === b.length && a.every((x, i) => (NUM.test(x) && NUM.test(b[i]) ? Math.abs(Number(x) - Number(b[i])) <= eps : x === b[i]));
+    };
+  }
+  if (spec.startsWith('grader:')) {
+    const score = GRADER_SCORE[spec.slice(7)];
+    return (e, g, stdin) => {
+      const m = /^OK (\d+)\s*$/.exec(g), r = /^OK (\d+)/.exec(e);
+      return m && r && score ? score(Number(m[1]), Number(r[1]), stdin) : 0;
     };
   }
   if (spec === 'quake') return (e, g, stdin) => checkQuake(stdin, e, g);
@@ -113,12 +132,17 @@ export function autoChecker(tests: Array<{ expectedOutput: string }>): CheckerSp
 
 export interface Subtask { points: number; tests: number[] }
 
-/** Score 0–100: a subtask's points count only when all of its tests pass. */
-export function scoreOf(subtasks: Subtask[] | undefined, passed: boolean[]): number {
+/** Points of one subtask: its worst test decides (a test earns 0, 1 or a share in between). */
+export function subtaskPoints(st: Subtask, passed: Array<boolean | number>): number {
+  return st.tests.length ? st.points * Math.min(...st.tests.map((i) => Number(passed[i] ?? 0))) : 0;
+}
+
+/** Score 0–100: the sum over the subtasks. */
+export function scoreOf(subtasks: Subtask[] | undefined, passed: Array<boolean | number>): number {
   if (!subtasks?.length) return passed.length && passed.every(Boolean) ? 100 : 0;
   let s = 0;
-  for (const st of subtasks) if (st.tests.length && st.tests.every((i) => passed[i])) s += st.points;
-  return Math.min(100, s);
+  for (const st of subtasks) s += subtaskPoints(st, passed);
+  return Math.min(100, Math.round(s * 100) / 100);
 }
 
 /** Default subtasks for an olympiad task: test 0 is the sample, the rest split into 3 groups by size (30/30/40). */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkCamp, checkQuake, makeChecker } from './checkers.ts';
+import { checkCamp, checkQuake, makeChecker, scoreOf } from './checkers.ts';
 
 const IN = '3\n0 120 240\n300.0000\n';
 
@@ -32,4 +32,19 @@ test('abs checker allows a small absolute error only', () => {
   const c = makeChecker('abs:0.011')!;
   assert.equal(c('104426778.75', '104426778.76', ''), true);
   assert.equal(c('104426778.75', '104426779.75', ''), false);
+});
+
+test('function tasks follow the official scoring tables', () => {
+  const color = makeChecker('grader:color')!, magic = makeChecker('grader:magic')!, fest = makeChecker('grader:fest')!, valid = makeChecker('grader:valid')!;
+  assert.deepEqual([1400, 2800, 14000, 14001].map((p) => color('OK 1200\n', `OK ${p}\n`, '')), [1, 0.5, 0.1, 0]);
+  assert.deepEqual([49, 56, 57, 58, 87, 88, 89].map((m) => magic('OK 49\n', `OK ${m}\n`, '')), [1, 1, 0.8, 0.6, 0.02, 0, 0]);
+  assert.deepEqual([4, 5, 6, 7, 8, 15, 16].map((p) => fest('OK 5\n', `OK ${p}\n`, '10 0 2\n')), [1, 1, 0.8, 0.6, 0.5, 1 / 9, 0]);
+  assert.equal(valid('OK 371\n', 'OK 5000\n', ''), 1);
+  for (const got of ['WA wrong tree', '', 'OK', 'OK 3\nOK 3', 'x OK 3']) assert.equal(valid('OK 371\n', got, ''), 0, got);
+});
+test('a subtask earns the share of its worst test', () => {
+  const st = [{ points: 10, tests: [0, 1] }, { points: 90, tests: [2, 3] }];
+  assert.equal(scoreOf(st, [1, 1, 1, 0.8]), 82);
+  assert.equal(scoreOf(st, [true, false, true, true]), 90);
+  assert.equal(scoreOf(st, [1, 1, 0, 1]), 10);
 });

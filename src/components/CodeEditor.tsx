@@ -98,7 +98,7 @@ export const CodeEditor: React.FC<{
 };
 
 /** "Chạy thử" box: run the code against custom stdin without submitting. */
-export const RunBox: React.FC<{ code: string; language: string; vi: boolean; defaultInput?: string }> = ({ code, language, vi, defaultInput = '' }) => {
+export const RunBox: React.FC<{ code: string; language: string; vi: boolean; defaultInput?: string; grader?: string }> = ({ code, language, vi, defaultInput = '', grader }) => {
   const [stdin, setStdin] = useState(defaultInput);
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<{ text: string; err?: boolean; ms?: number } | null>(null);
@@ -109,7 +109,7 @@ export const RunBox: React.FC<{ code: string; language: string; vi: boolean; def
         const r = await runJavaScriptInSandbox({ code, stdin });
         setOut({ text: (r.stdout || '') + (r.stderr ? `\n${r.stderr}` : ''), err: !r.ok, ms: r.durationMs });
       } else {
-        const res = await fetch('/api/compiler/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language, code, stdin }) });
+        const res = await fetch('/api/compiler/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language, code: grader ? `#include "${grader}"\n#line 1 "main.cpp"\n${code}` : code, stdin }) });
         const j = await res.json() as { data?: { ok: boolean; phase: string; stdout: string; stderr: string; compileOutput: string; timedOut: boolean; durationMs: number }; error?: string };
         if (!j.data) setOut({ text: j.error ?? 'error', err: true });
         else {

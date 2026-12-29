@@ -16,7 +16,7 @@
  * Everything lives in one JSON file in DATA_DIR (practice.json).
  */
 import { TestStore } from './testStore.ts';
-import { autoChecker, CHECKERS, defaultSubtasks, makeChecker, scoreOf, type Subtask } from './checkers.ts';
+import { autoChecker, CHECKERS, defaultSubtasks, makeChecker, scoreOf, subtaskPoints, type Subtask } from './checkers.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -235,15 +235,16 @@ export class PracticeHub {
   private queued = 0;
   private saveTimer: NodeJS.Timeout | null = null;
   private extraQuiz: (id: string) => QuizQuestion[] = () => [];
-  private meta = new Map<string, { checker?: string; subtasks?: Subtask[] }>();
+  private meta = new Map<string, { checker?: string; subtasks?: Subtask[]; grader?: string }>();
 
   /** Checker and subtasks of a problem (explicit, custom, or automatic). */
-  judgeMeta(id: string): { checker?: string; subtasks?: Subtask[] } {
+  judgeMeta(id: string): { checker?: string; subtasks?: Subtask[]; grader?: string } {
     const hit = this.meta.get(id); if (hit) return hit;
     const tests = this.tests.get(id);
     const p = CODE_PROBLEMS.find((x) => x.id === id) ?? this.custom.find((c) => c.problem.id === id)?.problem;
     const m = {
       checker: p?.checker ?? autoChecker(tests),
+      grader: p?.grader?.header,
       subtasks: p?.subtasks ?? (id.startsWith('oly-') ? defaultSubtasks(tests.length) : undefined),
     };
     this.meta.set(id, m);
@@ -576,9 +577,13 @@ export class PracticeHub {
   async judge(problemId: string, language: JudgeLanguage, code: string) {
     const tests = this.tests.get(problemId);
     const meta = this.judgeMeta(problemId);
+    if (meta.grader && language !== 'cpp') {
+      return { verdict: 'CE' as Verdict, passed: 0, total: tests.length, timeMs: 0, compileLog: 'Bài này yêu cầu viết hàm bằng C++. / This task only accepts C++ functions.', rows: [], score: meta.subtasks ? 0 : undefined, subtasks: undefined, checker: meta.checker };
+    }
     const result = await compileAndExecuteCode({
       language,
       code,
+      grader: meta.grader,
       // With subtasks every test must run so partial points can be counted.
       stopOnFirstFailure: !meta.subtasks,
       check: makeChecker(meta.checker) ?? undefined,
@@ -591,16 +596,19 @@ export class PracticeHub {
     }
     const rows = (result.testResults ?? []).map((r, i) => {
       const verdict = verdictOf(r);
+      // Function tasks: the grader's own message ("OK 1200", "WA wrong tree") does not reveal the data.
+      const note = meta.grader ? r.actualOutput.split('\n')[0].slice(0, 80) : undefined;
       // Only the first (public sample) test reveals its data.
       return i === 0
-        ? { verdict, durationMs: r.durationMs, isSample: true, expected: r.expectedOutput, got: r.actualOutput.slice(0, 2000), stderr: r.stderr.slice(0, 2000) }
-        : { verdict, durationMs: r.durationMs, isSample: false, expected: '', got: '', stderr: verdict === 'RE' ? r.stderr.slice(0, 600) : '' };
+        ? { verdict, note, durationMs: r.durationMs, isSample: true, expected: r.expectedOutput, got: r.actualOutput.slice(0, 2000), stderr: r.stderr.slice(0, 2000) }
+        : { verdict, note, durationMs: r.durationMs, isSample: false, expected: '', got: '', stderr: verdict === 'RE' ? r.stderr.slice(0, 600) : '' };
     });
     const firstBad = rows.find((r) => r.verdict !== 'AC');
     const passedArr = tests.map((_, i) => rows[i]?.verdict === 'AC');
-    const subtaskRows = meta.subtasks?.map((st) => ({ points: st.points, ok: st.tests.every((i) => passedArr[i]), tests: st.tests.length }));
+    const ratios = tests.map((_, i) => result.testResults?.[i]?.ratio ?? 0);
+    const subtaskRows = meta.subtasks?.map((st) => ({ points: st.points, got: Math.round(subtaskPoints(st, ratios) * 100) / 100, ok: st.tests.every((i) => passedArr[i]), tests: st.tests.length }));
     return {
-      score: meta.subtasks ? scoreOf(meta.subtasks, passedArr) : undefined,
+      score: meta.subtasks ? scoreOf(meta.subtasks, ratios) : undefined,
       subtasks: subtaskRows,
       checker: meta.checker,
       verdict: firstBad ? firstBad.verdict : ('AC' as Verdict),

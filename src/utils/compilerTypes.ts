@@ -15,6 +15,8 @@ export interface CompilerTestResult {
   actualOutput: string;
   stderr: string;
   passed: boolean;
+  /** Share of the points this test earns (0..1); below 1 only for tasks scored by quality. */
+  ratio: number;
   durationMs: number;
   exitCode: number | null;
   timedOut: boolean;
@@ -277,14 +279,13 @@ export function evaluateTestCaseResult(
     timedOut: boolean;
     durationMs: number;
   },
-  check?: (expected: string, got: string, stdin: string) => boolean
+  check?: (expected: string, got: string, stdin: string) => boolean | number
 ): CompilerTestResult {
   const actualNormalized = normalizeOutputForComparison(execution.stdout);
   const expectedNormalized = normalizeOutputForComparison(testCase.expectedOutput);
-  const passed =
-    !execution.timedOut &&
-    execution.exitCode === 0 &&
-    (actualNormalized === expectedNormalized || (!!check && check(testCase.expectedOutput, execution.stdout, testCase.stdin)));
+  const ran = !execution.timedOut && execution.exitCode === 0;
+  const ratio = !ran ? 0 : actualNormalized === expectedNormalized ? 1 : check ? Math.max(0, Math.min(1, Number(check(testCase.expectedOutput, execution.stdout, testCase.stdin)))) : 0;
+  const passed = ratio === 1;
 
   return {
     id: testCase.id,
@@ -294,6 +295,7 @@ export function evaluateTestCaseResult(
     actualOutput: execution.stdout,
     stderr: execution.stderr,
     passed,
+    ratio,
     durationMs: execution.durationMs,
     exitCode: execution.exitCode,
     timedOut: execution.timedOut,

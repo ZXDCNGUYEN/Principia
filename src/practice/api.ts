@@ -24,11 +24,11 @@ export interface JudgeResult {
   total: number;
   timeMs: number;
   compileLog: string;
-  rows: Array<{ verdict: Verdict; durationMs: number; isSample: boolean; expected: string; got: string; stderr: string }>;
+  rows: Array<{ verdict: Verdict; note?: string; durationMs: number; isSample: boolean; expected: string; got: string; stderr: string }>;
   submission: SubmissionRow | null;
   gained: number;
   score?: number;
-  subtasks?: Array<{ points: number; ok: boolean; tests: number }>;
+  subtasks?: Array<{ points: number; got?: number; ok: boolean; tests: number }>;
   checker?: string;
 }
 

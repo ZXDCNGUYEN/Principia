@@ -6,13 +6,38 @@
  *  - unordered : same multiset of tokens, any order (problems with several valid orders)
  *  - lines-unordered : same lines, any order
  *  - yesno     : like tokens, but YES/Yes/yes are equal
+ *  - camp      : VOI 2026 "Cắm trại": any wiring that connects all camps and is no longer than A
  */
 export type CheckerSpec = string;
 
 const toks = (s: string) => s.split(/\s+/).filter(Boolean);
 const NUM = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 
-export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string) => boolean) | null {
+/** Input: K, the K angles in degrees on a circle of radius 100, and the length A. Output: M, M points, K+M-1 edges. */
+export function checkCamp(stdin: string, got: string): boolean {
+  const input = toks(stdin).map(Number), out = toks(got);
+  if (!out.length || !out.every((x) => NUM.test(x))) return false;
+  const v = out.map(Number), k = input[0], m = v[0], limit = input[k + 1];
+  if (!Number.isInteger(m) || m < 0 || m > 25 || v.length !== 1 + 2 * m + 2 * (k + m - 1)) return false;
+  const pts = input.slice(1, k + 1).map((a) => [100 * Math.cos((a * Math.PI) / 180), 100 * Math.sin((a * Math.PI) / 180)]);
+  for (let i = 0; i < m; i++) {
+    const p = [v[1 + 2 * i], v[2 + 2 * i]];
+    if (Math.hypot(p[0], p[1]) > 100 + 1e-3) return false;
+    pts.push(p);
+  }
+  const root = pts.map((_, i) => i);
+  const find = (x: number): number => (root[x] === x ? x : (root[x] = find(root[x])));
+  let total = 0;
+  for (let i = 1 + 2 * m; i < v.length; i += 2) {
+    const a = v[i] - 1, b = v[i + 1] - 1;
+    if (!(a in pts) || !(b in pts) || find(a) === find(b)) return false;
+    root[find(a)] = find(b);
+    total += Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]);
+  }
+  return total <= limit + 1e-4;
+}
+
+export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string, stdin: string) => boolean) | null {
   if (!spec || spec === 'exact') return null;
   if (spec.startsWith('float')) {
     const eps = Number(spec.split(':')[1]) || 1e-6;
@@ -29,6 +54,7 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
       });
     };
   }
+  if (spec === 'camp') return (_e, g, stdin) => checkCamp(stdin, g);
   if (spec === 'tokens') return (e, g) => toks(e).join(' ') === toks(g).join(' ');
   if (spec === 'yesno') return (e, g) => toks(e).map((t) => t.toLowerCase()).join(' ') === toks(g).map((t) => t.toLowerCase()).join(' ');
   if (spec === 'unordered') return (e, g) => toks(e).sort().join(' ') === toks(g).sort().join(' ');

@@ -2,6 +2,7 @@ import os, subprocess, random, sys, json
 from refs3 import R, B
 import refs4
 from gens2 import G
+import refs5
 import gens3
 G.update(gens3.G)
 EXPECT = {'triangle':'30','game':'18 11','palindrome':'2','mobiles':'3\n4','batch':'153','miners':'12','islands':'24','raisins':'77','poi':'3 2',
@@ -11,7 +12,8 @@ EXPECT = {'triangle':'30','game':'18 11','palindrome':'2','mobiles':'3\n4','batc
  'outofsorts':'4','flowers':'53','polygon':'33\n1 2','postoffice':'9','trail':'-1\n-1\n-1\n14\n12\n8','phidias':'10','mayan':'2','garage':'5300','boxes':'10','veg4':'3','sgame':'0',
  'loan':'2','wormsort':'9','berries':'8','swapity':'1\n2\n4\n3\n5\n7\n6','trisum':'3','clocktree':'1','spacedout':'22','dance':'4\n4\n3\n4\n1','notime':'4\n3',
  'comfy':'0\n0\n0\n1\n0\n0\n1\n2\n4','yearcow':'36','green':'8','soulmates':'8\n3\n8\n3\n0\n20','frisbee':'24','veg3':'2','stamps3':'4','snowball':'5\n4\n2\n6',
- 'castella':'7\n9\n1\n1\n1\n3','selfstudy':'18','stones2':'1\n1\n1\n2\n2\n2','roomtemp':'1','dispatch':'6','splitseq':'108','sculptures':'11','rivers':'4','sails':'10','mecho':'1'}
+ 'castella':'7\n9\n1\n1\n1\n3','selfstudy':'18','stones2':'1\n1\n1\n2\n2\n2','roomtemp':'1','dispatch':'6','splitseq':'108','sculptures':'11','rivers':'4','sails':'10','mecho':'1',
+ 'voi26light':'3\n2\n-1','voi26gift':'0\n1\n3','voi26post':'3\n2','voi26tet':'9\n2\n2','voi26pine':'0\n3\n4'}
 os.makedirs('/tmp/oly', exist_ok=True)
 def comp(name, src):
     p = f'/tmp/oly/{name}'
@@ -24,6 +26,9 @@ def run(exe, inp, to=60):
     r = subprocess.run([exe], input=inp, capture_output=True, text=True, timeout=to)
     if r.returncode: raise RuntimeError(f'{exe} rc={r.returncode} {r.stderr[:300]}')
     return r.stdout.strip()
+sys.modules['build'] = sys.modules[__name__]   # gens4 calls comp/run while generating
+import gens4
+G.update(gens4.G)
 only = sys.argv[1:]
 out = {}
 for key in G:
@@ -47,4 +52,5 @@ for key in G:
 OUT = os.environ.get('OUT', '/tmp/oly/tests.json')   # give each parallel run its own OUT; emit.py reads /tmp/oly/tests*.json
 prev = json.load(open(OUT)) if os.path.exists(OUT) else {}
 prev.update(out)
+prev['_sub'] = {**prev.get('_sub', {}), **{k: v for k, v in gens4.SUB.items() if k in out}}
 json.dump(prev, open(OUT,'w'))

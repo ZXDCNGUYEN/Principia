@@ -15,6 +15,7 @@
  *
  * Everything lives in one JSON file in DATA_DIR (practice.json).
  */
+import { TestStore } from './testStore.ts';
 import { autoChecker, CHECKERS, defaultSubtasks, makeChecker, scoreOf, type Subtask } from './checkers.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -224,7 +225,7 @@ export class PracticeHub {
   private store: AccountStore;
   private options: PracticeHubOptions;
   private data: PracticeFile;
-  private tests: Record<string, Array<{ stdin: string; expectedOutput: string }>>;
+  private tests: TestStore;
   private quizzes: Record<string, QuizQuestion[]>;
   private difficulty = new Map<string, CodeDifficulty>(CODE_PROBLEMS.map((p) => [p.id, p.difficulty]));
   private customFile: string;
@@ -239,7 +240,7 @@ export class PracticeHub {
   /** Checker and subtasks of a problem (explicit, custom, or automatic). */
   judgeMeta(id: string): { checker?: string; subtasks?: Subtask[] } {
     const hit = this.meta.get(id); if (hit) return hit;
-    const tests = this.tests[id] ?? [];
+    const tests = this.tests.get(id);
     const p = CODE_PROBLEMS.find((x) => x.id === id) ?? this.custom.find((c) => c.problem.id === id)?.problem;
     const m = {
       checker: p?.checker ?? autoChecker(tests),
@@ -255,25 +256,19 @@ export class PracticeHub {
     this.options = options;
     const loaded = readJson<Partial<PracticeFile>>(this.file, {});
     this.data = { submissions: Array.isArray(loaded.submissions) ? loaded.submissions : [], users: loaded.users ?? {} };
-    // Hidden tests are split across codeProblemTests*.json to keep each file small.
-    const raw = fs.readdirSync(DATA_SRC)
-      .filter((f) => /^codeProblemTests\d*\.json$/.test(f))
-      .flatMap((f) => JSON.parse(fs.readFileSync(path.join(DATA_SRC, f), 'utf-8')) as Array<{
-        id: string;
-        tests: Array<{ stdin: string; expectedOutput: string }>;
-      }>);
-    this.tests = Object.fromEntries(raw.map((p) => [p.id, p.tests]));
+    // Hidden tests are split across codeProblemTests*.json and read from disk when a problem is judged.
+    this.tests = new TestStore(fs.readdirSync(DATA_SRC).filter((f) => /^codeProblemTests\d*\.json$/.test(f)).map((f) => path.join(DATA_SRC, f)));
     this.quizzes = JSON.parse(fs.readFileSync(path.join(DATA_SRC, 'quizzes.json'), 'utf-8'));
     this.customFile = path.join(dataDir, 'customProblems.json');
     this.custom = readJson<CustomProblem[]>(this.customFile, []).filter((c) => c && c.problem && Array.isArray(c.tests));
     for (const c of this.custom) {
-      this.tests[c.problem.id] = c.tests;
+      this.tests.set(c.problem.id, c.tests);
       this.difficulty.set(c.problem.id, c.problem.difficulty);
     }
   }
 
   hasProblem(id: string): boolean {
-    return this.difficulty.has(id) && !!this.tests[id];
+    return this.difficulty.has(id) && this.tests.has(id);
   }
 
   /** Problems an admin added on the website (with their public sample). */
@@ -294,7 +289,7 @@ export class PracticeHub {
       if (this.custom.length >= 300) return { error: 'too_many' };
       this.custom.push(entry);
     }
-    this.tests[entry.problem.id] = entry.tests;
+    this.tests.set(entry.problem.id, entry.tests);
     this.meta.delete(entry.problem.id);
     this.difficulty.set(entry.problem.id, entry.problem.difficulty);
     writeJsonAtomic(this.customFile, this.custom);
@@ -305,7 +300,7 @@ export class PracticeHub {
     const i = this.custom.findIndex((c) => c.problem.id === id);
     if (i < 0) return false;
     this.custom.splice(i, 1);
-    delete this.tests[id];
+    this.tests.delete(id);
     this.difficulty.delete(id);
     writeJsonAtomic(this.customFile, this.custom);
     return true;
@@ -558,7 +553,7 @@ export class PracticeHub {
 
   /** True when the problem has hidden tests (so it can be judged). */
   hasTests(problemId: string): boolean {
-    return (this.tests[problemId]?.length ?? 0) > 0;
+    return this.tests.has(problemId);
   }
   /** Judges through the shared queue (used by contests outside the practice page). Throws 'judge_busy' when the queue is full. */
   async judgeQueued(problemId: string, language: string, code: string) {
@@ -579,7 +574,7 @@ export class PracticeHub {
   }
 
   async judge(problemId: string, language: JudgeLanguage, code: string) {
-    const tests = this.tests[problemId] ?? [];
+    const tests = this.tests.get(problemId);
     const meta = this.judgeMeta(problemId);
     const result = await compileAndExecuteCode({
       language,
@@ -723,7 +718,7 @@ export class PracticeHub {
       const problemId = typeof body.problemId === 'string' ? body.problemId : '';
       const language = body.language as JudgeLanguage;
       const code = typeof body.code === 'string' ? body.code : '';
-      if (!this.difficulty.has(problemId) || !this.tests[problemId]) return void res.status(404).json({ error: 'unknown_problem' });
+      if (!this.difficulty.has(problemId) || !this.tests.has(problemId)) return void res.status(404).json({ error: 'unknown_problem' });
       if (!LANGS.includes(language)) return void res.status(400).json({ error: 'bad_language' });
       if (!code.trim() || Buffer.byteLength(code, 'utf-8') > MAX_CODE_BYTES) return void res.status(400).json({ error: 'bad_code' });
       const who = user?.id ?? String(res.locals.adminVisitorId ?? req.ip ?? 'anon');
@@ -845,7 +840,7 @@ export class PracticeHub {
       const solved = this.solvedOf(user.id);
       const failed = new Map<string, number>();
       for (const sub of this.data.submissions) if (sub.userId === user.id && sub.verdict !== 'AC' && !solved.has(sub.problemId)) failed.set(sub.problemId, (failed.get(sub.problemId) ?? 0) + 1);
-      const all = CODE_PROBLEMS.filter((p) => this.tests[p.id]);
+      const all = CODE_PROBLEMS.filter((p) => this.tests.has(p.id));
       const byTag: Record<string, { solved: number; total: number; tried: number }> = {};
       const byRating: Record<string, number> = {};
       for (const p of all) {

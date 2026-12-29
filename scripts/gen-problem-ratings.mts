@@ -14,6 +14,7 @@ const MANUAL: Record<string, number> = {
   'oly-spacedout': 1600, 'oly-comfy': 1700, 'oly-yearcow': 1500, 'oly-green': 1700, 'oly-soulmates': 1900, 'oly-frisbee': 1400, 'oly-veg3': 2000, 'oly-stamps3': 2000,
   'oly-snowball': 1700, 'oly-castella': 1200, 'oly-selfstudy': 1700, 'oly-stones2': 1200, 'oly-roomtemp': 1400, 'oly-dispatch': 2100, 'oly-splitseq': 2300, 'oly-sculptures': 2300,
   'oly-rivers': 2200, 'oly-sails': 2400, 'oly-mecho': 1800,
+  'oly-voi26light': 2500, 'oly-voi26gift': 2300, 'oly-voi26post': 2500, 'oly-voi26tet': 1900, 'oly-voi26pine': 2400, 'oly-voi26camp': 2700,
 };
 const HARD_TAGS: Record<string, number> = {
   centroid: 500, 'segment-tree-beats': 600, 'convex-hull-trick': 400, 'palindromic-tree': 500, 'link-cut': 700, 'suffix-array': 500, fft: 600, flow: 500,

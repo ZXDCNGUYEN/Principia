@@ -15,7 +15,8 @@ EXPECT = {'triangle':'30','game':'18 11','palindrome':'2','mobiles':'3\n4','batc
  'castella':'7\n9\n1\n1\n1\n3','selfstudy':'18','stones2':'1\n1\n1\n2\n2\n2','roomtemp':'1','dispatch':'6','splitseq':'108','sculptures':'11','rivers':'4','sails':'10','mecho':'1',
  'voi26light':'3\n2\n-1','voi26gift':'0\n1\n3','voi26post':'3\n2','voi26tet':'9\n2\n2','voi26pine':'0\n3\n4',
  'voi25ship':'6','voi25robot':'7','voi25pnum':'1\n5\n12','voi25cycle':'15','voi25seq':'11\n35','voi25encode':'4\n4\n1','voi24three':'17\n19\n24\n6\n7',
- 'voi24rank':'1 2\n1 1','voi24buy':'120\n137\n139','voi24wood':'38','voi24net':'44\n26\n85\n35\n43\n36\n73','voi24noel':'2\n0'}
+ 'voi24rank':'1 2\n1 1','voi24buy':'120\n137\n139','voi24wood':'38','voi24net':'44\n26\n85\n35\n43\n36\n73','voi24noel':'2\n0',
+ 'voi23dna':'7','voi23income':'3','voi23robot':'5\n3\n8','voi23wood':'30','voi23smart':'6','voi23food':'11','voi22pair':'3','voi22graph':'1','voi22net':'5','voi22seg':'8','voi22paint':'3.0\n18.5\n48.0','voi22matrix':'6'}
 os.makedirs('/tmp/oly', exist_ok=True)
 def comp(name, src):
     p = f'/tmp/oly/{name}'
@@ -29,10 +30,10 @@ def run(exe, inp, to=60):
     if r.returncode: raise RuntimeError(f'{exe} rc={r.returncode} {r.stderr[:300]}')
     return r.stdout.strip()
 sys.modules['build'] = sys.modules[__name__]   # gens4 calls comp/run while generating
-import refs6
-R.update(refs6.R); B.update(refs6.B)
-import gens4, gens5
-G.update(gens4.G); G.update(gens5.G)
+import refs6, refs7
+for m in (refs6, refs7): R.update(m.R); B.update(m.B)
+import gens4, gens5, gens6
+for m in (gens4, gens5, gens6): G.update(m.G)
 only = sys.argv[1:]
 out = {}
 for key in G:

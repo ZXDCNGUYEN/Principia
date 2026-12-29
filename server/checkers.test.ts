@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkCamp, checkPowers, checkQuake, makeChecker, scoreOf } from './checkers.ts';
+import { checkCamp, checkPowers, checkFestival, checkQuake, makeChecker, scoreOf } from './checkers.ts';
 
 const IN = '3\n0 120 240\n300.0000\n';
 
@@ -72,4 +72,16 @@ test('smatch scoring uses the worst call', () => {
   const hack = makeChecker('grader:hack')!, perm = makeChecker('grader:permgame')!;
   assert.deepEqual([hack('OK 1\n', 'OK 900000\n', '1\n1000000\n'), hack('OK 1\n', 'OK 110000\n', '1\n1000001\n'), hack('OK 1\n', 'OK 1000000\n', '1\n1000001\n')].map((x) => Math.round(Number(x) * 100)), [100, 100, 2]);
   assert.deepEqual([perm('OK 5 1 9\n', 'OK 5 27 9\n', ''), perm('OK 5 1 9\n', 'OK 5 36 9\n', ''), perm('OK 5 1 9\n', 'OK 6 0 9\n', '')].map((x) => Math.round(Number(x) * 100)), [100, 70, 0]);
+});
+
+test('IOI 2025 checkers', () => {
+  const inp = '4 13\n4 1\n500 3\n8 3\n14 4\n', ok = (g: string) => checkFestival(inp, '3\n', g);
+  assert.ok(ok('3\n2 3 0\n'));
+  for (const g of ['3\n0 2 3\n', '2\n2 0\n', '3\n2 2 0\n', '3\n2 3 4\n', '3\n2 3 0 1\n', '', '4\n2 3 0\n']) assert.ok(!ok(g), g);
+  assert.ok(checkFestival('1 1\n2 4\n', '0\n', '0\n'));
+  const mig = makeChecker('grader:migrations')!, tri = makeChecker('grader:triples')!, map = makeChecker('grader:worldmap')!;
+  assert.deepEqual(['OK 4 8 2', 'OK 4 32 2', 'OK 5 50 2', 'OK 4 8 1', 'WA x', 'OK 4 51 2'].map((g) => Math.round(70 * Number(mig('OK 4 8 2\n', g + '\n', '')))), [70, 40, 35, 0, 0, 0]);
+  assert.deepEqual(['OK 4 50 1', 'OK 101 50 1', 'OK 9997 9 1', 'OK 20000 9 1'].map((g) => Math.round(30 * Number(mig('OK 4 6 1\n', g + '\n', '')))), [30, 23, 16, 10]);
+  assert.deepEqual([tri('OK 30\n', 'OK 15\n', '2 20 30\n'), tri('OK 30\n', 'OK 15\n', '1 3\n1 1 1\n'), tri('OK 3\n', 'OK 3\n', '1 3\n1 1 1\n')], [0.5, 0, 1]);
+  assert.deepEqual([map('OK 1\n', 'OK 3\n', '1 1\n'), map('OK 1\n', 'OK 6\n', '1 1\n'), map('OK 1\n', 'OK 6\n', '1 0\n')], [0.75, 0, 1]);
 });

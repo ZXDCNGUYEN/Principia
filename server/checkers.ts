@@ -10,6 +10,7 @@
  *  - abs:EPS   : numbers compared with absolute error EPS
  *  - grader:ID : tasks graded by a header in server/graders, which prints "OK value"; the value decides the share of the points
  *  - powers    : list of operations that builds i^i (TST 2025)
+ *  - festival  : IOI 2025 "Festival": any affordable order that buys the largest number of coupons
  *  - quake     : VOI 2020 "Động đất": the smallest total length and any valid list of transports that reaches it
  */
 export type CheckerSpec = string;
@@ -66,6 +67,8 @@ export function checkQuake(stdin: string, expected: string, got: string): boolea
 /** Official scoring of function tasks: the grader's value (and the reference value) -> share of the points. */
 const GRADER_SCORE: Record<string, (value: number, reference: number, stdin: string) => number> = {
   valid: () => 1,
+  triples: (t, r, stdin) => { const v = toks(stdin); return v[0] === '2' ? Math.min(1, t / Number(v[2])) : t === r ? 1 : 0; },
+  worldmap: (c, _r, stdin) => (toks(stdin)[1] === '1' ? [56, 49, 42, 28, 14][c - 1] / 56 || 0 : 1),
   message: (q) => (q <= 66 ? 1 : q <= 100 ? 0.95 ** (q - 66) : 0),
   color: (p) => (p <= 1400 ? 1 : p <= 14000 ? 1400 / p : 0),
   magic: (m) => (m <= 56 ? 1 : m === 57 ? 0.8 : m <= 88 ? (176 - 2 * m) / 100 : 0),
@@ -90,6 +93,32 @@ function permScore(expected: string, got: string): number {
 function bikeScore(expected: string, got: string): number {
   const e = /^OK (\d+) 1\s*$/.exec(expected), g = /^OK (\d+) ([01])\s*$/.exec(got);
   return e && g && e[1] === g[1] ? (g[2] === '1' ? 1 : 0.5) : 0;
+}
+
+/** IOI 2025 "Festival": the number of coupons must be the largest possible, and the order must be affordable. */
+export function checkFestival(stdin: string, expected: string, got: string): boolean {
+  const v = toks(stdin).map(Number), out = toks(got), n = v[0], s = Number(toks(expected)[0]);
+  if (out.length !== s + 1 || !out.every((x) => /^\d+$/.test(x)) || Number(out[0]) !== s) return false;
+  let coins = v[1];
+  const used = new Set<number>();
+  for (const w of out.slice(1)) {
+    const i = Number(w);
+    if (i >= n || used.has(i) || coins < v[2 + 2 * i]) return false;
+    used.add(i);
+    coins = Math.min(1e15, (coins - v[2 + 2 * i]) * v[3 + 2 * i]);
+  }
+  return true;
+}
+
+/** IOI 2025 "migrations": "OK Z M subtask", official table of points for the largest number Z and the number of messages M. */
+function migrationsScore(expected: string, got: string): number {
+  const e = /^OK \d+ \d+ ([12])\s*$/.exec(expected), g = /^OK (\d+) (\d+) ([12])\s*$/.exec(got);
+  if (!e || !g || e[1] !== g[3]) return 0;
+  const z = Number(g[1]), m = Number(g[2]);
+  if (z > 20000 || m > 50) return 0;
+  if (e[1] === '1') return (z <= 4 ? 30 : z <= 101 ? 23 : z <= 9997 ? 16 : 10) / 30;
+  if (z >= 5) return (35 - (25 * Math.log(z / 5)) / Math.log(4000)) / 70;
+  return m <= 8 ? 1 : m <= 31 ? (70 - 30 * (Math.log(m / 8) / Math.log(4))) / 70 : 40 / 70;
 }
 
 /** IOI 2024 "sphinx": "OK 1 v"; v = 0 (only equalities along edges are right) earns half. */
@@ -142,7 +171,7 @@ export function checkPowers(stdin: string, got: string): number {
 }
 
 /** Output limit in bytes for tasks whose correct outputs can be much longer than the stored one. */
-export const OUTPUT_CAP: Record<string, number> = { powers: 12 * 1024 * 1024 };
+export const OUTPUT_CAP: Record<string, number> = { festival: 1024 * 1024, powers: 12 * 1024 * 1024 };
 
 export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string, stdin: string) => boolean | number) | null {
   if (!spec || spec === 'exact') return null;
@@ -168,12 +197,14 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
       return a.length === b.length && a.every((x, i) => (NUM.test(x) && NUM.test(b[i]) ? Math.abs(Number(x) - Number(b[i])) <= eps : x === b[i]));
     };
   }
+  if (spec === 'festival') return (e, g, stdin) => checkFestival(stdin, e, g);
   if (spec === 'powers') return (_e, g, stdin) => checkPowers(stdin, g);
   if (spec === 'grader:match') return matchScore;
   if (spec === 'grader:permgame') return permScore;
   if (spec === 'grader:bike') return bikeScore;
   if (spec === 'grader:navigation') return navScore;
   if (spec === 'grader:sphinx') return sphinxScore;
+  if (spec === 'grader:migrations') return migrationsScore;
   if (spec.startsWith('grader:')) {
     const score = GRADER_SCORE[spec.slice(7)];
     return (e, g, stdin) => {

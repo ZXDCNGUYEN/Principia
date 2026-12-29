@@ -22,7 +22,7 @@ const MANUAL: Record<string, number> = {
   'oly-voi21noel': 1900, 'oly-voi21net': 2200, 'oly-voi21or': 2200, 'oly-voi21bonus': 2300, 'oly-voi21rmat': 2200, 'oly-voi21team': 2500,
   'oly-voi20bonus': 1700, 'oly-voi20bus': 2400, 'oly-voi20stars': 2400, 'oly-voi20light': 1700, 'oly-voi20build': 2200, 'oly-voi20quake': 2400,
   'oly-voi19solar': 1500, 'oly-voi19run': 2500, 'oly-voi19pal': 2400, 'oly-voi19zip': 1600, 'oly-voi19robot': 2500, 'oly-voi19fill': 2400,
-  'oly-ioi24nile': 2000, 'oly-ioi24msg': 2700, 'oly-ioi24tree': 2700, 'oly-ioi24hier': 3200, 'oly-ioi24mosaic': 1900, 'oly-ioi24sphinx': 2700, 'oly-apio26bike': 2700, 'oly-apio26nav': 3100, 'oly-apio26party': 3100, 'oly-apio24sep': 1700, 'oly-apio24train': 2500, 'oly-apio24show': 2100, 'oly-apio25hack': 2400, 'oly-apio25perm': 3100, 'oly-apio25rot': 2200,
+  'oly-ioi25souv': 2200, 'oly-ioi25triples': 2800, 'oly-ioi25map': 2300, 'oly-ioi25fest': 2500, 'oly-ioi25migr': 3400, 'oly-ioi25llama': 2700, 'oly-ioi24nile': 2000, 'oly-ioi24msg': 2700, 'oly-ioi24tree': 2700, 'oly-ioi24hier': 3200, 'oly-ioi24mosaic': 1900, 'oly-ioi24sphinx': 2700, 'oly-apio26bike': 2700, 'oly-apio26nav': 3100, 'oly-apio26party': 3100, 'oly-apio24sep': 1700, 'oly-apio24train': 2500, 'oly-apio24show': 2100, 'oly-apio25hack': 2400, 'oly-apio25perm': 3100, 'oly-apio25rot': 2200,
   'oly-tst25sort': 2000, 'oly-tst25pow': 2400, 'oly-tst25maze': 3000, 'oly-tst25perm': 3100, 'oly-tst25point': 2700, 'oly-tst25match': 2600, 'oly-tst26color': 2700, 'oly-tst26magic': 2700, 'oly-tst26vm': 2400, 'oly-tst26station': 3000, 'oly-tst26fest': 2800, 'oly-tst26game': 2600,
 };
 const HARD_TAGS: Record<string, number> = {

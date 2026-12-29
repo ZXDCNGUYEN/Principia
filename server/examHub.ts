@@ -255,12 +255,21 @@ export class ExamHub {
     const RATING = { pt2: 1200, c2: 1700, c3: 2200, paper: 2700 } as const;
     return mix.map((kind) => {
       const ok = (e: Exercise) => (kind === 'paper' ? !!e.paper : !e.paper && (kind === 'pt2' ? e.track === 'pt' && e.level >= 2 : e.track === 'chuyen' && e.level === (kind === 'c2' ? 2 : 3)));
-      let pool = bank.filter((e) => ok(e) && !used.has(e.id));
-      if (!pool.length) pool = bank.filter((e) => e.track === 'chuyen' && !used.has(e.id));
+      // Many bank exercises are the same problem with other numbers (same title): use each title once per round.
+      const fresh = (e: Exercise) => !used.has(e.id) && !used.has(e.title);
+      let pool = bank.filter((e) => ok(e) && fresh(e));
+      if (!pool.length) pool = bank.filter((e) => e.track === 'chuyen' && fresh(e));
+      if (!pool.length) pool = bank.filter((e) => !used.has(e.id));
       const e = pool[Math.floor(rnd() * pool.length)];
-      used.add(e.id);
+      used.add(e.id).add(e.title);
       return { ref: e.id, kind: 'answer' as const, rating: RATING[kind] };
     });
+  }
+
+  /** True when two answer tasks are the same exercise with different numbers. */
+  private hasTwins(tasks: ContestTask[]): boolean {
+    const titles = tasks.filter((t) => t.kind === 'answer').map((t) => this.opts.exercises?.find(t.ref)?.title ?? t.ref);
+    return new Set(titles).size < titles.length;
   }
 
   /** Public view of the tasks (statements without answers). */
@@ -298,6 +307,10 @@ export class ExamHub {
         if (existing && round && !existing.format && Date.now() < Date.parse(existing.start) && !Object.keys(existing.entries).length) {
           const tasks = this.pickTasks(subject, div, seed);
           if (tasks.length) { Object.assign(existing, { format: 'problems', tasks, questions: [], durationMin: minutes }); added = true; }
+        }
+        // Rounds made before titles were kept distinct: pick again while nobody has started.
+        if (existing?.tasks && Date.now() < Date.parse(existing.start) && !Object.keys(existing.entries).length && this.hasTwins(existing.tasks)) {
+          existing.tasks = this.pickTasks(subject, div, seed); added = true;
         }
         if (existing) continue;
         const d = new Date(start + VN);
@@ -366,6 +379,22 @@ export class ExamHub {
   /** Knowledge ratings of one user, by subject. */
   ratingsOf(userId: string): Partial<Record<RatedSubject, KnowledgeRating>> {
     return this.data.ratings[userId] ?? {};
+  }
+
+  /** What a profile shows: rating per subject, plus rated rounds the user joined that have not ended yet. */
+  profileRatings(userId: string) {
+    for (const c of this.data.contests) this.applyRating(c);
+    const titles = new Map(this.data.contests.map((c) => [c.id, c.title]));
+    const mine = this.ratingsOf(userId);
+    return {
+      subjects: RATED_SUBJECTS.flatMap((subject) => {
+        const r = mine[subject]; const last = r?.history.at(-1);
+        return r && last ? [{ subject, rating: r.rating, contests: r.contests, last: { title: titles.get(last.contestId) ?? last.contestId, delta: last.delta, rank: last.rank } }] : [];
+      }),
+      pending: this.data.contests
+        .filter((c) => c.div && !c.ratingApplied && RATED_SUBJECTS.includes(c.subject as RatedSubject) && c.entries[userId] && !c.entries[userId].upsolveOnly)
+        .map((c) => ({ id: c.id, title: c.title, endsAt: new Date(Date.parse(c.start) + c.durationMin * 60_000).toISOString() })),
+    };
   }
 
   /** All rated users of one subject (or the best subject of each user for 'all'). */
@@ -528,6 +557,12 @@ export class ExamHub {
       res.json({ contests: list.map((c) => this.contestView(c, viewer)), canCreate: !!viewer && this.opts.isAdmin(viewer), canCreateCustom: !!viewer });
     });
 
+    app.get('/api/knowledge-rating/:username', (req, res) => {
+      const u = this.store.findByUsername(String(req.params.username));
+      if (!u) return void res.status(404).json({ error: 'not_found' });
+      res.json(this.profileRatings(u.id));
+    });
+
     app.get('/api/quiz-contests/upcoming', (req, res) => {
       this.ensureWeekly();
       const viewer = this.userOf(req);
@@ -665,8 +700,10 @@ export class ExamHub {
       } else {
         const bank = this.opts.exercises?.bank().filter((e) => e.subject === subject && e.numeric?.length) ?? [];
         const rOf = (e: Exercise) => (e.paper ? 2700 : e.track === 'chuyen' ? (e.level >= 3 ? 2200 : 1700) : 1200);
-        const chosen = ids.length ? bank.filter((e) => ids.includes(e.id))
-          : shuffle(bank.filter((e) => rOf(e) >= lo && rOf(e) <= hi && (!tag || `${e.title} ${e.topic ?? ''}`.toLowerCase().includes(tag)))).slice(0, count);
+        const pool = ids.length ? [] : shuffle(bank.filter((e) => rOf(e) >= lo && rOf(e) <= hi && (!tag || `${e.title} ${e.topic ?? ''}`.toLowerCase().includes(tag))));
+        // One exercise per title first; variants with other numbers only fill the remaining places.
+        const firsts = pool.filter((e, i) => pool.findIndex((x) => x.title === e.title) === i);
+        const chosen = ids.length ? bank.filter((e) => ids.includes(e.id)) : [...firsts, ...pool.filter((e) => !firsts.includes(e))].slice(0, count);
         tasks = chosen.sort((a, b2) => rOf(a) - rOf(b2)).map((e) => ({ ref: e.id, kind: 'answer' as const, rating: rOf(e) }));
       }
       if (!tasks.length) return void res.status(400).json({ error: 'no_problems' });

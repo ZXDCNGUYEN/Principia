@@ -1,12 +1,15 @@
 import glob, json
-from meta4 import P, CHECKER
-from gens4 import G as BATCH4
+from meta5 import P, CHECKER
+from gens4 import SUB as _
+from gens5 import G as BATCH
 def pid(k): return 'oly-' + k
-# Batches 1-3 keep their published tests (codeProblemTests7/8.json); batch 4 comes from build.py and goes to codeProblemTests9.json.
-tests = {x['id'][4:]: x['tests'] for n in (7, 8) for x in json.load(open(f'../../src/data/codeProblemTests{n}.json'))}
+# Batches 1-4 keep their published tests (codeProblemTests7-9.json) and subtasks; batch 5 comes from build.py and goes to codeProblemTests10/11.json.
+tests = {x['id'][4:]: x['tests'] for n in (7, 8, 9) for x in json.load(open(f'../../src/data/codeProblemTests{n}.json'))}
 new, sub = {}, {}
-for f in sorted(glob.glob('/tmp/oly/tests*.json')):
-    d = json.load(open(f)); sub.update(d.pop('_sub', {})); new.update({k: v for k, v in d.items() if k in BATCH4})
+pub = open('../../src/data/olympiadProblems.ts').read().split('OLYMPIAD_PROBLEMS: CodeProblem[] = ')[1].split(';\n\nexport interface')[0]
+sub.update({x['id'][4:]: x['subtasks'] for x in json.loads(pub) if 'subtasks' in x})
+for f in sorted(glob.glob('/tmp/oly5/t_*.json')):
+    d = json.load(open(f)); sub.update(d.pop('_sub', {})); new.update({k: v for k, v in d.items() if k in BATCH})
 tests.update(new)
 probs = []
 for m in P:
@@ -17,7 +20,7 @@ for m in P:
       'input': {'vi': m['inp'], 'en': m['inp']}, 'output': {'vi': m['out'], 'en': m['out']}, 'editorial': {'vi': m['ed'], 'en': m['ed']}})
 assert len(probs) == len(tests), (len(probs), len(tests))
 import re
-from meta4 import EXAM_OF
+from meta5 import EXAM_OF
 groups = {}
 for m in P:
     head = m['src'].split(' · ')[0]            # "IOI 2011", "JOI 2018 Final", "USACO 2016 Dec Silver"
@@ -39,7 +42,7 @@ ts += "export const OLYMPIAD_PROBLEMS: CodeProblem[] = " + json.dumps(probs, ens
 ts += "export interface OlympiadSet { id: string; exam: string; year: number; title: { vi: string; en: string }; durationMin: number; problems: string[] }\n\n/** Archive contests for virtual participation (\"Thi ảo\"). */\n"
 ts += "export const OLYMPIAD_SETS: OlympiadSet[] = " + json.dumps(sets, ensure_ascii=False) + ";\n"
 open('../../src/data/olympiadProblems.ts', 'w').write(ts)
-json.dump([{'id': pid(k), 'tests': v} for k, v in new.items()], open('../../src/data/codeProblemTests9.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+for n, y in ((10, 'voi25'), (11, 'voi24')): json.dump([{'id': pid(k), 'tests': v} for k, v in new.items() if k.startswith(y)], open(f'../../src/data/codeProblemTests{n}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 samp = json.load(open('../../src/data/codeProblemSamples.json'))
 for k, v in tests.items(): samp[pid(k)] = v[0]
 json.dump(samp, open('../../src/data/codeProblemSamples.json', 'w'), ensure_ascii=False, separators=(',', ':'))

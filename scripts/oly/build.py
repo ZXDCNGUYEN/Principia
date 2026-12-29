@@ -13,7 +13,9 @@ EXPECT = {'triangle':'30','game':'18 11','palindrome':'2','mobiles':'3\n4','batc
  'loan':'2','wormsort':'9','berries':'8','swapity':'1\n2\n4\n3\n5\n7\n6','trisum':'3','clocktree':'1','spacedout':'22','dance':'4\n4\n3\n4\n1','notime':'4\n3',
  'comfy':'0\n0\n0\n1\n0\n0\n1\n2\n4','yearcow':'36','green':'8','soulmates':'8\n3\n8\n3\n0\n20','frisbee':'24','veg3':'2','stamps3':'4','snowball':'5\n4\n2\n6',
  'castella':'7\n9\n1\n1\n1\n3','selfstudy':'18','stones2':'1\n1\n1\n2\n2\n2','roomtemp':'1','dispatch':'6','splitseq':'108','sculptures':'11','rivers':'4','sails':'10','mecho':'1',
- 'voi26light':'3\n2\n-1','voi26gift':'0\n1\n3','voi26post':'3\n2','voi26tet':'9\n2\n2','voi26pine':'0\n3\n4'}
+ 'voi26light':'3\n2\n-1','voi26gift':'0\n1\n3','voi26post':'3\n2','voi26tet':'9\n2\n2','voi26pine':'0\n3\n4',
+ 'voi25ship':'6','voi25robot':'7','voi25pnum':'1\n5\n12','voi25cycle':'15','voi25seq':'11\n35','voi25encode':'4\n4\n1','voi24three':'17\n19\n24\n6\n7',
+ 'voi24rank':'1 2\n1 1','voi24buy':'120\n137\n139','voi24wood':'38','voi24net':'44\n26\n85\n35\n43\n36\n73','voi24noel':'2\n0'}
 os.makedirs('/tmp/oly', exist_ok=True)
 def comp(name, src):
     p = f'/tmp/oly/{name}'
@@ -27,8 +29,10 @@ def run(exe, inp, to=60):
     if r.returncode: raise RuntimeError(f'{exe} rc={r.returncode} {r.stderr[:300]}')
     return r.stdout.strip()
 sys.modules['build'] = sys.modules[__name__]   # gens4 calls comp/run while generating
-import gens4
-G.update(gens4.G)
+import refs6
+R.update(refs6.R); B.update(refs6.B)
+import gens4, gens5
+G.update(gens4.G); G.update(gens5.G)
 only = sys.argv[1:]
 out = {}
 for key in G:

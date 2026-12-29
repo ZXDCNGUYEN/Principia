@@ -84,4 +84,10 @@ test('IOI 2025 checkers', () => {
   assert.deepEqual(['OK 4 50 1', 'OK 101 50 1', 'OK 9997 9 1', 'OK 20000 9 1'].map((g) => Math.round(30 * Number(mig('OK 4 6 1\n', g + '\n', '')))), [30, 23, 16, 10]);
   assert.deepEqual([tri('OK 30\n', 'OK 15\n', '2 20 30\n'), tri('OK 30\n', 'OK 15\n', '1 3\n1 1 1\n'), tri('OK 3\n', 'OK 3\n', '1 3\n1 1 1\n')], [0.5, 0, 1]);
   assert.deepEqual([map('OK 1\n', 'OK 3\n', '1 1\n'), map('OK 1\n', 'OK 6\n', '1 1\n'), map('OK 1\n', 'OK 6\n', '1 0\n')], [0.75, 0, 1]);
+  const ball = makeChecker('grader:ballmachine')!, cls = makeChecker('grader:classroom')!, city = makeChecker('grader:magiccity')!;
+  assert.deepEqual(['44', '45', '71', '100', '900'].map((c) => Math.round(60 * Number(ball('OK 38\n', `OK ${c}\n`, '9 3 4\n')))), [60, 59, 33, 27, 7]);
+  assert.deepEqual([ball('OK 38\n', 'OK 45\n', '9 3 3\n'), ball('OK 38\n', 'OK 46\n', '9 3 3\n'), ball('OK 38\n', 'OK 900\n', '9 3 0\n'), ball('OK 38\n', 'WA x\n', '9 3 0\n')], [1, 0.52, 1, 0]);
+  assert.deepEqual([2, 3, 4, 5, 13, 14, 63].map((c) => Math.round(1000 * Number(cls('OK 2\n', `OK ${c}\n`, '')))), [1000, 750, 550, 500, 260, 230, 44]);
+  assert.deepEqual([12, 18, 24, 48].map((n) => Math.round(1000 * Number(city('OK 12\n', `OK ${n}\n`, '2\n')))), [1000, 550, 400, 250]);
+  assert.equal(city('OK 72\n', 'OK 72\n', '6\n'), 1);
 });

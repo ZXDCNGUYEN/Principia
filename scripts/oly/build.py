@@ -20,7 +20,7 @@ EXPECT = {'triangle':'30','game':'18 11','palindrome':'2','mobiles':'3\n4','batc
  'voi21noel':'2','voi21net':'14','voi21or':'4','voi21bonus':'16','voi21rmat':'6','voi21team':'1\n2\n2','voi20bonus':'12','voi20bus':'12','voi20stars':'19','voi20light':'2',
  'voi20build':'2','voi20quake':'7\n3\n4 2 20\n3 1 19\n1 2 1','voi19solar':'15\n3\n17','voi19run':'3','voi19pal':'19','voi19zip':'1','voi19robot':'3','voi19fill':'14.00',
  'tst25sort':'17\n3','tst26game':'3\n2','tst26station':'3\n2','tst25perm':'3\n5','tst25pow':'2\n+ 1 1 2\n* 2 2 2','apio24sep':'2\n1','apio24train':'40',
- 'ioi24nile':'16\n11\n23','ioi24tree':'3\n2','ioi24hier':'4\n0 1 0 2','ioi24mosaic':'7\n3','ioi24sphinx':'OK 1 1','ioi25souv':'OK 1','ioi25triples':'OK 3','ioi25map':'OK 1','ioi25fest':'3\n2 3 0','ioi25llama':'1\n0'}
+ 'ioi24nile':'16\n11\n23','ioi24tree':'3\n2','ioi24hier':'4\n0 1 0 2','ioi24mosaic':'7\n3','ioi24sphinx':'OK 1 1','ioi25souv':'OK 1','ioi25triples':'OK 3','ioi25map':'OK 1','ioi25fest':'3\n2 3 0','ioi25llama':'1\n0','ioi26mon':'3','ioi26tile':'OK 1','ioi26city':'OK 2','ioi26part':'OK 1','ioi26class':'OK 2'}
 # outputs that are not unique text: only the total is compared (quake), rounding may differ by 0.01 (fill)
 SAME = {'voi20quake': lambda a, b: a.split()[0] == b.split()[0], 'ioi25fest': lambda a, b: a.split()[0] == b.split()[0], 'voi19fill': lambda a, b: abs(float(a) - float(b)) < .0101}
 os.makedirs('/tmp/oly', exist_ok=True)
@@ -36,11 +36,11 @@ def run(exe, inp, to=60):
     if r.returncode: raise RuntimeError(f'{exe} rc={r.returncode} {r.stderr[:300]}')
     return r.stdout.strip()
 sys.modules['build'] = sys.modules[__name__]   # gens4 calls comp/run while generating
-import refs6, refs7, refs8, refs9, refs10, refs11, refs12, refs13, refs14
-refs9.GRADER.update(refs10.GRADER); refs9.GRADER.update(refs11.GRADER); refs9.GRADER.update(refs12.GRADER); refs9.GRADER.update(refs13.GRADER); refs9.GRADER.update(refs14.GRADER)
-for m in (refs6, refs7, refs8, refs9, refs10, refs11, refs12, refs13, refs14): R.update(m.R); B.update(m.B)
-import gens4, gens5, gens6, gens7, gens8, gens9, gens10, gens11, gens12, gens13
-for m in (gens4, gens5, gens6, gens7, gens8, gens9, gens10, gens11, gens12, gens13): G.update(m.G)
+import refs6, refs7, refs8, refs9, refs10, refs11, refs12, refs13, refs14, refs15
+refs9.GRADER.update(refs10.GRADER); refs9.GRADER.update(refs11.GRADER); refs9.GRADER.update(refs12.GRADER); refs9.GRADER.update(refs13.GRADER); refs9.GRADER.update(refs14.GRADER); refs9.GRADER.update(refs15.GRADER)
+for m in (refs6, refs7, refs8, refs9, refs10, refs11, refs12, refs13, refs14, refs15): R.update(m.R); B.update(m.B)
+import gens4, gens5, gens6, gens7, gens8, gens9, gens10, gens11, gens12, gens13, gens14
+for m in (gens4, gens5, gens6, gens7, gens8, gens9, gens10, gens11, gens12, gens13, gens14): G.update(m.G)
 only = sys.argv[1:]
 out = {}
 for key in G:

@@ -75,6 +75,17 @@ const GRADER_SCORE: Record<string, (value: number, reference: number, stdin: str
   treasure: (q) => (q <= 17 ? 1 : q <= 24 ? 0.7 + 0.2 * 0.7 ** (q - 18) : q <= 32 ? 0.5 + 0.2 * 0.6 ** (q - 25) : q <= 48 ? 0.25 + 0.25 * 0.7 ** (q - 33) : 0.25 * 0.9 ** (q - 49)),
   cpoint: (q) => (q <= 66 ? 1 : q < 76 ? 0.9 + 0.1 * 0.8 ** (q - 66) : q < 94 ? 0.4 + 0.5 * 0.8 ** (q - 76) : q < 174 ? 0.2 + 0.2 * 0.95 ** (q - 94) : q <= 276 ? 0.2 * 0.95 ** (q - 174) : 0),
   hack: (q, _r, stdin) => (q <= 110000 || toks(stdin).slice(1).every((n) => Number(n) <= 1e6) ? 1 : Math.log(1e6 / (q - 90000)) / Math.log(50)),
+  ballmachine: (c, _r, stdin) => {
+    const kind = toks(stdin)[2];
+    if (kind === '3') return c <= 45 ? 1 : 13 / 25;
+    if (kind === '4') return c <= 44 ? 1 : c <= 71 ? (104 - c) / 60 : c <= 200 ? (47 - c / 5) / 60 : 7 / 60;
+    return 1;
+  },
+  classroom: (c) => (c <= 2 ? 1 : c === 3 ? 0.75 : c === 4 ? 0.55 : c <= 13 ? 0.5 - 0.03 * (c - 5) : (0.19 * (64 - c)) / 50 + 0.04),
+  magiccity: (n, _r, stdin) => {
+    const k = Number(toks(stdin)[0]), p = [0, 2, 12, 24, 40, 50][k] ?? 12 * k;
+    return n <= p ? 1 : n <= 2 * p ? 0.4 + (0.3 * (2 * p - n)) / p : 0.1 + (0.6 * p) / n;
+  },
   fest: (p, j, stdin) => {
     const d = p - j;
     return d <= 0 ? 1 : d === 1 ? 0.8 : d === 2 ? 0.6 : d <= Number(toks(stdin)[0]) ? 1 / (d - 1) : 0;

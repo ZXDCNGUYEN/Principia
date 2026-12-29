@@ -66,6 +66,7 @@ export function checkQuake(stdin: string, expected: string, got: string): boolea
 /** Official scoring of function tasks: the grader's value (and the reference value) -> share of the points. */
 const GRADER_SCORE: Record<string, (value: number, reference: number, stdin: string) => number> = {
   valid: () => 1,
+  message: (q) => (q <= 66 ? 1 : q <= 100 ? 0.95 ** (q - 66) : 0),
   color: (p) => (p <= 1400 ? 1 : p <= 14000 ? 1400 / p : 0),
   magic: (m) => (m <= 56 ? 1 : m === 57 ? 0.8 : m <= 88 ? (176 - 2 * m) / 100 : 0),
   treasure: (q) => (q <= 17 ? 1 : q <= 24 ? 0.7 + 0.2 * 0.7 ** (q - 18) : q <= 32 ? 0.5 + 0.2 * 0.6 ** (q - 25) : q <= 48 ? 0.25 + 0.25 * 0.7 ** (q - 33) : 0.25 * 0.9 ** (q - 49)),
@@ -89,6 +90,12 @@ function permScore(expected: string, got: string): number {
 function bikeScore(expected: string, got: string): number {
   const e = /^OK (\d+) 1\s*$/.exec(expected), g = /^OK (\d+) ([01])\s*$/.exec(got);
   return e && g && e[1] === g[1] ? (g[2] === '1' ? 1 : 0.5) : 0;
+}
+
+/** IOI 2024 "sphinx": "OK 1 v"; v = 0 (only equalities along edges are right) earns half. */
+function sphinxScore(_expected: string, got: string): number {
+  const g = /^OK 1 ([01])\s*$/.exec(got);
+  return g ? (g[1] === '1' ? 1 : 0.5) : 0;
 }
 
 /** APIO 2026 "navigation": "OK S subtask", official table of points for S cable types. */
@@ -166,6 +173,7 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
   if (spec === 'grader:permgame') return permScore;
   if (spec === 'grader:bike') return bikeScore;
   if (spec === 'grader:navigation') return navScore;
+  if (spec === 'grader:sphinx') return sphinxScore;
   if (spec.startsWith('grader:')) {
     const score = GRADER_SCORE[spec.slice(7)];
     return (e, g, stdin) => {

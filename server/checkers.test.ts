@@ -67,6 +67,8 @@ test('smatch scoring uses the worst call', () => {
   const bike = makeChecker('grader:bike')!, nav = makeChecker('grader:navigation')!;
   assert.deepEqual(['OK 7 1', 'OK 7 0', 'OK 8 1', 'WA x'].map((g) => bike('OK 7 1\n', g + '\n', '')), [1, 0.5, 0, 0]);
   assert.deepEqual([nav('OK 5 5\n', 'OK 5 5\n', ''), nav('OK 4 3\n', 'OK 5 3\n', ''), nav('OK 5 2\n', 'OK 9 2\n', ''), nav('OK 5 5\n', 'OK 16 5\n', '')], [1, 0.875, 6 / 14, 0.4]);
+  assert.deepEqual(['OK 1 1', 'OK 1 0', 'WA x', 'OK 1'].map((g) => makeChecker('grader:sphinx')!('OK 1 1\n', g + '\n', '')), [1, 0.5, 0, 0]);
+  assert.deepEqual([66, 67, 101].map((q) => makeChecker('grader:message')!('OK 66\n', `OK ${q}\n`, '')), [1, 0.95, 0]);
   const hack = makeChecker('grader:hack')!, perm = makeChecker('grader:permgame')!;
   assert.deepEqual([hack('OK 1\n', 'OK 900000\n', '1\n1000000\n'), hack('OK 1\n', 'OK 110000\n', '1\n1000001\n'), hack('OK 1\n', 'OK 1000000\n', '1\n1000001\n')].map((x) => Math.round(Number(x) * 100)), [100, 100, 2]);
   assert.deepEqual([perm('OK 5 1 9\n', 'OK 5 27 9\n', ''), perm('OK 5 1 9\n', 'OK 5 36 9\n', ''), perm('OK 5 1 9\n', 'OK 6 0 9\n', '')].map((x) => Math.round(Number(x) * 100)), [100, 70, 0]);

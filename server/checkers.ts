@@ -70,11 +70,20 @@ const GRADER_SCORE: Record<string, (value: number, reference: number, stdin: str
   magic: (m) => (m <= 56 ? 1 : m === 57 ? 0.8 : m <= 88 ? (176 - 2 * m) / 100 : 0),
   treasure: (q) => (q <= 17 ? 1 : q <= 24 ? 0.7 + 0.2 * 0.7 ** (q - 18) : q <= 32 ? 0.5 + 0.2 * 0.6 ** (q - 25) : q <= 48 ? 0.25 + 0.25 * 0.7 ** (q - 33) : 0.25 * 0.9 ** (q - 49)),
   cpoint: (q) => (q <= 66 ? 1 : q < 76 ? 0.9 + 0.1 * 0.8 ** (q - 66) : q < 94 ? 0.4 + 0.5 * 0.8 ** (q - 76) : q < 174 ? 0.2 + 0.2 * 0.95 ** (q - 94) : q <= 276 ? 0.2 * 0.95 ** (q - 174) : 0),
+  hack: (q, _r, stdin) => (q <= 110000 || toks(stdin).slice(1).every((n) => Number(n) <= 1e6) ? 1 : Math.log(1e6 / (q - 90000)) / Math.log(50)),
   fest: (p, j, stdin) => {
     const d = p - j;
     return d <= 0 ? 1 : d === 1 ? 0.8 : d === 2 ? 0.6 : d <= Number(toks(stdin)[0]) ? 1 / (d - 1) : 0;
   },
 };
+
+/** APIO 2025 "permgame": "OK value turns n". The value must be the optimal score, at most 3n turns give all points. */
+function permScore(expected: string, got: string): number {
+  const e = /^OK (\d+) /.exec(expected), g = /^OK (\d+) (\d+) (\d+)\s*$/.exec(got);
+  if (!e || !g || e[1] !== g[1]) return 0;
+  const r = Number(g[2]) / Number(g[3]);
+  return r <= 3 ? 1 : r < 12 ? Math.max(0, 1 - Math.log10(r - 2)) : 0;
+}
 
 /** TST 2025 "smatch": one value per call; the worst call decides. More than 10 questions are reported as 99999. */
 function matchScore(expected: string, got: string, stdin: string): number {
@@ -137,6 +146,7 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
   }
   if (spec === 'powers') return (_e, g, stdin) => checkPowers(stdin, g);
   if (spec === 'grader:match') return matchScore;
+  if (spec === 'grader:permgame') return permScore;
   if (spec.startsWith('grader:')) {
     const score = GRADER_SCORE[spec.slice(7)];
     return (e, g, stdin) => {

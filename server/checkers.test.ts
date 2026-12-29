@@ -64,4 +64,7 @@ test('smatch scoring uses the worst call', () => {
   for (const g of ['OK 20', 'OK 99999 30', 'WA x', 'OK 20 30 1']) assert.equal(c('OK 20 30\n', g, s), 0, g);
   assert.deepEqual([17, 18, 25, 49].map((q) => makeChecker('grader:treasure')!('OK 1\n', `OK ${q}\n`, '')), [1, 0.7 + 0.2, 0.7, 0.25]);
   assert.deepEqual([66, 76, 94, 277].map((q) => makeChecker('grader:cpoint')!('OK 1\n', `OK ${q}\n`, '')), [1, 0.9, 0.4, 0]);
+  const hack = makeChecker('grader:hack')!, perm = makeChecker('grader:permgame')!;
+  assert.deepEqual([hack('OK 1\n', 'OK 900000\n', '1\n1000000\n'), hack('OK 1\n', 'OK 110000\n', '1\n1000001\n'), hack('OK 1\n', 'OK 1000000\n', '1\n1000001\n')].map((x) => Math.round(Number(x) * 100)), [100, 100, 2]);
+  assert.deepEqual([perm('OK 5 1 9\n', 'OK 5 27 9\n', ''), perm('OK 5 1 9\n', 'OK 5 36 9\n', ''), perm('OK 5 1 9\n', 'OK 6 0 9\n', '')].map((x) => Math.round(Number(x) * 100)), [100, 70, 0]);
 });

@@ -1,14 +1,14 @@
 import glob, json
-from meta6 import P, CHECKER
-from gens6 import G as BATCH   # the batch being published; everything older is read back from src/data
+from meta7 import P, CHECKER
+from gens7 import G as BATCH   # the batch being published; everything older is read back from src/data
 def pid(k): return 'oly-' + k
-# Published batches keep their tests and subtasks; the current batch comes from build.py (/tmp/oly6) and goes to the files listed in FILES.
-FILES = ((12, 'voi23'), (13, 'voi22'))
+# Published batches keep their tests and subtasks; the current batch comes from build.py (/tmp/oly7) and goes to the files listed in FILES.
+FILES = ((14, 'voi21'), (15, 'voi20'), (16, 'voi19'))
 tests = {x['id'][4:]: x['tests'] for n in range(7, FILES[0][0]) for x in json.load(open(f'../../src/data/codeProblemTests{n}.json'))}
 new, sub = {}, {}
 pub = open('../../src/data/olympiadProblems.ts').read().split('OLYMPIAD_PROBLEMS: CodeProblem[] = ')[1].split(';\n\nexport interface')[0]
 sub.update({x['id'][4:]: x['subtasks'] for x in json.loads(pub) if 'subtasks' in x})
-for f in sorted(glob.glob('/tmp/oly6/t_*.json')):
+for f in sorted(glob.glob('/tmp/oly7/t_*.json')):
     d = json.load(open(f)); sub.update(d.pop('_sub', {})); new.update({k: v for k, v in d.items() if k in BATCH})
 tests.update(new)
 probs = []
@@ -20,7 +20,7 @@ for m in P:
       'input': {'vi': m['inp'], 'en': m['inp']}, 'output': {'vi': m['out'], 'en': m['out']}, 'editorial': {'vi': m['ed'], 'en': m['ed']}})
 assert len(probs) == len(tests), (len(probs), len(tests))
 import re
-from meta6 import EXAM_OF
+from meta7 import EXAM_OF
 groups = {}
 for m in P:
     head = m['src'].split(' · ')[0]            # "IOI 2011", "JOI 2018 Final", "USACO 2016 Dec Silver"

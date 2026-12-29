@@ -7,6 +7,8 @@
  *  - lines-unordered : same lines, any order
  *  - yesno     : like tokens, but YES/Yes/yes are equal
  *  - camp      : VOI 2026 "Cắm trại": any wiring that connects all camps and is no longer than A
+ *  - abs:EPS   : numbers compared with absolute error EPS
+ *  - quake     : VOI 2020 "Động đất": the smallest total length and any valid list of transports that reaches it
  */
 export type CheckerSpec = string;
 
@@ -37,6 +39,28 @@ export function checkCamp(stdin: string, got: string): boolean {
   return total <= limit + 1e-4;
 }
 
+/** Input: n, c, p_i, n-1 roads (i, j, d). Output: total length, s, then s transports (from, to, people). */
+export function checkQuake(stdin: string, expected: string, got: string): boolean {
+  const v = toks(stdin).map(Number), out = toks(got);
+  if (out.length < 2 || !out.every((x) => /^\d+$/.test(x))) return false;
+  const n = v[0], c = v[1], staff = [0, ...v.slice(2, 2 + n)], s = Number(out[1]);
+  const best = BigInt(toks(expected)[0]);
+  if (BigInt(out[0]) !== best || out.length !== 2 + 3 * s) return false;
+  const road = new Map<number, number>();
+  for (let i = 2 + n; i < v.length; i += 3) { road.set(v[i] * (n + 1) + v[i + 1], v[i + 2]); road.set(v[i + 1] * (n + 1) + v[i], v[i + 2]); }
+  let total = 0n;
+  for (let i = 2; i < out.length; i += 3) {
+    const a = Number(out[i]), b = Number(out[i + 1]), q = Number(out[i + 2]), d = road.get(a * (n + 1) + b);
+    if (d === undefined || a > n || b > n || q < 1 || q > staff[a]) return false;
+    staff[a] -= q; staff[b] += q;
+    total += BigInt(Math.ceil(q / c)) * BigInt(d);
+  }
+  if (total !== best) return false;
+  let lo = Infinity, hi = 0;
+  for (let i = 1; i <= n; i++) { lo = Math.min(lo, staff[i]); hi = Math.max(hi, staff[i]); }
+  return hi - lo <= 1; // the total never changes, so a spread of 0 or 1 is the smallest possible one
+}
+
 export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, got: string, stdin: string) => boolean) | null {
   if (!spec || spec === 'exact') return null;
   if (spec.startsWith('float')) {
@@ -54,6 +78,14 @@ export function makeChecker(spec: CheckerSpec | undefined): ((expected: string, 
       });
     };
   }
+  if (spec.startsWith('abs:')) {
+    const eps = Number(spec.slice(4));
+    return (e, g) => {
+      const a = toks(e), b = toks(g);
+      return a.length === b.length && a.every((x, i) => (NUM.test(x) && NUM.test(b[i]) ? Math.abs(Number(x) - Number(b[i])) <= eps : x === b[i]));
+    };
+  }
+  if (spec === 'quake') return (e, g, stdin) => checkQuake(stdin, e, g);
   if (spec === 'camp') return (_e, g, stdin) => checkCamp(stdin, g);
   if (spec === 'tokens') return (e, g) => toks(e).join(' ') === toks(g).join(' ');
   if (spec === 'yesno') return (e, g) => toks(e).map((t) => t.toLowerCase()).join(' ') === toks(g).map((t) => t.toLowerCase()).join(' ');

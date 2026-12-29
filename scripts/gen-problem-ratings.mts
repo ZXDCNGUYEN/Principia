@@ -19,6 +19,9 @@ const MANUAL: Record<string, number> = {
   'oly-voi24three': 2400, 'oly-voi24rank': 2200, 'oly-voi24buy': 2600, 'oly-voi24wood': 2400, 'oly-voi24net': 2400, 'oly-voi24noel': 2500,
   'oly-voi23dna': 1700, 'oly-voi23income': 2300, 'oly-voi23robot': 2500, 'oly-voi23wood': 2100, 'oly-voi23smart': 2600, 'oly-voi23food': 2500,
   'oly-voi22pair': 1900, 'oly-voi22graph': 1800, 'oly-voi22net': 2300, 'oly-voi22seg': 1900, 'oly-voi22paint': 2400, 'oly-voi22matrix': 2700,
+  'oly-voi21noel': 1900, 'oly-voi21net': 2200, 'oly-voi21or': 2200, 'oly-voi21bonus': 2300, 'oly-voi21rmat': 2200, 'oly-voi21team': 2500,
+  'oly-voi20bonus': 1700, 'oly-voi20bus': 2400, 'oly-voi20stars': 2400, 'oly-voi20light': 1700, 'oly-voi20build': 2200, 'oly-voi20quake': 2400,
+  'oly-voi19solar': 1500, 'oly-voi19run': 2500, 'oly-voi19pal': 2400, 'oly-voi19zip': 1600, 'oly-voi19robot': 2500, 'oly-voi19fill': 2400,
 };
 const HARD_TAGS: Record<string, number> = {
   centroid: 500, 'segment-tree-beats': 600, 'convex-hull-trick': 400, 'palindromic-tree': 500, 'link-cut': 700, 'suffix-array': 500, fft: 600, flow: 500,

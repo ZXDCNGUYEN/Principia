@@ -11,7 +11,9 @@ import { CompilerView, type CompilerSeedRequest } from './components/CompilerVie
 import { HomeView } from './components/HomeView';
 import { LibraryView, type LibraryTab } from './components/LibraryView';
 import { MathGraphView } from './components/MathGraphView';
-import { AiChatView } from './components/AiChatView';
+import { AiChatView } from './components/chat/AiChatView';
+import type { ChatInput } from './components/chat/types';
+import { fitFiles, messageImages, sessionFiles, sessionImages, type ChatFile } from './utils/chatWorkspace';
 import { ProgressView } from './components/ProgressView';
 import { SessionHistoryView } from './components/SessionHistoryView';
 import { SettingsView, type SettingsSection } from './components/SettingsView';
@@ -60,7 +62,7 @@ import type { CurSubject } from './data/curriculum';
 const CUR_TUTOR_SUBJECT: Record<CurSubject, Subject> = { math: 'calculus', cs: 'it', science: 'physics', physics: 'physics', chemistry: 'chemistry' };
 const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics', chemistry: 'lectures-chem', ai: 'lectures-ai' };
 const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics', 'lectures-chem': 'chemistry', 'lectures-ai': 'ai' };
-const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes', 'exams', 'rooms', 'subjects'];
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes', 'exams', 'rooms', 'subjects', 'studio'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -86,6 +88,7 @@ import {
 
 const GUEST_ACTIVE_KEY = 'principia_socratic_active_id_v1';
 const GUEST_GOAL_KEY = 'principia_daily_goal_v1';
+const STOPPED = 'stopped-by-student';
 const CHAT_MODE_KEY = 'principia_chat_mode_v1';
 const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : `principia_u_${owner}_active_v1`);
 
@@ -111,6 +114,33 @@ class TutorRequestError extends Error {
   constructor(message: string, public readonly code?: string) {
     super(message);
   }
+}
+
+/** Reads a streamed chat reply: words as they are written, then the complete result. */
+async function readChatReply(response: Response, onDelta: (text: string) => void): Promise<TutorStructuredPayload> {
+  type Line = { delta?: string; data?: TutorStructuredPayload; error?: string; code?: string };
+  let result: TutorStructuredPayload | undefined;
+  const take = (line: Line) => {
+    if (line.error) throw new TutorRequestError(line.error, line.code);
+    if (line.delta) onDelta(line.delta);
+    if (line.data) result = line.data;
+  };
+  if (!response.ok || !response.body || !response.headers.get('Content-Type')?.includes('ndjson')) {
+    const json = (await response.json().catch(() => ({}))) as Line;
+    take(response.ok ? json : { error: json.error || `Tutor request failed (${response.status}).`, code: json.code });
+  } else {
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      const lines = (rest + (value ?? '')).split('\n');
+      rest = done ? '' : lines.pop()!;
+      for (const line of lines) if (line.trim()) take(JSON.parse(line) as Line);
+      if (done) break;
+    }
+  }
+  if (!result) throw new TutorRequestError('The reply was cut off.', 'network');
+  return result;
 }
 
 export default function App() {
@@ -159,9 +189,10 @@ export default function App() {
     return Number.isFinite(saved) && saved > 0 ? saved : 10;
   });
   const requestRef = useRef<AbortController | null>(null);
-  const notesRef = useRef<Record<string, string>>({});
   const activeIdRef = useRef<string | null>(null);
   activeIdRef.current = activeSession?.id ?? null;
+  /** The reply being written, shown word by word. */
+  const [partialReply, setPartialReply] = useState('');
 
   const study = useStudyData({
     status: auth.status,
@@ -171,6 +202,8 @@ export default function App() {
     onImportedGuest: (n) => toast.push(t('auth.importedGuest', { n }), 'success'),
   });
   const { history, setHistory, setProgress, historyLimit } = study;
+  const latestRef = useRef({ history, activeSession });
+  latestRef.current = { history, activeSession };
 
   const responseLanguage: ResponseLanguage =
     auth.user && auth.user.preferences.aiLanguage !== 'auto' ? auth.user.preferences.aiLanguage : lang;
@@ -180,7 +213,7 @@ export default function App() {
   /* ----------------------------- routing ----------------------------- */
 
   // Page views for the admin dashboard.
-  const trackedPage = activeView === 'library' ? `library/${libraryTab}` : subRoute ? `${activeView}/${subRoute}` : activeView;
+  const trackedPage = activeView === 'library' ? `library/${libraryTab}` : subRoute && activeView !== 'studio' ? `${activeView}/${subRoute}` : activeView;
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void fetch('/api/track', {
@@ -297,6 +330,7 @@ export default function App() {
     requestRef.current?.abort();
     requestRef.current = null;
     setReplyingId(null);
+    setPartialReply('');
     if (!study.owner) {
       setActiveSession(null);
       return;
@@ -353,6 +387,7 @@ export default function App() {
   const persistSession = (session: ProblemSession) => {
     // The reader may have opened another chat while this one was being answered.
     setActiveSession((cur) => (cur?.id === session.id ? session : cur));
+    if (session.temporary) return;
     setHistory((prev) => upsertSessionInHistory(prev, session, historyLimit));
     setProgress((prev) => ({ ...prev, [session.id]: updateProgressRecord(prev[session.id], session) }));
   };
@@ -362,11 +397,20 @@ export default function App() {
     const mode = opts.mode ?? chatMode;
     const depth = opts.depth ?? reasoningMode;
     const lastStudent = [...session.messages].reverse().find((m) => m.role === 'student');
-    const lastImage = [...session.messages].reverse().find((m) => m.role === 'student' && m.imageDataUrl)?.imageDataUrl;
+    const project = study.workspace.projects.find((x) => x.id === session.projectId);
     const controller = new AbortController();
     requestRef.current = controller;
     setReplyingId(session.id);
     setErrorMessage(null);
+    setPartialReply('');
+    let partial = '';
+    /** What the student changed in this chat (name, folder, notes) while the reply was on its way. */
+    const latest = (): Partial<ProblemSession> => {
+      const { history: h, activeSession: a } = latestRef.current;
+      const cur = a?.id === session.id ? a : h.find((x) => x.id === session.id);
+      if (!cur) return {};
+      return { scratchpad: cur.scratchpad, pinned: cur.pinned, projectId: cur.projectId, ...(cur.renamed ? { title: cur.title, renamed: true } : {}) };
+    };
     try {
       recordAiCall('step');
       const response = await fetch('/api/tutor/step', {
@@ -375,10 +419,13 @@ export default function App() {
         signal: controller.signal,
         body: JSON.stringify({
           chatMode: mode,
+          stream: true,
           subject: session.subject,
           problemText: session.problemText,
-          imageDataUrl: session.imageDataUrl,
-          studentImageDataUrl: lastImage,
+          images: sessionImages(session).slice(-6),
+          files: fitFiles([...(project?.files ?? []), ...sessionFiles(session)]).map((f) => ({ name: f.name, text: f.text })),
+          about: study.workspace.about,
+          projectInstructions: project?.instructions,
           hintStyle,
           reasoningMode: depth,
           actionIntent: intent,
@@ -387,20 +434,20 @@ export default function App() {
           existingSteps: session.steps,
           history: session.messages.map((m) => ({
             role: m.role,
-            content: m.guidingQuestion ? `${m.content}\n\n${m.guidingQuestion}` : m.content,
+            content: [m.content, m.guidingQuestion, m.files?.length ? `[Attached: ${m.files.map((f) => f.name).join(', ')}]` : ''].filter(Boolean).join('\n\n'),
           })),
           responseLanguage,
         }),
       });
-      const json = (await response.json()) as { data?: TutorStructuredPayload; error?: string; code?: string };
-      if (!response.ok || !json.data) {
-        throw new TutorRequestError(json.error || `Tutor request failed (${response.status}).`, json.code);
-      }
+      const result = await readChatReply(response, (delta) => {
+        partial += delta;
+        setPartialReply(partial);
+      });
       if (controller.signal.aborted) return;
-      const result = json.data;
 
       // A reply that gives the solution away never counts as the student's own work.
-      const revealed = mode === 'answer' || intent === 'reveal_solution' || Boolean(result.gaveSolution);
+      const shownBefore = !result.newProblem && session.steps.length === 0 && session.messages.some((m) => m.actionIntent === 'reveal_solution');
+      const revealed = mode === 'answer' || intent === 'reveal_solution' || Boolean(result.gaveSolution) || shownBefore;
       const { steps, activeStepIndex } = revealed
         ? { steps: session.steps, activeStepIndex: session.activeStepIndex }
         : applyChatUpdate(session.steps, result);
@@ -414,12 +461,13 @@ export default function App() {
         assessment: solvedNow ? 'solved' : result.assessment === 'solved' ? 'neutral' : result.assessment,
         stepIndex: activeStepIndex,
         actionIntent: revealed ? 'reveal_solution' : intent,
+        followUps: result.followUps?.length ? result.followUps : undefined,
+        before: { steps: session.steps, activeStepIndex: session.activeStepIndex },
         timestamp: now,
       };
-      // The student may have edited their notes while waiting.
-      const withReply = (scratchpad: string): ProblemSession => ({
+      persistSession({
         ...session,
-        title: session.messages.length === 0 ? result.topicTitle : session.title,
+        title: session.messages.length === 0 && !session.renamed ? result.topicTitle : session.title,
         subject: result.subject,
         reasoningMode: depth,
         steps,
@@ -431,14 +479,13 @@ export default function App() {
           ...session.messages.map((m) => (revealed && m.id === lastStudent?.id ? { ...m, actionIntent: 'reveal_solution' as const } : m)),
           reply,
         ],
-        scratchpad,
         isFinalSolved: session.isFinalSolved || solvedNow,
         updatedAt: now,
+        ...latest(),
       });
-      persistSession(withReply(notesRef.current[session.id] ?? session.scratchpad));
 
       // The student solved it on their own: award leaderboard points once per chat.
-      if (solvedNow && !session.isFinalSolved && !session.messages.some((m) => m.actionIntent === 'reveal_solution') && auth.token) {
+      if (solvedNow && !session.temporary && !session.isFinalSolved && !session.messages.some((m) => m.actionIntent === 'reveal_solution') && auth.token) {
         void fetch('/api/progress/studio', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}` },
@@ -449,23 +496,37 @@ export default function App() {
           .catch(() => undefined);
       }
     } catch (err) {
-      if (!controller.signal.aborted && activeIdRef.current === session.id) setErrorMessage(translateError(err, 'errors.startFailed'));
+      if (controller.signal.reason === STOPPED) {
+        // Keep what was already written, like other chat apps do.
+        if (partial.trim()) {
+          const now = new Date().toISOString();
+          const cut: DialogueMessage = {
+            id: `msg-${Date.now()}-t`, role: 'tutor', content: partial, actionIntent: mode === 'answer' || intent === 'reveal_solution' ? 'reveal_solution' : intent,
+            before: { steps: session.steps, activeStepIndex: session.activeStepIndex }, timestamp: now,
+          };
+          persistSession({ ...session, messages: [...session.messages, cut], updatedAt: now, ...latest() });
+        }
+      } else if (!controller.signal.aborted && activeIdRef.current === session.id) {
+        setErrorMessage(translateError(err, 'errors.startFailed'));
+      }
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
         setReplyingId(null);
+        setPartialReply('');
       }
     }
   };
 
-  const stopReply = () => {
-    requestRef.current?.abort();
+  const stopReply = (keepPartial = false) => {
+    requestRef.current?.abort(keepPartial ? STOPPED : undefined);
     requestRef.current = null;
     setReplyingId(null);
+    setPartialReply('');
   };
 
   /** Opens a new chat with its first question. It is saved once the AI has answered. */
-  const startSessionWith = async (opts: { subj: Subject; text: string; img?: string; depth?: ReasoningMode }) => {
+  const startSessionWith = async (opts: { subj: Subject; text: string; images?: string[]; files?: ChatFile[]; depth?: ReasoningMode; projectId?: string; temporary?: boolean }) => {
     if (requestRef.current) stopReply();
     const now = new Date().toISOString();
     const session: ProblemSession = {
@@ -473,7 +534,11 @@ export default function App() {
       title: opts.text.replace(/\s+/g, ' ').slice(0, 60),
       subject: opts.subj,
       problemText: opts.text,
-      imageDataUrl: opts.img,
+      imageDataUrl: opts.images?.[0],
+      moreImages: opts.images && opts.images.length > 1 ? opts.images.slice(1) : undefined,
+      files: opts.files?.length ? opts.files : undefined,
+      projectId: opts.projectId,
+      temporary: opts.temporary || undefined,
       hintStyle,
       reasoningMode: opts.depth ?? reasoningMode,
       steps: [],
@@ -491,19 +556,24 @@ export default function App() {
     await requestReply(session, 'start', { depth: opts.depth });
   };
 
-  const sendChatMessage = (text: string, image?: string, intent: ActionIntent = 'check_step') => {
+  const sendChatMessage = (input: ChatInput, intent: ActionIntent = 'check_step', target: { projectId?: string; temporary?: boolean } = {}) => {
     if (requestRef.current) return;
+    const open = target.projectId ? null : activeSession;
     // A first question that never got an answer is replaced by the new one.
-    if (!activeSession || activeSession.messages.length === 0) {
-      void startSessionWith({ subj: subject, text, img: image });
+    if (!open || open.messages.length === 0) {
+      void startSessionWith({ subj: subject, projectId: open?.projectId, temporary: open?.temporary, ...input, ...target });
       return;
     }
     const now = new Date().toISOString();
     const next: ProblemSession = {
-      ...activeSession,
+      ...open,
       messages: [
-        ...activeSession.messages,
-        { id: `msg-${Date.now()}-s`, role: 'student', content: text, actionIntent: intent, stepIndex: activeSession.activeStepIndex, imageDataUrl: image, timestamp: now },
+        ...open.messages,
+        {
+          id: `msg-${Date.now()}-s`, role: 'student', content: input.text, actionIntent: intent, stepIndex: open.activeStepIndex,
+          imageDataUrl: input.images[0], moreImages: input.images.length > 1 ? input.images.slice(1) : undefined,
+          files: input.files.length ? input.files : undefined, timestamp: now,
+        },
       ],
       updatedAt: now,
     };
@@ -511,15 +581,53 @@ export default function App() {
     void requestReply(next, intent);
   };
 
+  /** Asks again after the last student message, dropping the reply it already had. */
   const retryReply = () => {
     if (!activeSession || requestRef.current) return;
-    const last = activeSession.messages[activeSession.messages.length - 1];
-    void requestReply(activeSession, last?.actionIntent ?? 'start');
+    const msgs = activeSession.messages;
+    const last = msgs[msgs.length - 1];
+    const next = last?.role === 'tutor' ? { ...activeSession, ...last.before, messages: msgs.slice(0, -1) } : activeSession;
+    if (next !== activeSession) setActiveSession(next);
+    const asked = next.messages[next.messages.length - 1];
+    void requestReply(next, asked?.actionIntent ?? 'start');
+  };
+
+  const removeSession = (id: string) => {
+    setHistory((prev) => prev.filter((s) => s.id !== id));
+    setActiveSession((cur) => (cur?.id === id ? null : cur));
+  };
+
+  /** Changes a sent message and continues the chat from there. */
+  const editMessage = (id: string, text: string) => {
+    if (!activeSession || requestRef.current) return;
+    const s = activeSession;
+    const at = s.messages.findIndex((m) => m.id === id);
+    if (at < 0) {
+      // The first question: a chat with finished steps is kept and the new wording opens another one.
+      void startSessionWith({
+        subj: s.subject, text, images: messageImages(s), files: s.files, projectId: s.projectId, temporary: s.temporary,
+      });
+      if (!s.steps.some((x) => x.status === 'completed')) removeSession(s.id);
+      return;
+    }
+    const before = s.isFinalSolved ? undefined : s.messages.slice(at).find((m) => m.before)?.before;
+    const next: ProblemSession = {
+      ...s,
+      ...before,
+      messages: [...s.messages.slice(0, at), { ...s.messages[at], content: text, actionIntent: 'check_step', timestamp: new Date().toISOString() }],
+      updatedAt: new Date().toISOString(),
+    };
+    persistSession(next);
+    void requestReply(next, 'check_step');
+  };
+
+  const updateSessionMeta = (id: string, patch: Partial<Pick<ProblemSession, 'title' | 'renamed' | 'pinned' | 'projectId'>>) => {
+    setHistory((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    setActiveSession((cur) => (cur?.id === id ? { ...cur, ...patch } : cur));
   };
 
   const updateNotes = (text: string) => {
     if (!activeSession) return;
-    notesRef.current[activeSession.id] = text;
     persistSession({ ...activeSession, scratchpad: text });
   };
 
@@ -532,6 +640,7 @@ export default function App() {
     difficulty: DifficultyLevel;
     topic?: string;
     basedOnProblem?: string;
+    projectId?: string;
   }) => {
     setIsGeneratingProblem(true);
     setErrorMessage(null);
@@ -561,6 +670,7 @@ export default function App() {
         subj: generated.subject,
         text: generated.problemText,
         depth: opts.difficulty === 'challenge' ? 'very_hard' : undefined,
+        projectId: opts.projectId,
       });
     } catch (err) {
       setErrorMessage(translateError(err, 'errors.genFailed'));
@@ -584,8 +694,7 @@ export default function App() {
 
   const handleDeleteSession = (id: string) => {
     if (replyingId === id) stopReply();
-    setHistory((prev) => prev.filter((s) => s.id !== id));
-    if (activeSession?.id === id) setActiveSession(null);
+    removeSession(id);
   };
 
   const resumeSession = (s: ProblemSession) => {
@@ -630,7 +739,7 @@ export default function App() {
       )}
 
       <div className="flex flex-1">
-      {navLayout !== 'top' && <SideNav activePage={activePage} onOpenPage={openPage} onNewProblem={activeView === 'studio' ? undefined : handleNewProblem} onSearch={() => setPaletteOpen(true)} />}
+      {navLayout !== 'top' && <SideNav activePage={activePage} onOpenPage={openPage} onNewProblem={activeView === 'studio' ? undefined : handleNewProblem} onSearch={() => setPaletteOpen(true)} compact={activeView === 'studio'} />}
       <div className="flex min-w-0 flex-1 flex-col">
       <main className="flex-1">
         {activeView === 'home' && (
@@ -669,7 +778,15 @@ export default function App() {
             onReasoningModeChange={setReasoningMode}
             greetingName={auth.user ? friendlyName(auth.user) : undefined}
             focusSignal={chatFocusSignal}
+            partialReply={partialReply}
+            page={subRoute}
+            onOpenPage={(page) => navigate('studio', page)}
+            workspace={study.workspace}
+            onWorkspaceChange={study.setWorkspace}
+            signedIn={auth.status === 'authed'}
             onSend={sendChatMessage}
+            onEdit={editMessage}
+            onChangeSession={updateSessionMeta}
             isGenerating={isGeneratingProblem}
             onSimilar={() => {
               if (!activeSession) return;
@@ -677,9 +794,10 @@ export default function App() {
                 subject: activeSession.subject,
                 difficulty: activeSession.reasoningMode === 'very_hard' ? 'challenge' : 'standard',
                 basedOnProblem: activeSession.problemText || activeSession.title,
+                projectId: activeSession.projectId,
               });
             }}
-            onStop={stopReply}
+            onStop={() => stopReply(true)}
             onRetry={retryReply}
             onNewChat={handleNewProblem}
             onOpenSession={resumeSession}

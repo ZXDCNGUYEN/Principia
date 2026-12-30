@@ -6,10 +6,13 @@ import { ADMIN_PAGES, GROUP_LABEL_KEY, NAV_GROUPS, PAGE_LABEL_KEY, groupOf, type
 import { useSidebarCollapsed } from '../layout/navLayout';
 
 /** Left sidebar menu for wide screens (shown when the menu layout is "side" or "both"). */
-export const SideNav: React.FC<{ activePage: PageKey; onOpenPage: (p: PageKey) => void; onNewProblem?: () => void; onSearch?: () => void }> = ({ activePage, onOpenPage, onNewProblem, onSearch }) => {
+export const SideNav: React.FC<{ activePage: PageKey; onOpenPage: (p: PageKey) => void; onNewProblem?: () => void; onSearch?: () => void; /** Start folded, to leave room for a page with its own sidebar. */ compact?: boolean }> = ({ activePage, onOpenPage, onNewProblem, onSearch, compact = false }) => {
   const { t } = useI18n();
   const auth = useAuth();
-  const [collapsed, setCollapsed] = useSidebarCollapsed();
+  const [savedCollapsed, setSavedCollapsed] = useSidebarCollapsed();
+  const [peek, setPeek] = useState(false);
+  const collapsed = compact ? !peek : savedCollapsed;
+  const setCollapsed = (v: boolean) => (compact ? setPeek(!v) : setSavedCollapsed(v));
   const current = groupOf(activePage)?.id;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const isOpen = (id: GroupId) => open[id] ?? (id === current || id === 'learn');

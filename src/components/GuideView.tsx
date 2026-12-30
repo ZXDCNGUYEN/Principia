@@ -46,11 +46,12 @@ const STEPS: Step[] = [
   {
     id: 'studio', icon: Compass, page: 'studio',
     title: tr('Hỏi bài trong Chat AI', 'Ask in the AI chat', '在 AI 对话中提问'),
-    body: tr('Mở Chat AI rồi gõ câu hỏi, dán đề bài hoặc gửi ảnh chụp như đang nhắn tin. AI gợi ý từng bước để bạn tự làm ra, hoặc viết luôn lời giải đầy đủ nếu bạn chọn "Giải chi tiết".',
-      'Open the AI chat and type a question, paste a problem or send a photo, just like texting. The AI gives step-by-step hints, or the whole solution if you pick "Full solution".',
-      '打开 AI 对话，像发消息一样输入问题、粘贴题目或发送照片。AI 会逐步提示，选择“完整解答”则直接写出全部解答。'),
+    body: tr('Mở Chat AI rồi gõ câu hỏi, dán đề bài, gửi ảnh chụp hoặc file PDF, Word như đang nhắn tin. AI gợi ý từng bước để bạn tự làm ra, hoặc viết luôn lời giải đầy đủ nếu bạn chọn "Giải chi tiết".',
+      'Open the AI chat and type a question, paste a problem, or send photos, PDF and Word files, just like texting. The AI gives step-by-step hints, or the whole solution if you pick "Full solution".',
+      '打开 AI 对话，像发消息一样输入问题、粘贴题目，或发送照片、PDF 和 Word 文件。AI 会逐步提示，选择“完整解答”则直接写出全部解答。'),
     tips: [tr('Không cần chọn môn, AI tự nhận ra môn học từ câu hỏi.', 'No need to pick a subject; the AI works it out from your question.', '无需选择科目，AI 会自动识别。'),
-      tr('Kẹt quá thì bấm "Gợi ý thêm" hoặc "Xem lời giải" ngay dưới câu trả lời.', 'Stuck? Press "Another hint" or "Show the solution" under the reply.', '卡住时点击回答下方的“再给提示”或“查看解答”。')],
+      tr('Kẹt quá thì bấm "Gợi ý thêm" hoặc "Xem lời giải" ngay dưới câu trả lời.', 'Stuck? Press "Another hint" or "Show the solution" under the reply.', '卡住时点击回答下方的“再给提示”或“查看解答”。'),
+      tr('Ôn một chương dài thì tạo dự án: AI nhớ hướng dẫn và tài liệu của dự án trong mọi chat. Câu trả lời hay thì lưu vào Thư viện.', 'For a long topic, create a project: the AI uses its instructions and files in every chat there. Save good replies to the Library.', '复习较长内容时可创建项目，AI 会在其中每个对话使用项目说明和文件。好的回答可保存到资料库。')],
     action: tr('Mở Chat AI', 'Open the AI chat', '打开 AI 对话'),
   },
   {

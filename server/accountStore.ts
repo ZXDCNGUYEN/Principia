@@ -82,6 +82,8 @@ interface AuthSession {
 export interface UserDataBlob {
   history: unknown[];
   progress: Record<string, unknown>;
+  /** Chat projects, saved answers and personal instructions. */
+  workspace?: unknown;
   updatedAt: string | null;
 }
 

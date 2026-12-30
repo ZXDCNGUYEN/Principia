@@ -20,6 +20,7 @@
  * Errors are returned as { error: <code> } where code is a stable string the
  * client translates (e.g. "invalid_credentials", "rate_limited").
  */
+import { normalizeWorkspace } from '../src/utils/chatWorkspace.ts';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import {
   AccountStore,
@@ -476,12 +477,14 @@ export function registerAccountRoutes(app: Express, store: AccountStore, options
   app.put('/api/account/data', express.json({ limit: '30mb' }), requireAuth, (req, res) => {
     const { user } = res.locals as AuthedLocals;
     const body = req.body ?? {};
-    const history = Array.isArray(body.history) ? body.history.slice(0, 60) : null;
+    const history = Array.isArray(body.history) ? body.history.slice(0, 150) : null;
     const progress =
       body.progress && typeof body.progress === 'object' && !Array.isArray(body.progress) ? body.progress : null;
     if (!history || !progress) return fail(res, 400, 'invalid_payload');
     const updatedAt = new Date().toISOString();
-    store.writeUserData(user.id, { history, progress, updatedAt });
+    // A tab still running an older version sends no workspace: keep the stored one.
+    const workspace = body.workspace === undefined ? store.readUserData(user.id).workspace : normalizeWorkspace(body.workspace);
+    store.writeUserData(user.id, { history, progress, workspace, updatedAt });
     res.json({ ok: true, updatedAt });
   });
 }

@@ -57,12 +57,13 @@ test('profile ratings show a running round as pending and a finished one as rate
 });
 
 test('a round counts for a single contestant, and rounds rated +0 by the old rules are upgraded once', () => {
+  const start = new Date(Date.now() - 200 * 60_000).toISOString();
   assert.ok(problemDelta(1200, [{ rating: 1200, got: 1 }, { rating: 2200, got: 1 }]) > 60);
   assert.ok(problemDelta(1200, [{ rating: 1200, got: 0 }, { rating: 2200, got: 0 }]) < 0);
   assert.equal(problemDelta(3500, [{ rating: 800, got: 1 }]), 1);
   assert.equal(problemDelta(1200, []), 0);
   const solved = (n: number) => Array.from({ length: n }, () => ({ ok: true, tries: 1, solvedMs: 1000 }));
-  const round = (id: string, div: Div, ratings: number[], applied: boolean) => ({ id, title: id, kind: 'weekly', subject: 'math', div, start: new Date(Date.now() - 200 * 60_000).toISOString(), durationMin: 120, questions: [], format: 'problems', ratingApplied: applied, tasks: ratings.map((rating, i) => ({ ref: `x${i}`, kind: 'answer', rating })), entries: { u1: { answers: [], correct: ratings.length, at: '', ms: 1000, tasks: solved(ratings.length) } } });
+  const round = (id: string, div: Div, ratings: number[], applied: boolean) => ({ id, title: id, kind: 'weekly', subject: 'math', div, start, durationMin: 120, questions: [], format: 'problems', ratingApplied: applied, tasks: ratings.map((rating, i) => ({ ref: `x${i}`, kind: 'answer', rating })), entries: { u1: { answers: [], correct: ratings.length, at: '', ms: 1000, tasks: solved(ratings.length) } } });
   const rounds = (applied: boolean) => [round('d2', 'div2', [1200, 1200, 1200, 1700, 1700, 2200, 2200], applied), round('d1', 'div1', [1700, 1700, 2200, 2200, 2200, 2700], applied), round('gm', 'gm', [2200, 2200, 2200, 2700, 2700], applied)];
   const fresh = hub(rounds(false)).profileRatings('u1').subjects[0];
   assert.ok(fresh.rating > 1450 && fresh.rating < 1600 && fresh.history.at(-1)!.delta > 90 && fresh.history.every((h, i) => h.rating === (fresh.history[i - 1]?.rating ?? 1200) + h.delta), JSON.stringify(fresh));

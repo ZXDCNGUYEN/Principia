@@ -22,6 +22,22 @@ export interface NewsPost {
 
 export const NEWS_POSTS: NewsPost[] = [
   {
+    id: 'ai-chat-v61',
+    date: '2026-12-30',
+    tag: 'feature',
+    action: 'studio',
+    title: {
+      en: 'AI chat: projects, a library and file uploads',
+      vi: 'Chat AI có thêm dự án, thư viện và gửi file',
+      zh: 'AI 对话新增项目、资料库和文件上传',
+    },
+    summary: {
+      en: 'Group chats into projects with their own instructions and files, find every photo, file and saved answer in the library, send PDF and Word files, and watch replies appear as they are written.',
+      vi: 'Gom chat vào dự án có hướng dẫn và tài liệu riêng, xem lại ảnh, file và câu trả lời đã lưu trong thư viện, gửi file PDF hoặc Word, và đọc câu trả lời ngay khi AI đang viết.',
+      zh: '把对话归入带有专属说明和文件的项目，在资料库中查看图片、文件和已保存的回答，可发送 PDF 和 Word 文件，回答会边写边显示。',
+    },
+  },
+  {
     id: 'ai-chat-v60',
     date: '2026-12-30',
     tag: 'feature',

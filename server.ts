@@ -26,6 +26,7 @@ import { LectureExtrasHub } from './server/lectureExtrasHub.ts';
 import { LECTURES } from './src/data/lectures/index.ts';
 import {
   buildLanguageDirective,
+  buildChatSystemInstruction,
   buildSocraticSystemInstruction,
   extractBase64FromDataUrl,
   normalizeResponseLanguage,
@@ -33,6 +34,7 @@ import {
   parseGeneratedProblemResponse,
   parseTutorJsonResponse,
   type ActionIntent,
+  type ChatMode,
   type DifficultyLevel,
   type HintStyle,
   type ReasoningMode,
@@ -464,6 +466,36 @@ const TUTOR_RESPONSE_SCHEMA = {
   ],
 };
 
+/** Chat replies: same fields, but steps may be empty and the whole answer is in tutorMessage. */
+const CHAT_RESPONSE_SCHEMA = {
+  ...TUTOR_RESPONSE_SCHEMA,
+  properties: {
+    ...TUTOR_RESPONSE_SCHEMA.properties,
+    steps: {
+      ...TUTOR_RESPONSE_SCHEMA.properties.steps,
+      description: 'Conceptual steps of the exercise being solved, without answers. Empty for theory questions and small talk.',
+    },
+    tutorMessage: {
+      type: Type.STRING,
+      description: 'The complete chat reply to the student, in simple markdown with $...$ or $$...$$ LaTeX.',
+    },
+    guidingQuestion: { type: Type.STRING, description: 'Always "".' },
+    isFinalSolved: {
+      type: Type.BOOLEAN,
+      description: 'True only when the student reached the final answer of the exercise.',
+    },
+    newProblem: {
+      type: Type.BOOLEAN,
+      description: 'True when the conversation just moved to a different exercise.',
+    },
+    gaveSolution: {
+      type: Type.BOOLEAN,
+      description: 'True when this reply contains the full solution or the final answer.',
+    },
+  },
+  required: [...TUTOR_RESPONSE_SCHEMA.required, 'newProblem', 'gaveSolution'],
+};
+
 const GENERATED_PROBLEM_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -505,6 +537,8 @@ interface TutorRequestBody {
   existingSteps?: Array<{ title: string; concept: string; status: string }>;
   history?: Array<{ role: 'student' | 'tutor'; content: string }>;
   responseLanguage?: ResponseLanguage;
+  /** Set by the chat screen; without it the request uses the step-by-step tutor format. */
+  chatMode?: ChatMode;
 }
 
 interface GenerateProblemBody {
@@ -574,19 +608,19 @@ app.post('/api/tutor/step', async (req, res) => {
       return;
     }
 
-    const systemInstruction = buildSocraticSystemInstruction(
-      subject,
-      hintStyle,
-      actionIntent,
-      reasoningMode,
-      responseLanguage
-    );
+    const chatMode: ChatMode | null =
+      body.chatMode === 'guide' || body.chatMode === 'answer' ? body.chatMode : null;
+    const systemInstruction = chatMode
+      ? buildChatSystemInstruction(chatMode, actionIntent, hintStyle, reasoningMode, responseLanguage)
+      : buildSocraticSystemInstruction(subject, hintStyle, actionIntent, reasoningMode, responseLanguage);
 
-    const contextSummaryLines = [
-      `Subject selected by student: ${subject === 'calculus' ? 'mathematics (calculus, geometry, arithmetic/number theory or algebra)' : subject}`,
-      `Action requested: ${actionIntent}`,
-      `Problem statement: ${body.problemText?.trim() || '(See attached problem image)'}`,
-    ];
+    const contextSummaryLines = chatMode
+      ? [`First message of the conversation: ${body.problemText?.trim() || '(See the attached image)'}`]
+      : [
+          `Subject selected by student: ${subject === 'calculus' ? 'mathematics (calculus, geometry, arithmetic/number theory or algebra)' : subject}`,
+          `Action requested: ${actionIntent}`,
+          `Problem statement: ${body.problemText?.trim() || '(See attached problem image)'}`,
+        ];
 
     if (Array.isArray(body.existingSteps) && body.existingSteps.length > 0) {
       contextSummaryLines.push(
@@ -597,8 +631,8 @@ app.post('/api/tutor/step', async (req, res) => {
 
     if (Array.isArray(body.history) && body.history.length > 0) {
       const formattedHistory = body.history
-        .slice(-10)
-        .map((m) => `${m.role === 'student' ? 'Student' : 'Tutor'}: ${m.content}`)
+        .slice(chatMode ? -20 : -10)
+        .map((m) => `${m.role === 'student' ? 'Student' : 'Tutor'}: ${String(m.content ?? '').slice(0, 6000)}`)
         .join('\n\n');
       contextSummaryLines.push(`Recent dialogue:\n${formattedHistory}`);
     }
@@ -609,7 +643,9 @@ app.post('/api/tutor/step', async (req, res) => {
 
     if (parsedStudentImg) {
       contextSummaryLines.push(
-        'The student also attached an image of their handwritten step work. Inspect it carefully alongside their text.'
+        chatMode
+          ? 'The last attached image is the most recent photo the student sent in the chat.'
+          : 'The student also attached an image of their handwritten step work. Inspect it carefully alongside their text.'
       );
     }
 
@@ -644,7 +680,7 @@ app.post('/api/tutor/step', async (req, res) => {
         config: {
           systemInstruction,
           responseMimeType: 'application/json',
-          responseSchema: TUTOR_RESPONSE_SCHEMA,
+          responseSchema: chatMode ? CHAT_RESPONSE_SCHEMA : TUTOR_RESPONSE_SCHEMA,
           thinkingConfig: {
             thinkingLevel:
               reasoningMode === 'very_hard' ? ThinkingLevel.XHIGH : ThinkingLevel.LOW,
@@ -654,7 +690,7 @@ app.post('/api/tutor/step', async (req, res) => {
     );
 
     const rawText = response.text ?? '';
-    const structured = parseTutorJsonResponse(rawText);
+    const structured = parseTutorJsonResponse(rawText, { chat: chatMode !== null });
 
     res.json({
       data: structured,

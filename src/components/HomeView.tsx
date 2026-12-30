@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { UpcomingDivContests } from './UpcomingDivContests';
 import { ArrowRight, CalendarDays, Flame, Lightbulb, Megaphone, PenLine, Rocket, Sparkles, Target, Trophy } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
@@ -18,6 +18,7 @@ import { DailyChallenge } from './DailyChallenge';
 import type { LectureSubject } from '../data/lectures/types';
 interface HomeViewProps {
   onOpenPage: (page: PageKey) => void;
+  onAskAi: (text: string) => void;
   onSelectSample: (sample: StemSampleProblem) => void;
   onResumeSession: (session: ProblemSession) => void;
   recentSessions: ProblemSession[];
@@ -51,6 +52,7 @@ const SectionHeading: React.FC<{ title: string; subtitle?: string; aside?: React
 
 export const HomeView: React.FC<HomeViewProps> = ({
   onOpenPage,
+  onAskAi,
   onSelectSample,
   onResumeSession,
   recentSessions,
@@ -63,6 +65,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const { t, lang, formatNumber } = useI18n();
   const auth = useAuth();
+  const [question, setQuestion] = useState('');
 
   const featured = SUBJECT_ORDER.map((s) => STEM_SAMPLES.find((x) => x.subject === s))
     .filter((x): x is StemSampleProblem => Boolean(x))
@@ -107,7 +110,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {t('home.title')}
             </h1>
             <p className="mt-4 max-w-[600px] text-base leading-relaxed text-slate-600 sm:text-lg">{t('home.subtitle')}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <form
+              className="mt-7 flex max-w-[600px] items-center gap-2 rounded-2xl border border-slate-300 bg-white p-2 pl-4 shadow-sm focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/20"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (question.trim()) onAskAi(question.trim());
+              }}
+            >
+              <input
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                maxLength={20000}
+                placeholder={t('home.askPlaceholder')}
+                aria-label={t('home.askPlaceholder')}
+                className="min-w-0 flex-1 bg-transparent py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!question.trim()}
+                aria-label={t('home.askSend')}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-40"
+              >
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </form>
+            <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => onOpenPage('studio')}
@@ -175,9 +202,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <div className="min-w-0">
                     <div className="text-xs text-slate-500">{t(`subjects.${latest.subject}`)}</div>
                     <div className="truncate text-base font-semibold text-slate-950">{latest.title}</div>
-                    <div className="mt-1 text-xs text-slate-500">
-                      {latest.steps.filter((s) => s.status === 'completed').length}/{latest.steps.length}
-                    </div>
+                    {latest.steps.length > 0 && (
+                      <div className="mt-1 text-xs text-slate-500">
+                        {latest.steps.filter((s) => s.status === 'completed').length}/{latest.steps.length}
+                      </div>
+                    )}
                   </div>
                   <button
                     type="button"

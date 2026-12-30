@@ -220,7 +220,7 @@ export const DashboardView: React.FC<{
     return h >= 48 ? new Date(iso).toLocaleString(vi ? 'vi-VN' : 'en-US', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : vi ? `còn ${h} giờ ${m} phút` : `in ${h}h ${m}m`;
   };
   const quick: Array<[React.ComponentType<{ className?: string }>, string, string, () => void]> = [
-    [PenLine, 'Bài mới với gia sư', 'New tutor problem', onNewProblem],
+    [PenLine, 'Hỏi bài với Chat AI', 'Ask the AI chat', onNewProblem],
     [FileCode2, 'Bài tập', 'Code practice', () => onOpenPage('practice')],
     [ScrollText, 'Thi thử', 'Mock exam', () => onOpenPage('exams')],
     [Swords, 'Kỳ thi', 'Contests', () => onOpenPage('contests')],

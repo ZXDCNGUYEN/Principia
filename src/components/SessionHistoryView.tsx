@@ -158,7 +158,6 @@ export const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
         <div className="space-y-3">
           {filtered.map((item) => {
             const completed = item.steps.filter((s) => s.status === 'completed').length;
-            const total = Math.max(1, item.steps.length);
             const dateStr = formatDate(item.updatedAt, {
               month: 'short',
               day: 'numeric',
@@ -175,12 +174,16 @@ export const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
                       {t(`subjects.${item.subject}`)}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">
-                      {t('history.stepsCount', { done: completed, total })}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{item.isFinalSolved ? t('history.solved') : t('history.inProgress')}</span>
-                    <span aria-hidden="true">·</span>
+                    {item.steps.length > 0 && (
+                      <>
+                        <span className="font-mono tabular-nums">
+                          {t('history.stepsCount', { done: completed, total: item.steps.length })}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{item.isFinalSolved ? t('history.solved') : t('history.inProgress')}</span>
+                        <span aria-hidden="true">·</span>
+                      </>
+                    )}
                     <span>{dateStr}</span>
                   </div>
                   <h2 className="font-display text-lg font-semibold text-slate-950 truncate">

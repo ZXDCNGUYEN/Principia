@@ -41,7 +41,7 @@ export const SideNav: React.FC<{ activePage: PageKey; onOpenPage: (p: PageKey) =
   return (
     <aside
       aria-label={t('nav.primaryNav')}
-      className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-slate-200 bg-white lg:flex ${collapsed ? 'w-16' : 'w-60'}`}
+      className={`sticky top-16 hidden h-[calc(100vh-4rem-1px)] shrink-0 flex-col border-r border-slate-200 bg-white lg:flex ${collapsed ? 'w-16' : 'w-60'}`}
     >
       <div className="space-y-1.5 border-b border-slate-100 p-2">
         {onNewProblem && (

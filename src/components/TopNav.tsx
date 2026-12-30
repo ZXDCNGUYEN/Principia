@@ -446,7 +446,7 @@ const AreaBar: React.FC<{ group: NavGroup; activePage: PageKey; onOpenPage: (pag
   const pages = group.pages.filter((p) => !ADMIN_PAGES.has(p.key) || user?.isAdmin);
   return (
     <div className="border-t border-slate-100 bg-slate-50/80">
-      <div className="mx-auto flex max-w-[1360px] items-center gap-3 overflow-x-auto px-4 sm:px-6">
+      <div className="relative mx-auto flex max-w-[1360px] items-center gap-3 overflow-x-auto px-4 sm:px-6">
         <span className={`hidden shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 ${pages.length > 11 ? '2xl:inline-flex' : 'sm:inline-flex'}`}>
           <GroupIcon className="h-4 w-4 text-blue-700" aria-hidden="true" />
           {t(GROUP_LABEL_KEY[group.id])}

@@ -46,7 +46,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex flex-col items-center gap-2 px-4 sm:items-end sm:right-4 sm:left-auto"
+        className="pointer-events-none fixed inset-x-0 bottom-[var(--toast-bottom,1rem)] z-[70] flex flex-col items-center gap-2 px-4 sm:items-end sm:right-4 sm:left-auto"
       >
         {toasts.map((toast) => {
           const { Icon, iconClass } = TONE_STYLES[toast.tone];

@@ -3,7 +3,7 @@ import katex from 'katex';
 import { Check, Copy, Terminal } from 'lucide-react';
 import { useI18n } from '../i18n/core';
 import { detectLanguageFromFence, type CompilerLanguage } from '../utils/compilerTypes';
-import { formatMathTokens, splitMarkdownSegments } from '../utils/socraticEngine';
+import { formatMathTokens, normalizeChatMath, splitMarkdownSegments } from '../utils/socraticEngine';
 import {
   LIGHT_CODEBLOCK_TOKEN_CLASSES,
   tokenizeCode,
@@ -13,6 +13,8 @@ interface MathTextProps {
   text: string;
   className?: string;
   onOpenCodeInCompiler?: (code: string, language: CompilerLanguage) => void;
+  /** Chat replies: also render headings, bullets and numbered lists, and accept \( \) math. */
+  rich?: boolean;
 }
 
 function renderLatexToHtml(latex: string, displayMode: boolean): string {
@@ -143,8 +145,9 @@ export const MathText: React.FC<MathTextProps> = ({
   text,
   className = '',
   onOpenCodeInCompiler,
+  rich = false,
 }) => {
-  const segments = useMemo(() => splitMarkdownSegments(text), [text]);
+  const segments = useMemo(() => splitMarkdownSegments(rich ? normalizeChatMath(text) : text), [text, rich]);
 
   return (
     <div className={`space-y-3 leading-relaxed ${className}`}>
@@ -168,9 +171,20 @@ export const MathText: React.FC<MathTextProps> = ({
               return (
                 <div key={pIndex} className="space-y-1.5">
                   {lines.map((line, lIndex) => {
-                    const tokens = formatMathTokens(line);
+                    const heading = rich ? /^\s*#{1,6}\s+(.*)$/.exec(line) : null;
+                    const item = rich && !heading ? /^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(line) : null;
+                    const tokens = formatMathTokens(heading ? heading[1] : item ? item[3] : line);
                     return (
-                      <p key={lIndex} className="break-words">
+                      <p
+                        key={lIndex}
+                        className={`break-words ${heading ? 'pt-1 text-base font-semibold text-slate-950' : ''} ${item ? 'relative pl-6' : ''}`}
+                        style={item && item[1].length > 1 ? { marginLeft: 20 } : undefined}
+                      >
+                        {item && (
+                          <span className="absolute left-0 w-5 text-right text-slate-500" style={{ paddingRight: 2 }}>
+                            {/^\d/.test(item[2]) ? item[2] : '•'}
+                          </span>
+                        )}
                         {tokens.map((token, tIndex) => {
                           if (token.type === 'block-math') {
                             return (

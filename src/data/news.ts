@@ -22,6 +22,22 @@ export interface NewsPost {
 
 export const NEWS_POSTS: NewsPost[] = [
   {
+    id: 'ai-chat-v60',
+    date: '2026-12-30',
+    tag: 'feature',
+    action: 'studio',
+    title: {
+      en: 'The AI tutor is now a chat',
+      vi: 'Gia sư AI giờ là khung chat',
+      zh: 'AI 导师改为对话形式',
+    },
+    summary: {
+      en: 'Type a question, paste a problem or send a photo, just like texting. Choose step-by-step hints or a full solution, and reopen old chats from the list.',
+      vi: 'Gõ câu hỏi, dán đề bài hoặc gửi ảnh như đang nhắn tin. Chọn gợi ý từng bước hoặc giải chi tiết, và mở lại các cuộc trò chuyện cũ trong danh sách.',
+      zh: '像发消息一样输入问题、粘贴题目或发送照片。可选逐步提示或完整解答，并可从列表中重新打开旧对话。',
+    },
+  },
+  {
     id: 'exams-v34',
     date: '2026-12-18',
     tag: 'feature',

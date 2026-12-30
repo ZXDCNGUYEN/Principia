@@ -11,11 +11,10 @@ import { CompilerView, type CompilerSeedRequest } from './components/CompilerVie
 import { HomeView } from './components/HomeView';
 import { LibraryView, type LibraryTab } from './components/LibraryView';
 import { MathGraphView } from './components/MathGraphView';
-import { ProblemIntake } from './components/ProblemIntake';
+import { AiChatView } from './components/AiChatView';
 import { ProgressView } from './components/ProgressView';
 import { SessionHistoryView } from './components/SessionHistoryView';
 import { SettingsView, type SettingsSection } from './components/SettingsView';
-import { SocraticWorkbench } from './components/SocraticWorkbench';
 import { useToast } from './components/Toasts';
 import { SiteFooter } from './components/SiteFooter';
 import { TopNav, type ActiveView } from './components/TopNav';
@@ -70,9 +69,10 @@ import { recordAiCall } from './utils/aiUsage';
 import { LANGUAGE_SPECS } from './utils/compilerTypes';
 import { computeBadges, summarizeProgress, updateProgressRecord } from './utils/progress';
 import {
-  applyTutorUpdate,
+  applyChatUpdate,
   upsertSessionInHistory,
   type ActionIntent,
+  type ChatMode,
   type DialogueMessage,
   type DifficultyLevel,
   type GeneratedProblemPayload,
@@ -86,6 +86,7 @@ import {
 
 const GUEST_ACTIVE_KEY = 'principia_socratic_active_id_v1';
 const GUEST_GOAL_KEY = 'principia_daily_goal_v1';
+const CHAT_MODE_KEY = 'principia_chat_mode_v1';
 const activeKeyFor = (owner: string) => (owner === 'guest' ? GUEST_ACTIVE_KEY : `principia_u_${owner}_active_v1`);
 
 const VIEWS: ActiveView[] = [
@@ -122,8 +123,6 @@ export default function App() {
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(initialRoute.section);
   const [subject, setSubject] = useState<Subject>('calculus');
   const [exercisePreset, setExercisePreset] = useState<ExercisePreset | undefined>(undefined);
-  const [problemText, setProblemText] = useState('');
-  const [imageDataUrl, setImageDataUrl] = useState<string | undefined>(undefined);
   const [hintStyle, setHintStyle] = useState<HintStyle>('socratic');
   const [reasoningMode, setReasoningMode] = useState<ReasoningMode>('standard');
   const [graphSeedExpression, setGraphSeedExpression] = useState<string>('x^3 - 3x');
@@ -149,14 +148,20 @@ export default function App() {
   }, []);
   const [compilerSeed, setCompilerSeed] = useState<CompilerSeedRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ProblemSession | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  /** Chat waiting for a reply. Only one question is answered at a time. */
+  const [replyingId, setReplyingId] = useState<string | null>(null);
+  const isLoading = replyingId !== null;
+  const [chatMode, setChatMode] = useState<ChatMode>(() => (localStorage.getItem(CHAT_MODE_KEY) === 'answer' ? 'answer' : 'guide'));
   const [isGeneratingProblem, setIsGeneratingProblem] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [guestGoal, setGuestGoal] = useState<number>(() => {
     const saved = Number(localStorage.getItem(GUEST_GOAL_KEY));
     return Number.isFinite(saved) && saved > 0 ? saved : 10;
   });
-  const lastActionRef = useRef<(() => void) | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
+  const notesRef = useRef<Record<string, string>>({});
+  const activeIdRef = useRef<string | null>(null);
+  activeIdRef.current = activeSession?.id ?? null;
 
   const study = useStudyData({
     status: auth.status,
@@ -288,6 +293,10 @@ export default function App() {
   /* ---------------- active session per owner (guest / user) -------------- */
 
   useEffect(() => {
+    // A reply on its way belongs to the previous account.
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setReplyingId(null);
     if (!study.owner) {
       setActiveSession(null);
       return;
@@ -342,114 +351,179 @@ export default function App() {
   };
 
   const persistSession = (session: ProblemSession) => {
-    setActiveSession(session);
+    // The reader may have opened another chat while this one was being answered.
+    setActiveSession((cur) => (cur?.id === session.id ? session : cur));
     setHistory((prev) => upsertSessionInHistory(prev, session, historyLimit));
     setProgress((prev) => ({ ...prev, [session.id]: updateProgressRecord(prev[session.id], session) }));
   };
 
-  const callTutorEndpoint = async (payload: {
-    subject: Subject;
-    problemText: string;
-    imageDataUrl?: string;
-    studentImageDataUrl?: string;
-    hintStyle: HintStyle;
-    reasoningMode?: ReasoningMode;
-    actionIntent: ActionIntent;
-    studentMessage?: string;
-    currentStepIndex?: number;
-    existingSteps?: Array<{ title: string; concept: string; status: string }>;
-    history?: Array<{ role: 'student' | 'tutor'; content: string }>;
-  }): Promise<TutorStructuredPayload> => {
-    recordAiCall('step');
-    const response = await fetch('/api/tutor/step', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, responseLanguage }),
-    });
-
-    const json = (await response.json()) as {
-      data?: TutorStructuredPayload;
-      error?: string;
-      code?: string;
-    };
-
-    if (!response.ok || !json.data) {
-      throw new TutorRequestError(json.error || `Tutor request failed (${response.status}).`, json.code);
-    }
-
-    return json.data;
-  };
-
-  const startSessionWith = async (opts: { subj: Subject; text: string; img?: string; depth?: ReasoningMode }) => {
-    const effectiveMode = opts.depth ?? reasoningMode;
-    const run = async () => {
-      setIsLoading(true);
-      setErrorMessage(null);
-      setActiveView('studio');
-
-      try {
-        const result = await callTutorEndpoint({
-          subject: opts.subj,
-          problemText: opts.text,
-          imageDataUrl: opts.img,
+  /** Asks the AI to answer the last student message of a chat. A chat with no messages yet asks its first question. */
+  const requestReply = async (session: ProblemSession, intent: ActionIntent, opts: { mode?: ChatMode; depth?: ReasoningMode } = {}) => {
+    const mode = opts.mode ?? chatMode;
+    const depth = opts.depth ?? reasoningMode;
+    const lastStudent = [...session.messages].reverse().find((m) => m.role === 'student');
+    const lastImage = [...session.messages].reverse().find((m) => m.role === 'student' && m.imageDataUrl)?.imageDataUrl;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setReplyingId(session.id);
+    setErrorMessage(null);
+    try {
+      recordAiCall('step');
+      const response = await fetch('/api/tutor/step', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          chatMode: mode,
+          subject: session.subject,
+          problemText: session.problemText,
+          imageDataUrl: session.imageDataUrl,
+          studentImageDataUrl: lastImage,
           hintStyle,
-          reasoningMode: effectiveMode,
-          actionIntent: 'start',
-        });
-
-        const { steps, activeStepIndex } = applyTutorUpdate([], result);
-        const now = new Date().toISOString();
-        const tutorMsg: DialogueMessage = {
-          id: `msg-${Date.now()}`,
-          role: 'tutor',
-          content: result.tutorMessage,
-          guidingQuestion: result.guidingQuestion,
-          assessment: result.assessment,
-          stepIndex: activeStepIndex,
-          actionIntent: 'start',
-          timestamp: now,
-        };
-
-        const newSession: ProblemSession = {
-          id: `session-${Date.now()}`,
-          title: result.topicTitle,
-          subject: result.subject,
-          problemText: opts.text,
-          imageDataUrl: opts.img,
-          hintStyle,
-          reasoningMode: effectiveMode,
-          graphExpression: result.graphExpression || undefined,
-          steps,
-          activeStepIndex,
-          corePrinciple: result.corePrinciple,
-          formulaLatex: result.formulaLatex,
-          messages: [tutorMsg],
-          scratchpad: '',
-          isFinalSolved: result.isFinalSolved,
-          updatedAt: now,
-        };
-
-        persistSession(newSession);
-      } catch (err) {
-        setErrorMessage(translateError(err, 'errors.startFailed'));
-      } finally {
-        setIsLoading(false);
+          reasoningMode: depth,
+          actionIntent: intent,
+          studentMessage: lastStudent?.content,
+          currentStepIndex: session.activeStepIndex,
+          existingSteps: session.steps,
+          history: session.messages.map((m) => ({
+            role: m.role,
+            content: m.guidingQuestion ? `${m.content}\n\n${m.guidingQuestion}` : m.content,
+          })),
+          responseLanguage,
+        }),
+      });
+      const json = (await response.json()) as { data?: TutorStructuredPayload; error?: string; code?: string };
+      if (!response.ok || !json.data) {
+        throw new TutorRequestError(json.error || `Tutor request failed (${response.status}).`, json.code);
       }
-    };
+      if (controller.signal.aborted) return;
+      const result = json.data;
 
-    lastActionRef.current = run;
-    await run();
+      // A reply that gives the solution away never counts as the student's own work.
+      const revealed = mode === 'answer' || intent === 'reveal_solution' || Boolean(result.gaveSolution);
+      const { steps, activeStepIndex } = revealed
+        ? { steps: session.steps, activeStepIndex: session.activeStepIndex }
+        : applyChatUpdate(session.steps, result);
+      const solvedNow = result.isFinalSolved && !revealed;
+      const now = new Date().toISOString();
+      const reply: DialogueMessage = {
+        id: `msg-${Date.now()}-t`,
+        role: 'tutor',
+        content: result.tutorMessage,
+        guidingQuestion: result.guidingQuestion || undefined,
+        assessment: solvedNow ? 'solved' : result.assessment === 'solved' ? 'neutral' : result.assessment,
+        stepIndex: activeStepIndex,
+        actionIntent: revealed ? 'reveal_solution' : intent,
+        timestamp: now,
+      };
+      // The student may have edited their notes while waiting.
+      const withReply = (scratchpad: string): ProblemSession => ({
+        ...session,
+        title: session.messages.length === 0 ? result.topicTitle : session.title,
+        subject: result.subject,
+        reasoningMode: depth,
+        steps,
+        activeStepIndex,
+        corePrinciple: result.corePrinciple || session.corePrinciple,
+        formulaLatex: result.formulaLatex || session.formulaLatex,
+        graphExpression: result.graphExpression || (result.newProblem ? undefined : session.graphExpression),
+        messages: [
+          ...session.messages.map((m) => (revealed && m.id === lastStudent?.id ? { ...m, actionIntent: 'reveal_solution' as const } : m)),
+          reply,
+        ],
+        scratchpad,
+        isFinalSolved: session.isFinalSolved || solvedNow,
+        updatedAt: now,
+      });
+      persistSession(withReply(notesRef.current[session.id] ?? session.scratchpad));
+
+      // The student solved it on their own: award leaderboard points once per chat.
+      if (solvedNow && !session.isFinalSolved && !session.messages.some((m) => m.actionIntent === 'reveal_solution') && auth.token) {
+        void fetch('/api/progress/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}` },
+          body: JSON.stringify({ sessionId: session.id, subject: result.subject }),
+        })
+          .then((r) => r.json())
+          .then((d: { gained?: number }) => { if (d.gained) toast.push(t('toast.studioPoints', { n: d.gained }), 'points'); })
+          .catch(() => undefined);
+      }
+    } catch (err) {
+      if (!controller.signal.aborted && activeIdRef.current === session.id) setErrorMessage(translateError(err, 'errors.startFailed'));
+    } finally {
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setReplyingId(null);
+      }
+    }
   };
 
-  const handleStartFromIntake = () => {
-    if (!problemText.trim() && !imageDataUrl) return;
-    void startSessionWith({ subj: subject, text: problemText.trim(), img: imageDataUrl });
+  const stopReply = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setReplyingId(null);
+  };
+
+  /** Opens a new chat with its first question. It is saved once the AI has answered. */
+  const startSessionWith = async (opts: { subj: Subject; text: string; img?: string; depth?: ReasoningMode }) => {
+    if (requestRef.current) stopReply();
+    const now = new Date().toISOString();
+    const session: ProblemSession = {
+      id: `session-${Date.now()}`,
+      title: opts.text.replace(/\s+/g, ' ').slice(0, 60),
+      subject: opts.subj,
+      problemText: opts.text,
+      imageDataUrl: opts.img,
+      hintStyle,
+      reasoningMode: opts.depth ?? reasoningMode,
+      steps: [],
+      activeStepIndex: 0,
+      corePrinciple: '',
+      formulaLatex: '',
+      messages: [],
+      scratchpad: '',
+      isFinalSolved: false,
+      updatedAt: now,
+    };
+    setActiveSession(session);
+    activeIdRef.current = session.id;
+    navigate('studio');
+    await requestReply(session, 'start', { depth: opts.depth });
+  };
+
+  const sendChatMessage = (text: string, image?: string, intent: ActionIntent = 'check_step') => {
+    if (requestRef.current) return;
+    // A first question that never got an answer is replaced by the new one.
+    if (!activeSession || activeSession.messages.length === 0) {
+      void startSessionWith({ subj: subject, text, img: image });
+      return;
+    }
+    const now = new Date().toISOString();
+    const next: ProblemSession = {
+      ...activeSession,
+      messages: [
+        ...activeSession.messages,
+        { id: `msg-${Date.now()}-s`, role: 'student', content: text, actionIntent: intent, stepIndex: activeSession.activeStepIndex, imageDataUrl: image, timestamp: now },
+      ],
+      updatedAt: now,
+    };
+    persistSession(next);
+    void requestReply(next, intent);
+  };
+
+  const retryReply = () => {
+    if (!activeSession || requestRef.current) return;
+    const last = activeSession.messages[activeSession.messages.length - 1];
+    void requestReply(activeSession, last?.actionIntent ?? 'start');
+  };
+
+  const updateNotes = (text: string) => {
+    if (!activeSession) return;
+    notesRef.current[activeSession.id] = text;
+    persistSession({ ...activeSession, scratchpad: text });
   };
 
   const handleSelectSample = (sample: StemSampleProblem) => {
-    setSubject(sample.subject);
-    setProblemText(sample.problemText);
-    setImageDataUrl(undefined);
     void startSessionWith({ subj: sample.subject, text: sample.problemText });
   };
 
@@ -458,7 +532,6 @@ export default function App() {
     difficulty: DifficultyLevel;
     topic?: string;
     basedOnProblem?: string;
-    autoStart?: boolean;
   }) => {
     setIsGeneratingProblem(true);
     setErrorMessage(null);
@@ -484,20 +557,11 @@ export default function App() {
       }
 
       const generated = json.data;
-      const nextDepth: ReasoningMode = opts.difficulty === 'challenge' ? 'very_hard' : reasoningMode;
-      setSubject(generated.subject);
-      setProblemText(generated.problemText);
-      setImageDataUrl(undefined);
-      if (opts.difficulty === 'challenge') {
-        setReasoningMode('very_hard');
-      }
-
-      if (opts.autoStart !== false) {
-        await startSessionWith({ subj: generated.subject, text: generated.problemText, depth: nextDepth });
-      } else {
-        setActiveSession(null);
-        setActiveView('studio');
-      }
+      await startSessionWith({
+        subj: generated.subject,
+        text: generated.problemText,
+        depth: opts.difficulty === 'challenge' ? 'very_hard' : undefined,
+      });
     } catch (err) {
       setErrorMessage(translateError(err, 'errors.genFailed'));
     } finally {
@@ -505,136 +569,27 @@ export default function App() {
     }
   };
 
-  const handleSendStudentTurn = async (intent: ActionIntent, studentMessage?: string, studentImageDataUrl?: string) => {
-    if (!activeSession) return;
+  const [chatFocusSignal, setChatFocusSignal] = useState(0);
 
-    const studentTurnText =
-      studentMessage?.trim() ||
-      (intent === 'smaller_hint'
-        ? t('workbench.msgSmallerHint')
-        : intent === 'ask_concept'
-        ? t('workbench.msgConcept')
-        : intent === 'reveal_solution'
-        ? t('workbench.msgReveal')
-        : '');
-
-    const now = new Date().toISOString();
-    const studentMsgObj: DialogueMessage = {
-      id: `msg-${Date.now()}-s`,
-      role: 'student',
-      content: studentTurnText,
-      actionIntent: intent,
-      stepIndex: activeSession.activeStepIndex,
-      imageDataUrl: studentImageDataUrl,
-      timestamp: now,
-    };
-
-    const sessionWithStudent: ProblemSession = {
-      ...activeSession,
-      messages: [...activeSession.messages, studentMsgObj],
-      updatedAt: now,
-    };
-    persistSession(sessionWithStudent);
-
-    const run = async () => {
-      setIsLoading(true);
-      setErrorMessage(null);
-      try {
-        const result = await callTutorEndpoint({
-          subject: sessionWithStudent.subject,
-          problemText: sessionWithStudent.problemText,
-          imageDataUrl: sessionWithStudent.imageDataUrl,
-          studentImageDataUrl,
-          hintStyle: sessionWithStudent.hintStyle,
-          reasoningMode: sessionWithStudent.reasoningMode ?? reasoningMode,
-          actionIntent: intent,
-          studentMessage: studentTurnText,
-          currentStepIndex: sessionWithStudent.activeStepIndex,
-          existingSteps: sessionWithStudent.steps,
-          history: sessionWithStudent.messages.map((m) => ({
-            role: m.role,
-            content: m.guidingQuestion ? `${m.content}\n\nQuestion: ${m.guidingQuestion}` : m.content,
-          })),
-        });
-
-        const { steps, activeStepIndex } = applyTutorUpdate(sessionWithStudent.steps, result);
-        const tutorMsgObj: DialogueMessage = {
-          id: `msg-${Date.now()}-t`,
-          role: 'tutor',
-          content: result.tutorMessage,
-          guidingQuestion: result.guidingQuestion,
-          assessment: result.assessment,
-          stepIndex: activeStepIndex,
-          actionIntent: intent,
-          timestamp: new Date().toISOString(),
-        };
-
-        const updatedSession: ProblemSession = {
-          ...sessionWithStudent,
-          steps,
-          activeStepIndex,
-          corePrinciple: result.corePrinciple || sessionWithStudent.corePrinciple,
-          formulaLatex: result.formulaLatex || sessionWithStudent.formulaLatex,
-          graphExpression: result.graphExpression || sessionWithStudent.graphExpression,
-          messages: [...sessionWithStudent.messages, tutorMsgObj],
-          isFinalSolved: result.isFinalSolved,
-          updatedAt: new Date().toISOString(),
-        };
-
-        persistSession(updatedSession);
-        // The tutor confirmed the student solved it on their own: award leaderboard points once.
-        if (result.isFinalSolved && !sessionWithStudent.isFinalSolved && intent !== 'reveal_solution' && auth.token) {
-          void fetch('/api/progress/studio', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}` },
-            body: JSON.stringify({ sessionId: sessionWithStudent.id, subject: sessionWithStudent.subject }),
-          })
-            .then((r) => r.json())
-            .then((d: { gained?: number }) => { if (d.gained) toast.push(t('toast.studioPoints', { n: d.gained }), 'points'); })
-            .catch(() => undefined);
-        }
-      } catch (err) {
-        setErrorMessage(translateError(err, 'errors.stepFailed'));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    lastActionRef.current = run;
-    await run();
-  };
-
-  const [intakeFocusSignal, setIntakeFocusSignal] = useState(0);
-
-  const askTutorWith = (subj: Subject, prompt: string) => {
-    setSubject(subj);
-    setProblemText(prompt);
-    setImageDataUrl(undefined);
-    setActiveSession(null);
-    navigate('studio');
-    void startSessionWith({ subj, text: prompt });
-  };
+  const askTutorWith = (subj: Subject, prompt: string) => void startSessionWith({ subj, text: prompt });
   const LECTURE_TUTOR_SUBJECT: Record<LectureSubject, Subject> = { cs: 'it', math: 'calculus', physics: 'physics', chemistry: 'chemistry', ai: 'it' };
   const lectureSubject = LECTURE_SUBJECT[activeView];
 
   const handleNewProblem = () => {
     setActiveSession(null);
     setErrorMessage(null);
-    setProblemText('');
-    setImageDataUrl(undefined);
     navigate('studio');
-    setIntakeFocusSignal((n) => n + 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setChatFocusSignal((n) => n + 1);
   };
 
   const handleDeleteSession = (id: string) => {
+    if (replyingId === id) stopReply();
     setHistory((prev) => prev.filter((s) => s.id !== id));
     if (activeSession?.id === id) setActiveSession(null);
   };
 
   const resumeSession = (s: ProblemSession) => {
     setActiveSession(s);
-    setReasoningMode(s.reasoningMode ?? 'standard');
     setErrorMessage(null);
     navigate('studio');
   };
@@ -675,12 +630,13 @@ export default function App() {
       )}
 
       <div className="flex flex-1">
-      {navLayout !== 'top' && <SideNav activePage={activePage} onOpenPage={openPage} onNewProblem={handleNewProblem} onSearch={() => setPaletteOpen(true)} />}
+      {navLayout !== 'top' && <SideNav activePage={activePage} onOpenPage={openPage} onNewProblem={activeView === 'studio' ? undefined : handleNewProblem} onSearch={() => setPaletteOpen(true)} />}
       <div className="flex min-w-0 flex-1 flex-col">
       <main className="flex-1">
         {activeView === 'home' && (
           <HomeView
             onOpenPage={openPage}
+            onAskAi={(text) => void startSessionWith({ subj: subject, text })}
             onSelectSample={handleSelectSample}
             onResumeSession={resumeSession}
             recentSessions={history}
@@ -693,72 +649,50 @@ export default function App() {
           />
         )}
 
-        {activeView === 'studio' && !activeSession && (
-          <ProblemIntake
-            focusSignal={intakeFocusSignal}
-            onOpenPractice={() => navigate('practice')}
-            subject={subject}
-            onSubjectChange={setSubject}
-            problemText={problemText}
-            onProblemTextChange={setProblemText}
-            imageDataUrl={imageDataUrl}
-            onImageChange={setImageDataUrl}
-            hintStyle={hintStyle}
-            onHintStyleChange={setHintStyle}
+        {activeView === 'studio' && (
+          <AiChatView
+            session={activeSession}
+            sessions={history}
+            isReplying={replyingId !== null && replyingId === activeSession?.id}
+            isBusy={isLoading || isGeneratingProblem}
+            errorMessage={errorMessage}
+            mode={chatMode}
+            onModeChange={(m) => {
+              setChatMode(m);
+              try {
+                localStorage.setItem(CHAT_MODE_KEY, m);
+              } catch {
+                // ignore
+              }
+            }}
             reasoningMode={reasoningMode}
             onReasoningModeChange={setReasoningMode}
-            onStartTutoring={handleStartFromIntake}
-            onSelectSample={handleSelectSample}
-            onGeneratePractice={(opts) => void handleGeneratePracticeProblem({ ...opts, autoStart: false })}
-            recentSessions={history.slice(0, 2)}
-            onResumeRecentSession={resumeSession}
-            isLoading={isLoading}
-            isGeneratingProblem={isGeneratingProblem}
-            errorMessage={errorMessage}
             greetingName={auth.user ? friendlyName(auth.user) : undefined}
-            savedToAccount={auth.status === 'authed'}
-            todaySteps={summary.todaySteps}
-            dailyGoal={dailyGoal}
-            streak={summary.streak}
-          />
-        )}
-
-        {activeView === 'studio' && activeSession && (
-          <SocraticWorkbench
-            session={activeSession}
-            isLoading={isLoading}
-            isGeneratingProblem={isGeneratingProblem}
-            errorMessage={errorMessage}
-            onRetryLastAction={() => lastActionRef.current?.()}
-            onSendStudentTurn={(intent, msg, stepImg) => void handleSendStudentTurn(intent, msg, stepImg)}
-            onPracticeSimilar={() =>
+            focusSignal={chatFocusSignal}
+            onSend={sendChatMessage}
+            isGenerating={isGeneratingProblem}
+            onSimilar={() => {
+              if (!activeSession) return;
               void handleGeneratePracticeProblem({
                 subject: activeSession.subject,
                 difficulty: activeSession.reasoningMode === 'very_hard' ? 'challenge' : 'standard',
                 basedOnProblem: activeSession.problemText || activeSession.title,
-                autoStart: true,
-              })
-            }
-            onChangeHintStyle={(style) => {
-              setHintStyle(style);
-              persistSession({ ...activeSession, hintStyle: style, updatedAt: new Date().toISOString() });
+              });
             }}
-            onChangeReasoningMode={(mode) => {
-              setReasoningMode(mode);
-              persistSession({ ...activeSession, reasoningMode: mode, updatedAt: new Date().toISOString() });
-            }}
-            onOpenInGraphLab={(expr) => {
+            onStop={stopReply}
+            onRetry={retryReply}
+            onNewChat={handleNewProblem}
+            onOpenSession={resumeSession}
+            onDeleteSession={handleDeleteSession}
+            onUpdateNotes={updateNotes}
+            onOpenGraph={(expr) => {
               setGraphSeedExpression(expr);
               navigate('graph');
             }}
-            onOpenInCompiler={(code, lang) => {
-              setCompilerSeed({ id: Date.now(), language: lang, code });
+            onOpenInCompiler={(code, codeLang) => {
+              setCompilerSeed({ id: Date.now(), language: codeLang, code });
               navigate('compiler');
             }}
-            onUpdateScratchpad={(text) => {
-              persistSession({ ...activeSession, scratchpad: text, updatedAt: new Date().toISOString() });
-            }}
-            onResetToNewProblem={handleNewProblem}
           />
         )}
 
@@ -767,9 +701,9 @@ export default function App() {
             activeTab={libraryTab}
             onTabChange={setLibraryTab}
             onSelectSample={handleSelectSample}
-            onGeneratePractice={(opts) => void handleGeneratePracticeProblem({ ...opts, autoStart: true })}
+            onGeneratePractice={(opts) => void handleGeneratePracticeProblem({ ...opts })}
             onPracticeFormula={(subj, formulaName) =>
-              void handleGeneratePracticeProblem({ subject: subj, difficulty: 'standard', topic: formulaName, autoStart: true })
+              void handleGeneratePracticeProblem({ subject: subj, difficulty: 'standard', topic: formulaName })
             }
             isLoading={isLoading}
             isGeneratingProblem={isGeneratingProblem}
@@ -790,10 +724,6 @@ export default function App() {
                 promptLines.push(`${t('compiler.diagBlock')}\n\`\`\`\n${diagnostics.trim()}\n\`\`\``);
               }
               const prompt = promptLines.join('\n\n');
-              setSubject('it');
-              setProblemText(prompt);
-              setImageDataUrl(undefined);
-              setActiveSession(null);
               void startSessionWith({ subj: 'it', text: prompt });
             }}
           />
@@ -804,9 +734,6 @@ export default function App() {
             key={graphSeedExpression}
             initialExpression={graphSeedExpression}
             onStartTutorFromGraph={(subj, text) => {
-              setSubject(subj);
-              setProblemText(text);
-              setImageDataUrl(undefined);
               void startSessionWith({ subj, text });
             }}
           />
@@ -914,7 +841,7 @@ export default function App() {
             onChangeDailyGoal={changeDailyGoal}
             onResumeSession={resumeSession}
             onPracticeSkill={(subj, topic) =>
-              void handleGeneratePracticeProblem({ subject: subj, difficulty: 'standard', topic, autoStart: true })
+              void handleGeneratePracticeProblem({ subject: subj, difficulty: 'standard', topic })
             }
             onGoToStudio={handleNewProblem}
             isBusy={isLoading || isGeneratingProblem}
@@ -936,7 +863,7 @@ export default function App() {
         )}
       </main>
 
-      <SiteFooter onOpenPage={openPage} onFeedback={() => setFeedbackOpen(true)} onSearch={() => setPaletteOpen(true)} />
+      {activeView !== 'studio' && <SiteFooter onOpenPage={openPage} onFeedback={() => setFeedbackOpen(true)} onSearch={() => setPaletteOpen(true)} />}
       </div>
       </div>
 
@@ -958,8 +885,9 @@ export default function App() {
       </Suspense>
 
       <Suspense fallback={null}>
-        <ChatWidget />
-        <InstallBanner />
+        {/* The AI chat fills the screen; floating buttons would cover its message box. */}
+        {activeView !== 'studio' && <ChatWidget />}
+        {activeView !== 'studio' && <InstallBanner />}
         {!localStorage.getItem('principia_welcome_seen_v1') && <WelcomeCard onOpenGuide={() => navigate('guide')} onStartTour={() => setTourOpen(true)} />}
         {tourOpen && <GuidedTour open={tourOpen} onClose={() => setTourOpen(false)} onOpenPage={openPage} />}
       </Suspense>

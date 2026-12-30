@@ -45,13 +45,13 @@ const STEPS: Step[] = [
   },
   {
     id: 'studio', icon: Compass, page: 'studio',
-    title: tr('Hỏi bài với gia sư Socrates', 'Ask the Socratic tutor', '向苏格拉底式导师提问'),
-    body: tr('Trong Phòng học, bạn gõ hoặc chụp ảnh đề bài. Gia sư không đưa đáp án ngay mà gợi ý từng bước, đặt câu hỏi để bạn tự tìm ra lời giải.',
-      'In the Study room, type or photograph a problem. The tutor does not give the answer away; it guides you step by step with questions.',
-      '在自习室输入题目或拍照上传。导师不会直接给答案，而是一步步提问引导你。'),
-    tips: [tr('Chọn đúng môn trước khi hỏi để gia sư dùng đúng kiến thức.', 'Pick the right subject first.', '提问前先选好科目。'),
-      tr('Kẹt quá thì bấm "Gợi ý" để nhận thêm một bước.', 'Stuck? Ask for a hint to get one more step.', '卡住时点击“提示”获得下一步。')],
-    action: tr('Vào Phòng học', 'Open the Study room', '进入自习室'),
+    title: tr('Hỏi bài trong Chat AI', 'Ask in the AI chat', '在 AI 对话中提问'),
+    body: tr('Mở Chat AI rồi gõ câu hỏi, dán đề bài hoặc gửi ảnh chụp như đang nhắn tin. AI gợi ý từng bước để bạn tự làm ra, hoặc viết luôn lời giải đầy đủ nếu bạn chọn "Giải chi tiết".',
+      'Open the AI chat and type a question, paste a problem or send a photo, just like texting. The AI gives step-by-step hints, or the whole solution if you pick "Full solution".',
+      '打开 AI 对话，像发消息一样输入问题、粘贴题目或发送照片。AI 会逐步提示，选择“完整解答”则直接写出全部解答。'),
+    tips: [tr('Không cần chọn môn, AI tự nhận ra môn học từ câu hỏi.', 'No need to pick a subject; the AI works it out from your question.', '无需选择科目，AI 会自动识别。'),
+      tr('Kẹt quá thì bấm "Gợi ý thêm" hoặc "Xem lời giải" ngay dưới câu trả lời.', 'Stuck? Press "Another hint" or "Show the solution" under the reply.', '卡住时点击回答下方的“再给提示”或“查看解答”。')],
+    action: tr('Mở Chat AI', 'Open the AI chat', '打开 AI 对话'),
   },
   {
     id: 'exercises', icon: ClipboardCheck, page: 'exercises',
@@ -113,8 +113,8 @@ const STEPS: Step[] = [
 ];
 
 const PATHS: Array<{ who: Tr; steps: Tr; page: PageKey }> = [
-  { who: tr('Học sinh tiểu học, THCS', 'Primary and lower-secondary students', '小学、初中生'), steps: tr('Kiến thức phổ thông → Phòng học → Bài tập phổ thông', 'Curriculum → Study room → School exercises', '基础课程 → 自习室 → 基础习题'), page: 'curriculum' },
-  { who: tr('Học sinh THPT ôn thi', 'High-school students preparing for exams', '备考高中生'), steps: tr('Bài tập & chấm bài → Lộ trình Vật lý / Hóa học → Phòng học', 'Exercises → Physics/chemistry roadmap → Study room', '习题批改 → 物理/化学路线 → 自习室'), page: 'exercises' },
+  { who: tr('Học sinh tiểu học, THCS', 'Primary and lower-secondary students', '小学、初中生'), steps: tr('Kiến thức phổ thông → Chat AI → Bài tập phổ thông', 'Curriculum → Study room → School exercises', '基础课程 → 自习室 → 基础习题'), page: 'curriculum' },
+  { who: tr('Học sinh THPT ôn thi', 'High-school students preparing for exams', '备考高中生'), steps: tr('Bài tập & chấm bài → Lộ trình Vật lý / Hóa học → Chat AI', 'Exercises → Physics/chemistry roadmap → Study room', '习题批改 → 物理/化学路线 → 自习室'), page: 'exercises' },
   { who: tr('Học sinh chuyên Toán, Lý, Hóa', 'Math, physics, chemistry olympiad students', '数理化竞赛生'), steps: tr('Chuyên đề nâng cao → Bài tập mức Chuyên → Lộ trình', 'Advanced topics → Olympiad exercises → Roadmaps', '进阶专题 → 竞赛习题 → 学习路线'), page: 'lectures-math' },
   { who: tr('Người mới học lập trình, học sinh chuyên Tin', 'New programmers and CS olympiad students', '编程新手、信息学竞赛生'), steps: tr('Lộ trình Tin học M1 → Bài tập → Chuyên đề Tin học → Sinh test', 'CS roadmap M1 → Code practice → CS topics → Test generator', '信息学路线 M1 → 编程练习 → 信息学专题 → 数据生成'), page: 'roadmap' },
 ];

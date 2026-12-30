@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  applyChatUpdate,
   applyTutorUpdate,
+  buildChatSystemInstruction,
   buildSocraticSystemInstruction,
   computeStudyStats,
   extractBase64FromDataUrl,
@@ -10,6 +12,7 @@ import {
   formatSessionMarkdown,
   GEMINI_FLASH_MODEL,
   hasMathNotation,
+  normalizeChatMath,
   parseGeneratedProblemResponse,
   parseTutorJsonResponse,
   splitMarkdownSegments,
@@ -287,3 +290,39 @@ test('splitMarkdownSegments and formatMathTokens parse fenced code blocks and in
 });
 
 
+
+const chatJson = (o: Record<string, unknown>) =>
+  JSON.stringify({ subject: 'physics', topicTitle: 'T', tutorMessage: 'Hi', steps: [], activeStepIndex: 0, completedStepIndices: [], assessment: 'neutral', isFinalSolved: false, ...o });
+
+test('chat replies may have no steps, and theory questions never count as solved', () => {
+  const p = parseTutorJsonResponse(chatJson({ isFinalSolved: true }), { chat: true });
+  assert.deepEqual(p.steps, []);
+  assert.equal(p.isFinalSolved, false);
+  assert.throws(() => parseTutorJsonResponse(chatJson({ tutorMessage: ' ' }), { chat: true }), /empty/);
+  assert.deepEqual(applyChatUpdate([], p), { steps: [], activeStepIndex: 0 });
+});
+
+test('applyChatUpdate keeps the roadmap on side questions and appends a new problem', () => {
+  const two = parseTutorJsonResponse(chatJson({ steps: [{ title: 'A', concept: 'a' }, { title: 'B', concept: 'b' }], activeStepIndex: 1, completedStepIndices: [0] }), { chat: true });
+  const first = applyChatUpdate([], two);
+  assert.deepEqual(first.steps.map((s) => s.status), ['completed', 'active']);
+  const side = applyChatUpdate(first.steps, parseTutorJsonResponse(chatJson({}), { chat: true }));
+  assert.equal(side.steps, first.steps);
+  assert.equal(side.activeStepIndex, 1);
+  const next = applyChatUpdate(first.steps, parseTutorJsonResponse(chatJson({ newProblem: true, steps: [{ title: 'C', concept: 'c' }, { title: 'D', concept: 'd' }] }), { chat: true }));
+  assert.deepEqual(next.steps.map((s) => [s.title, s.status]), [['A', 'completed'], ['C', 'active'], ['D', 'locked']]);
+  assert.equal(next.activeStepIndex, 1);
+});
+
+test('chat prompt guides by default and solves when asked', () => {
+  assert.match(buildChatSystemInstruction('guide', 'start'), /guide, do not solve/);
+  assert.match(buildChatSystemInstruction('answer', 'start'), /complete, correct, clearly explained worked solution/);
+  assert.match(buildChatSystemInstruction('guide', 'reveal_solution'), /complete, correct, clearly explained worked solution/);
+  assert.match(buildChatSystemInstruction('guide', 'start', 'socratic', 'standard', 'vi'), /Vietnamese/);
+});
+
+test('normalizeChatMath rewrites other LaTeX delimiters but not code', () => {
+  assert.equal(normalizeChatMath('a \\(x^2\\) b \\[y\n= 1\\]'), 'a $x^2$ b $$y = 1$$');
+  assert.equal(normalizeChatMath('$$\nx\n$$'), '$$x$$');
+  assert.equal(normalizeChatMath('```\n\\(x\\)\n```'), '```\n\\(x\\)\n```');
+});

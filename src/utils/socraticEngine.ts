@@ -30,6 +30,9 @@ export type ActionIntent =
   | 'reveal_solution'
   | 'ask_concept';
 
+/** How the chat answers: guide with hints, or give the full solution straight away. */
+export type ChatMode = 'guide' | 'answer';
+
 export type StepStatus = 'locked' | 'active' | 'completed';
 
 export type AssessmentState = 'neutral' | 'on_track' | 'needs_correction' | 'solved';
@@ -66,6 +69,10 @@ export interface TutorStructuredPayload {
   tutorMessage: string;
   guidingQuestion: string;
   isFinalSolved: boolean;
+  /** Chat only: the student moved on to a different problem in the same conversation. */
+  newProblem?: boolean;
+  /** Chat only: this reply contains the full solution, so the student earns nothing for it. */
+  gaveSolution?: boolean;
 }
 
 export interface ProblemSession {
@@ -146,6 +153,54 @@ export function buildSocraticSystemInstruction(
     .join('\n');
 }
 
+/** System prompt for the chat screen, where a message can be a problem, a theory question or small talk. */
+export function buildChatSystemInstruction(
+  mode: ChatMode,
+  actionIntent: ActionIntent,
+  hintStyle: HintStyle = 'socratic',
+  reasoningMode: ReasoningMode = 'standard',
+  responseLanguage: ResponseLanguage = 'en'
+): string {
+  const solveNow = mode === 'answer' || actionIntent === 'reveal_solution';
+  return [
+    'You are Principia, a friendly expert tutor for Mathematics, Physics, Chemistry and Informatics (school level up to olympiads), talking with a student in a chat box.',
+    'Reply like a good chat assistant: answer the latest message directly, in a warm and natural tone, and keep it as short as the question allows.',
+    'First decide what the latest message is:',
+    '- A theory, formula, definition, "why" or study-advice question: explain it fully and clearly with a short example. Leave `steps` empty unless a problem is already being solved.',
+    '- Greeting or small talk: reply briefly and invite the student to ask. Leave `steps` empty.',
+    solveNow
+      ? '- An exercise to solve: give the complete, correct, clearly explained worked solution ending with the final answer in bold. Set `gaveSolution` to true.'
+      : '- An exercise to solve: guide, do not solve. Break it into 2 to 5 short conceptual `steps`, then help with ONLY the current step: one useful hint and one question the student can answer. Do not state the final answer or later results.',
+    solveNow
+      ? ''
+      : '- The student\'s attempt at the current step: check it. If right, say so, mark the step completed and move to the next one. If wrong, set assessment to "needs_correction", point to the mistake kindly and keep the same step.',
+    solveNow
+      ? ''
+      : '- The student clearly asks for the full solution or final answer: give the complete worked solution and set `gaveSolution` to true.',
+    actionIntent === 'smaller_hint' ? 'The student pressed "More hint": give an easier, more concrete hint for the current step only.' : '',
+    actionIntent === 'ask_concept' ? 'The student pressed "Explain the idea": explain the theorem or formula behind the current step in general terms, with a small separate example.' : '',
+    solveNow
+      ? ''
+      : hintStyle === 'scaffolding'
+      ? 'Hints should be concrete and split into very small parts.'
+      : 'Hints should be short questions that lead the student to the idea.',
+    reasoningMode === 'very_hard'
+      ? 'Treat problems as competition level: double-check edge cases, domains, signs and hidden assumptions.'
+      : '',
+    'RULES:',
+    '1. Put the whole reply in `tutorMessage`, including any question to the student. Always set `guidingQuestion` to "".',
+    '2. Write maths and chemistry in LaTeX: `$...$` inline and `$$...$$` on its own line. Allowed markdown: short paragraphs, **bold**, "- " bullets, "1. " lists, "### " headings and fenced code blocks. No tables, no HTML.',
+    '3. When existing steps are given and the student is still on that problem, return the same `steps` list. Set `newProblem` to true only when the student starts a different exercise in the same chat, or asks for a new practice exercise and you write one; then `steps` holds only the new exercise.',
+    '4. Set `isFinalSolved` to true only when the student reached the final answer. Never set it for theory questions or because you gave the solution.',
+    '5. Set `subject` from the content: calculus (= any mathematics), physics, chemistry or it (= informatics and programming). `topicTitle` is a 3 to 6 word title for the conversation.',
+    '6. If the content has a plottable function of x, set `graphExpression` to a plain expression in x (using *, ^, sin, cos, exp, ln, sqrt); otherwise "".',
+    '7. If a photo is unreadable or the question lacks data, say what is missing instead of guessing.',
+    buildLanguageDirective(responseLanguage),
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 const VALID_SUBJECTS: readonly Subject[] = ['calculus', 'physics', 'chemistry', 'it'];
 const VALID_ASSESSMENTS: readonly AssessmentState[] = [
   'neutral',
@@ -154,7 +209,10 @@ const VALID_ASSESSMENTS: readonly AssessmentState[] = [
   'solved',
 ];
 
-export function parseTutorJsonResponse(rawText: string): TutorStructuredPayload {
+export function parseTutorJsonResponse(
+  rawText: string,
+  opts: { chat?: boolean } = {}
+): TutorStructuredPayload {
   const cleaned = rawText
     .trim()
     .replace(/^```(?:json)?\s*/i, '')
@@ -197,8 +255,13 @@ export function parseTutorJsonResponse(rawText: string): TutorStructuredPayload 
     })
     .filter((s): s is { title: string; concept: string } => s !== null);
 
+  // In a chat, a theory question has no steps, and an empty reply is an error worth retrying.
+  if (opts.chat && !(typeof parsed.tutorMessage === 'string' && parsed.tutorMessage.trim())) {
+    throw new Error('Tutor returned an empty response.');
+  }
+
   const safeSteps =
-    steps.length > 0
+    steps.length > 0 || opts.chat
       ? steps
       : [
           { title: 'Identify knowns and target quantity', concept: 'Problem setup' },
@@ -254,7 +317,8 @@ export function parseTutorJsonResponse(rawText: string): TutorStructuredPayload 
     assessment,
     tutorMessage,
     guidingQuestion,
-    isFinalSolved: Boolean(parsed.isFinalSolved),
+    isFinalSolved: Boolean(parsed.isFinalSolved) && (!opts.chat || safeSteps.length > 0),
+    ...(opts.chat ? { newProblem: Boolean(parsed.newProblem), gaveSolution: Boolean(parsed.gaveSolution) } : {}),
   };
 }
 
@@ -305,6 +369,42 @@ export function applyTutorUpdate(
   });
 
   return { steps, activeStepIndex };
+}
+
+/**
+ * Chat version of applyTutorUpdate. A reply without steps leaves the roadmap alone, and a new
+ * problem in the same chat is added after the steps already completed, so earned progress stays.
+ */
+export function applyChatUpdate(
+  existingSteps: TutorStep[],
+  payload: TutorStructuredPayload
+): { steps: TutorStep[]; activeStepIndex: number } {
+  if (payload.steps.length === 0) {
+    const active = existingSteps.findIndex((s) => s.status === 'active');
+    return { steps: existingSteps, activeStepIndex: Math.max(0, active) };
+  }
+  if (!payload.newProblem || existingSteps.length === 0) return applyTutorUpdate(existingSteps, payload);
+  const done = existingSteps.filter((s) => s.status === 'completed');
+  const fresh = applyTutorUpdate([], payload);
+  return {
+    steps: [...done, ...fresh.steps].map((s, idx) => ({ ...s, id: `step-${idx + 1}` })),
+    activeStepIndex: done.length + fresh.activeStepIndex,
+  };
+}
+
+/** Rewrites the LaTeX styles models use (\( \), \[ \], multi-line $$) into the ones MathText reads. */
+export function normalizeChatMath(text: string): string {
+  return text
+    .split(/(```[\s\S]*?```)/)
+    .map((part) =>
+      part.startsWith('```')
+        ? part
+        : part
+            .replace(/\\\[([\s\S]+?)\\\]/g, (_m, x: string) => '$$' + x + '$$')
+            .replace(/\\\(([\s\S]+?)\\\)/g, (_m, x: string) => '$' + x.trim() + '$')
+            .replace(/\$\$([\s\S]+?)\$\$/g, (_m, x: string) => '$$' + x.replace(/\s*\n\s*/g, ' ').trim() + '$$')
+    )
+    .join('');
 }
 
 export type MathToken =

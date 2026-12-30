@@ -197,7 +197,7 @@ export const AdminProblems: React.FC<{ vi: boolean; mode?: 'admin' | 'propose' }
 /* AI usage                                                            */
 /* ------------------------------------------------------------------ */
 interface AiStats { total: number; errors: number; days: Array<{ day: string; calls: number; errors: number }>; byKind: Record<string, number>; topUsers: Array<{ username: string; calls: number }>; recentErrors: Array<{ ts: string; path: string; detail: string; username: string | null }> }
-const KIND: Record<string, string> = { ai_tutor: 'Gia sư Socratic', ai_generate: 'Sinh bài (Phòng học)', ai_ask: 'Hỏi AI trong bài giảng', ai_exercise: 'Sinh bài tập', ai_grade: 'Chấm bài tập', ai_roadmap: 'Lộ trình AI' };
+const KIND: Record<string, string> = { ai_tutor: 'Chat AI', ai_generate: 'Sinh bài luyện tập', ai_ask: 'Hỏi AI trong bài giảng', ai_exercise: 'Sinh bài tập', ai_grade: 'Chấm bài tập', ai_roadmap: 'Lộ trình AI' };
 
 export const AdminAiStats: React.FC<{ vi: boolean }> = ({ vi }) => {
   const req = useReq();

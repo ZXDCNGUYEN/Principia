@@ -72,7 +72,7 @@ const S = {
       bad_image: 'Ảnh không hợp lệ hoặc lớn hơn 4 MB.',
       empty_answer: 'Hãy viết bài làm hoặc đính kèm ảnh.',
     } as Record<string, string>,
-    webIntro: 'Các trang có kho bài tập và đề thi lớn. Làm bài ở đó rồi có thể chép đề vào "Gia sư ra bài mới" → hỏi gia sư, hoặc dán đề vào Phòng học.',
+    webIntro: 'Các trang có kho bài tập và đề thi lớn. Làm bài ở đó rồi có thể chép đề vào "Gia sư ra bài mới" → hỏi gia sư, hoặc dán đề vào Chat AI.',
     levelTag: ['Cơ bản', 'Vận dụng', 'Vận dụng cao'],
     ai: 'AI',
   },

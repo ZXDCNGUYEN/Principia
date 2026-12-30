@@ -23,6 +23,21 @@ import { StudySetDialog } from './StudySetDialog';
 import type { ChatInput } from './types';
 import { chip, Dialog, field, iconBtn, primary, secondary, smallBtn } from './ui';
 
+/** Says that the AI is working and, once the wait is noticeable, for how long. */
+function WaitingText({ c, deep }: { c: (typeof CHAT_COPY)['vi']; deep: boolean }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const from = Date.now();
+    const id = setInterval(() => setSeconds(Math.floor((Date.now() - from) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span aria-hidden="true" className="ml-1 text-xs text-slate-500">
+      {deep ? c.thinkingDeep : `${c.thinking}…`}{seconds >= 4 && <span className="tabular-nums"> {c.waited(seconds)}</span>}
+    </span>
+  );
+}
+
 export interface AiChatViewProps {
   session: ProblemSession | null;
   sessions: ProblemSession[];
@@ -417,7 +432,7 @@ export const AiChatView: React.FC<AiChatViewProps> = ({
                 {isReplying && (
                   <div role="status" className="flex items-center gap-1.5 py-1" aria-label={c.thinking}>
                     {[0, 1, 2].map((k) => <span key={k} className="h-2 w-2 animate-bounce rounded-full bg-blue-600" style={{ animationDelay: `${k * 0.15}s` }} />)}
-                    {!streaming && <span className="ml-1 text-xs text-slate-500">{c.thinking}…</span>}
+                    {!streaming && <WaitingText c={c} deep={reasoningMode === 'very_hard'} />}
                   </div>
                 )}
                 {lastIsReply && errorMessage && <p role="alert" className="text-sm text-rose-600">{errorMessage}</p>}

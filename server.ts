@@ -10,6 +10,7 @@ import {
   validateCompilePayload,
 } from './src/utils/compilerSandbox.ts';
 import { AccountStore } from './server/accountStore.ts';
+import { nextWithin, raceReplies, type ReplyRunner } from './server/replyRace.ts';
 import { registerAccountRoutes } from './server/accountRoutes.ts';
 import { AdminHub } from './server/adminHub.ts';
 import { PracticeHub } from './server/practiceHub.ts';
@@ -119,6 +120,8 @@ registerAccountRoutes(app, accountStore, {
 const GEMINI_MODELS = [...new Set([process.env.GEMINI_MODEL?.trim(), GEMINI_FLASH_MODEL, 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter((m): m is string => !!m))];
 let geminiModelIndex = 0;
 const activeGeminiModel = () => GEMINI_MODELS[geminiModelIndex];
+/** Quicker, lighter models: used in the chat when the main model is slow to start or overloaded. */
+const FAST_MODELS = [...new Set([process.env.GEMINI_FAST_MODEL?.trim(), 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'].filter((m): m is string => !!m))];
 const errText = (e: unknown) => String((e as { message?: string })?.message ?? e);
 const isModelError = (msg: string) => /not[ _]found|404|not supported|unsupported model|invalid model|unknown model|does not exist|is not available/i.test(msg);
 const isThinkingError = (msg: string) => /thinking/i.test(msg);
@@ -128,16 +131,20 @@ type GenParams = Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], '
 async function withGeminiModel<T>(
   apiKey: string,
   params: GenParams,
-  call: (client: GoogleGenAI, full: Parameters<GoogleGenAI['models']['generateContent']>[0]) => Promise<T>
+  call: (client: GoogleGenAI, full: Parameters<GoogleGenAI['models']['generateContent']>[0]) => Promise<T>,
+  /** Other models to try instead of the main list. */
+  models?: string[]
 ): Promise<T> {
+  const list = models ?? GEMINI_MODELS;
+  const start = models ? 0 : geminiModelIndex;
   const client = createGeminiClientForKey(apiKey);
   let last: unknown;
-  for (let k = 0; k < GEMINI_MODELS.length; k++) {
-    const idx = (geminiModelIndex + k) % GEMINI_MODELS.length;
-    const model = GEMINI_MODELS[idx];
+  for (let k = 0; k < list.length; k++) {
+    const idx = (start + k) % list.length;
+    const model = list[idx];
     try {
       const r = await call(client, { ...params, model });
-      geminiModelIndex = idx;
+      if (!models) geminiModelIndex = idx;
       return r;
     } catch (err) {
       last = err;
@@ -145,7 +152,7 @@ async function withGeminiModel<T>(
       if (isThinkingError(msg) && params.config?.thinkingConfig) {
         try {
           const r = await call(client, { ...params, model, config: { ...params.config, thinkingConfig: undefined } });
-          geminiModelIndex = idx;
+          if (!models) geminiModelIndex = idx;
           return r;
         } catch (err2) {
           last = err2;
@@ -163,9 +170,30 @@ async function withGeminiModel<T>(
 }
 
 const geminiGenerate = (apiKey: string, params: GenParams) =>
-  withGeminiModel(apiKey, params, (client, full) => client.models.generateContent(full));
-const geminiStream = (apiKey: string, params: GenParams) =>
-  withGeminiModel(apiKey, params, (client, full) => client.models.generateContentStream(full));
+  // Without a limit, a request the AI never answers would keep the student waiting for ever.
+  withGeminiModel(apiKey, params, (client, full) =>
+    client.models.generateContent({ ...full, config: { ...full.config, abortSignal: AbortSignal.timeout(150_000) } }));
+
+/** Starts a chat reply and waits for its first visible words. */
+const chatRunner = (params: GenParams, level: ThinkingLevel, models?: string[]): ReplyRunner => (signal) =>
+  sharedKeyPool.executeWithFailover(
+    (apiKey) =>
+      withGeminiModel(apiKey, { ...params, config: { ...params.config, abortSignal: signal, thinkingConfig: { thinkingLevel: level } } }, async (client, full) => {
+        const rest = (await client.models.generateContentStream(full))[Symbol.asyncIterator]();
+        let raw = '';
+        while (!partialTutorMessage(raw)) {
+          const step = await rest.next();
+          if (step.done) break;
+          raw += step.value.text ?? '';
+        }
+        if (!raw) throw new Error('Tutor returned an empty response.');
+        return { raw, rest, model: full.model };
+      }, models),
+    { maxTransientRetries: 1 }
+  );
+
+/** How long recent chat replies took to start, newest first (shown to admins). */
+const chatTimings: Array<{ at: string; model: string; firstMs: number; totalMs: number; deep: boolean }> = [];
 
 function createGeminiClientForKey(apiKey: string) {
   return new GoogleGenAI({
@@ -415,9 +443,9 @@ app.get('/api/admin/ai-check', async (req, res) => {
   const started = Date.now();
   try {
     const r = await sharedKeyPool.executeWithFailover((apiKey) => geminiGenerate(apiKey, { contents: 'Reply with the single word: OK' }), { maxTransientRetries: 0 });
-    res.json({ ok: true, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, reply: (r.text ?? '').slice(0, 40) });
+    res.json({ ok: true, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, chats: chatTimings, reply: (r.text ?? '').slice(0, 40) });
   } catch (err) {
-    res.json({ ok: false, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, error: errText(err).replace(/AIza[0-9A-Za-z_-]{20,}/g, '***').replace(/AQ\.[0-9A-Za-z_.-]{20,}/g, '***').slice(0, 600) });
+    res.json({ ok: false, model: activeGeminiModel(), models: GEMINI_MODELS, ms: Date.now() - started, chats: chatTimings, error: errText(err).replace(/AIza[0-9A-Za-z_-]{20,}/g, '***').replace(/AQ\.[0-9A-Za-z_.-]{20,}/g, '***').slice(0, 600) });
   }
 });
 
@@ -635,7 +663,7 @@ function describeAiError(err: unknown): { status: number; error: string; code: s
   if (lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
     return { status: 429, code: 'RESOURCE_EXHAUSTED', error: 'Rate limit or quota reached for Gemini Flash. Please wait a moment and try again.' };
   }
-  if (lower.includes('503') || lower.includes('unavailable') || lower.includes('high demand')) {
+  if (lower.includes('503') || lower.includes('unavailable') || lower.includes('aborted') || lower.includes('timeout') || lower.includes('high demand')) {
     return { status: 503, code: 'MODEL_UNAVAILABLE', error: 'The Gemini model is experiencing a brief spike in demand. Please click Retry in a moment.' };
   }
   return { status: 500, code: 'UPSTREAM_ERROR', error: `Unable to reach the tutor right now: ${message}` };
@@ -785,35 +813,43 @@ app.post('/api/tutor/step', async (req, res) => {
         responseSchema: chatMode ? CHAT_RESPONSE_SCHEMA : TUTOR_RESPONSE_SCHEMA,
         thinkingConfig: {
           thinkingLevel:
-            reasoningMode === 'very_hard' ? ThinkingLevel.XHIGH : ThinkingLevel.LOW,
+            reasoningMode === 'very_hard' ? ThinkingLevel.HIGH : ThinkingLevel.LOW,
         },
       },
     };
 
     if (chatMode && body.stream) {
-      let gone = false;
-      res.on('close', () => { gone = true; });
-      // Until the first words arrive, a failure can still use another key and a normal error response.
-      const { chunks, first } = await sharedKeyPool.executeWithFailover(async (apiKey) => {
-        const iterator = (await geminiStream(apiKey, params))[Symbol.asyncIterator]();
-        return { chunks: iterator, first: await iterator.next() };
-      });
-      if (gone) return void chunks.return?.(undefined);
+      const left = new AbortController();
+      res.on('close', () => left.abort());
+      const deep = reasoningMode === 'very_hard';
+      const started = Date.now();
+      // Until the first words arrive, a failure can still use another key or model and a normal error response.
+      const { raw: head, rest, model } = await raceReplies(
+        chatRunner(params, deep ? ThinkingLevel.HIGH : ThinkingLevel.LOW),
+        deep ? chatRunner(params, ThinkingLevel.LOW) : chatRunner(params, ThinkingLevel.LOW, FAST_MODELS),
+        { ...(deep ? { backupAfterMs: 45_000, limitMs: 120_000 } : { backupAfterMs: 6_000, limitMs: 45_000 }), signal: left.signal }
+      );
+      const firstMs = Date.now() - started;
       res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-transform');
       res.setHeader('X-Accel-Buffering', 'no');
       const send = (line: object) => res.write(`${JSON.stringify(line)}\n`);
-      let raw = '';
+      let raw = head;
       let shown = '';
-      for (let step = first; !step.done; step = await chunks.next()) {
-        if (gone) return void chunks.return?.(undefined);
-        raw += step.value.text ?? '';
+      const show = () => {
         const now = partialTutorMessage(raw);
         if (now.length > shown.length) {
           send({ delta: now.slice(shown.length) });
           shown = now;
         }
+      };
+      show();
+      for (let step = await nextWithin(rest, 30_000); !step.done; step = await nextWithin(rest, 30_000)) {
+        raw += step.value.text ?? '';
+        show();
       }
+      chatTimings.unshift({ at: new Date().toISOString(), model, firstMs, totalMs: Date.now() - started, deep });
+      chatTimings.length = Math.min(chatTimings.length, 20);
       send({ data: parseTutorJsonResponse(raw, { chat: true }) });
       res.end();
       return;
@@ -830,6 +866,7 @@ app.post('/api/tutor/step', async (req, res) => {
       reasoningMode,
     });
   } catch (err: unknown) {
+    if (res.destroyed) return;
     const { status, error, code } = describeAiError(err);
     if (res.headersSent) {
       // The reply had already started: end it with an error line the chat understands.
@@ -927,7 +964,7 @@ app.post('/api/tutor/generate-problem', async (req, res) => {
           responseSchema: GENERATED_PROBLEM_SCHEMA,
           thinkingConfig: {
             thinkingLevel:
-              difficulty === 'challenge' ? ThinkingLevel.XHIGH : ThinkingLevel.LOW,
+              difficulty === 'challenge' ? ThinkingLevel.HIGH : ThinkingLevel.LOW,
           },
         },
       })

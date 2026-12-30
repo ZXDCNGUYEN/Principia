@@ -202,7 +202,7 @@ const KIND: Record<string, string> = { ai_tutor: 'Chat AI', ai_generate: 'Sinh b
 export const AdminAiStats: React.FC<{ vi: boolean }> = ({ vi }) => {
   const req = useReq();
   const [s, setS] = useState<AiStats | null>(null);
-  const [check, setCheck] = useState<{ ok: boolean; model?: string; models?: string[]; ms?: number; error?: string } | null>(null);
+  const [check, setCheck] = useState<{ ok: boolean; model?: string; models?: string[]; ms?: number; error?: string; chats?: Array<{ at: string; model: string; firstMs: number; totalMs: number; deep: boolean }> } | null>(null);
   const [checking, setChecking] = useState(false);
   useEffect(() => { req<AiStats>('/api/admin/ai-stats').then(setS).catch(() => undefined); }, [req]);
   const runCheck = async () => {
@@ -226,6 +226,14 @@ export const AdminAiStats: React.FC<{ vi: boolean }> = ({ vi }) => {
           <div className={`mt-3 rounded-xl p-3 text-sm ${check.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`}>
             {check.ok ? (vi ? `AI hoạt động bình thường với mô hình ${check.model} (${check.ms} ms).` : `OK with ${check.model} (${check.ms} ms).`) : <>{vi ? 'AI đang lỗi: ' : 'Error: '}<span className="font-mono text-xs">{check.error}</span></>}
             {check.models && <p className="mt-1 text-xs opacity-70">{vi ? 'Thứ tự mô hình thử: ' : 'Models tried in order: '}{check.models.join(' → ')}</p>}
+            {!!check.chats?.length && (
+              <div className="mt-2 text-xs">
+                <p className="font-semibold">{vi ? 'Thời gian chờ chữ đầu tiên của các câu chat gần đây' : 'Wait for the first words in recent chats'}</p>
+                <ul className="mt-1 space-y-0.5">
+                  {check.chats.slice(0, 8).map((x) => <li key={x.at} className="tabular-nums">{new Date(x.at).toLocaleTimeString()} · {(x.firstMs / 1000).toFixed(1)} s ({vi ? 'xong sau' : 'done in'} {(x.totalMs / 1000).toFixed(1)} s) · {x.model}{x.deep ? (vi ? ' · Nghĩ kỹ' : ' · Deep') : ''}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </section>

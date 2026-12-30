@@ -149,6 +149,12 @@ async function readChatReply(response: Response, onDelta: (text: string) => void
   return result;
 }
 
+/** First words of a question as a chat title, cut between words. */
+function shortTitle(text: string): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length <= 60 ? line : `${line.slice(0, 60).replace(/\s+\S*$/, '')}…`;
+}
+
 export default function App() {
   const auth = useAuth();
   const { t, lang, setLang } = useI18n();
@@ -537,7 +543,7 @@ export default function App() {
     const now = new Date().toISOString();
     const session: ProblemSession = {
       id: `session-${Date.now()}`,
-      title: opts.text.replace(/\s+/g, ' ').slice(0, 60),
+      title: shortTitle(opts.text),
       subject: opts.subj,
       problemText: opts.text,
       imageDataUrl: opts.images?.[0],

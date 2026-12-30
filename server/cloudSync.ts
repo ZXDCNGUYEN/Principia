@@ -64,7 +64,7 @@ export async function initCloudSync(dataDir: string): Promise<void> {
   process.once('SIGINT', stop);
 }
 
-/** Called after a JSON file in DATA_DIR has been written. */
+/** Called after a JSON file in DATA_DIR has been written or deleted. */
 export function notifyWrite(file: string): void {
   if (!pool) return;
   const abs = path.resolve(file);
@@ -82,9 +82,13 @@ export async function flushCloudSync(): Promise<void> {
   flushing = (async () => {
     for (const abs of files) {
       try {
-        if (!fs.existsSync(abs)) continue;
-        const body = fs.readFileSync(abs, 'utf8');
         const rel = path.relative(rootDir, abs).split(path.sep).join('/');
+        if (!fs.existsSync(abs)) {
+          // Deleted here: delete the copy too, or the next deploy would bring it back.
+          await pool!.query(`DELETE FROM ${TABLE} WHERE path = $1`, [rel]);
+          continue;
+        }
+        const body = fs.readFileSync(abs, 'utf8');
         await pool!.query(
           `INSERT INTO ${TABLE} (path, body, updated_at) VALUES ($1, $2, now())
            ON CONFLICT (path) DO UPDATE SET body = EXCLUDED.body, updated_at = now()`,

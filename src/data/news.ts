@@ -9,7 +9,8 @@ export type NewsTag = 'feature' | 'update' | 'tip';
 export type NewsAction =
   | 'studio' | 'practice' | 'history' | 'samples' | 'formulas' | 'graph' | 'compiler'
   | 'geometry' | 'numeric' | 'latex' | 'lectures-cs' | 'lectures-math' | 'lectures-physics' | 'account'
-  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide' | 'flashcards' | 'contests' | 'forum' | 'classes' | 'simulations' | 'lectures-ai' | 'exams' | 'rooms';
+  | 'leaderboard' | 'roadmap' | 'submissions' | 'lectures-chem' | 'curriculum' | 'exercises' | 'testgen' | 'guide' | 'flashcards' | 'contests' | 'forum' | 'classes' | 'simulations' | 'lectures-ai' | 'exams' | 'rooms'
+  | 'gaps' | 'mistakes' | 'plan' | 'duel';
 
 export interface NewsPost {
   id: string;
@@ -21,6 +22,38 @@ export interface NewsPost {
 }
 
 export const NEWS_POSTS: NewsPost[] = [
+  {
+    id: 'gaps-v70',
+    date: '2026-12-30',
+    tag: 'feature',
+    action: 'gaps',
+    title: {
+      en: 'Find the gap behind a mistake',
+      vi: 'Tìm lỗ hổng kiến thức từ bài làm của bạn',
+      zh: '从你的解答中找到知识漏洞',
+    },
+    summary: {
+      en: 'Send a photo of your maths working to see the first wrong line, then trace it back to the skill you are missing, from grade 12 down to grade 6. Teachers see the gaps of a whole class and can run before and after tests.',
+      vi: 'Chụp bài làm Toán để biết sai từ dòng nào, rồi truy ngược về kiến thức gốc bị hổng, từ lớp 12 xuống tới lớp 6. Giáo viên xem được lỗ hổng của cả lớp và cho kiểm tra trước, sau.',
+      zh: '拍下数学解答，看看从哪一行开始出错，再从 12 年级一直追溯到 6 年级缺失的知识。教师可查看全班的漏洞并进行前后测。',
+    },
+  },
+  {
+    id: 'study-tools-v70',
+    date: '2026-12-30',
+    tag: 'feature',
+    action: 'mistakes',
+    title: {
+      en: 'Mistake notebook, exam plan, 1v1 duels',
+      vi: 'Sổ lỗi sai, kế hoạch ôn thi và đấu 1v1',
+      zh: '错题本、备考计划和 1v1 对决',
+    },
+    summary: {
+      en: 'Wrong answers collect by themselves and come back until you remember them. Get daily tasks until your exam, race a friend through five questions, turn a chat into flashcards or a quiz, and share a chat with a link.',
+      vi: 'Câu làm sai tự gom lại và hẹn ngày làm lại cho tới khi nhớ. Có kế hoạch từng ngày tới ngày thi, đấu 5 câu với bạn bè, biến đoạn chat thành flashcard hoặc đề ngắn, và chia sẻ chat bằng link.',
+      zh: '错题自动收集并反复出现直到记住。还有直到考试的每日任务、与朋友比拼五道题、把对话变成闪卡或小测，以及用链接分享对话。',
+    },
+  },
   {
     id: 'ai-chat-v61',
     date: '2026-12-30',

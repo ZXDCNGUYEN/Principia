@@ -1,4 +1,4 @@
-import { Crown, Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench , Bot, Brain, MessagesSquare, Orbit, Swords, Users, ScrollText, UsersRound, LayoutDashboard, Shapes } from 'lucide-react';
+import { Crown, Rocket, Binary, School, ClipboardCheck, IdCard, ListChecks, Map as MapIcon, Trophy, Atom, BarChart3, BookOpen, Calculator, Code2, Compass, Cpu, FileCode2, FlaskConical, GraduationCap, History, LibraryBig, LineChart, PenTool, Pi, Settings, ShieldCheck, Sigma, SquareFunction, UserCircle2, Wrench , Bot, Brain, MessagesSquare, Orbit, Swords, Users, ScrollText, UsersRound, LayoutDashboard, Shapes, SearchCheck, NotebookPen, CalendarCheck, Zap } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 /** Every page a visitor can open. Library tabs count as separate pages in the menu. */
@@ -10,7 +10,8 @@ export type PageKey =
   | 'geometry' | 'numeric' | 'latex' | 'graph' | 'compiler'
   | 'roadmap' | 'leaderboard' | 'submissions' | 'profile'
   | 'progress' | 'settings' | 'admin'
-  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard' | 'subjects' | 'masters';
+  | 'flashcards' | 'lectures-ai' | 'forum' | 'contests' | 'classes' | 'simulations' | 'exams' | 'rooms' | 'dashboard' | 'subjects' | 'masters'
+  | 'gaps' | 'mistakes' | 'plan' | 'duel';
 export type GroupId = 'learn' | 'lectures' | 'community' | 'library' | 'tools' | 'account';
 type Icon = ComponentType<{ className?: string }>;
 
@@ -31,6 +32,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'subjects', icon: Shapes },
       { key: 'guide', icon: Rocket },
       { key: 'studio', icon: Compass },
+      { key: 'gaps', icon: SearchCheck },
+      { key: 'mistakes', icon: NotebookPen },
+      { key: 'plan', icon: CalendarCheck },
       { key: 'curriculum', icon: School },
       { key: 'exercises', icon: ClipboardCheck },
       { key: 'practice', icon: FileCode2 },
@@ -52,6 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: 'leaderboard', icon: Trophy },
       { key: 'masters', icon: Crown },
       { key: 'contests', icon: Swords },
+      { key: 'duel', icon: Zap },
       { key: 'forum', icon: MessagesSquare },
       { key: 'classes', icon: Users },
       { key: 'rooms', icon: UsersRound },
@@ -142,6 +147,10 @@ export const PAGE_LABEL_KEY = {
   'exams': 'nav.exams',
   'rooms': 'nav.rooms',
   'dashboard': 'nav.dashboard',
+  gaps: 'nav.gaps',
+  mistakes: 'nav.mistakes',
+  plan: 'nav.plan',
+  duel: 'nav.duel',
 } as const;
 
 /** Pages only administrators can open. */

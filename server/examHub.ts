@@ -62,7 +62,7 @@ export const WEEKLY_DAY: Record<'math' | 'physics' | 'chemistry' | 'cs', number>
 
 export interface QuizContest {
   id: string; title: string; kind: 'weekly' | 'official'; subject: ExamSubject; div?: Div; start: string; durationMin: number;
-  questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number; tasks?: TaskState[]; upsolve?: TaskState[]; upsolveOnly?: boolean }>;
+  questions: Mcq[]; createdBy?: string; entries: Record<string, { answers: number[]; correct: number; at: string; ms: number; tasks?: TaskState[]; upsolve?: TaskState[]; upsolveOnly?: boolean; noted?: boolean }>;
   /** Private contest of one class (teacher-made). */
   classId?: string;
   /** ICPC-style team contest: entries are keyed by team id. */
@@ -153,6 +153,8 @@ export class ExamHub {
     judge?: { has: (problemId: string) => boolean; run: (problemId: string, language: string, code: string) => Promise<{ verdict: string; passed: number; total: number; compileLog: string }> };
     notify?: (userId: string, kind: string, text: string, link: string) => void;
     email?: (to: string, subject: string, html: string) => Promise<void>;
+    /** Wrong answers for the mistake notebook. */
+    mistakes?: { paper: (userId: string, id: string, title: string, subject: string, qs: Mcq[], answers: number[]) => void; task: (userId: string, task: ContestTask, title: string, subject: string) => void };
     classes?: { isTeacher: (userId: string, classId: string) => boolean; isMember: (userId: string, classId: string) => boolean; name: (classId: string) => string | null };
   };
   private lastTask = new Map<string, number>();
@@ -557,6 +559,7 @@ export class ExamHub {
       const score10 = (10 * correct) / a.questions.length;
       const gained = doneToday <= POINTS_PER_DAY ? this.opts.record(u.id, `mock:${a.id}`, a.subject, score10, score10 >= 8).gained : 0;
       this.save();
+      if (!late) this.opts.mistakes?.paper(u.id, `mock:${a.id}`, `Đề thi thử ${SUBJECT_VI[a.subject]}`, a.subject, a.questions, answers);
       res.json({ correct, total: a.questions.length, late, gained, answers, key: a.questions.map((m) => ({ a: m.a, e: m.e })) });
     });
 
@@ -609,6 +612,13 @@ export class ExamHub {
       const st = this.status(c);
       const vkey = viewer ? this.keyOf(c, viewer.id) : null;
       const mine = vkey ? c.entries[vkey] : undefined;
+      // The answers are public now, so wrong ones may go to the notebook (once).
+      if (st === 'ended' && viewer && mine && !mine.noted && !mine.upsolveOnly && this.opts.mistakes) {
+        mine.noted = true;
+        this.save();
+        if (c.format === 'problems') (c.tasks ?? []).forEach((t, i) => { const s = mine.tasks?.[i]; if (s?.tries && !s.ok && !mine.upsolve?.[i]?.ok) this.opts.mistakes!.task(viewer.id, t, c.title, c.subject); });
+        else if (mine.answers.length) this.opts.mistakes.paper(viewer.id, `qc:${c.id}`, c.title, c.subject, c.questions, mine.answers);
+      }
       res.json({
         contest: this.contestView(c, viewer),
         now: new Date().toISOString(),

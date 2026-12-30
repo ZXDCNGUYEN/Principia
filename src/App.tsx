@@ -51,18 +51,23 @@ const DashboardView = lazy(() => import('./components/DashboardView'));
 const SubjectsView = lazy(() => import('./components/SubjectsView'));
 const ExamsView = lazy(() => import('./components/ExamsView'));
 const StudyRoomsView = lazy(() => import('./components/StudyRoomsView'));
+const GapsView = lazy(() => import('./components/GapsView'));
+const MistakesView = lazy(() => import('./components/MistakesView'));
+const PlanView = lazy(() => import('./components/PlanView'));
+const DuelView = lazy(() => import('./components/DuelView'));
+const SharedChatView = lazy(() => import('./components/SharedChatView'));
 const ClassesView = lazy(() => import('./components/ClassesView'));
 const GuideView = lazy(() => import('./components/GuideView'));
 const GuidedTour = lazy(() => import('./components/GuidedTour'));
 const WelcomeCard = lazy(() => import('./components/GuideView').then((m) => ({ default: m.WelcomeCard })));
 
 import type { ExercisePreset } from './components/ExercisesView';
-import type { CurSubject } from './data/curriculum';
+import { CUR_SUBJECT_LABEL, type CurSubject } from './data/curriculum';
 
 const CUR_TUTOR_SUBJECT: Record<CurSubject, Subject> = { math: 'calculus', cs: 'it', science: 'physics', physics: 'physics', chemistry: 'chemistry' };
 const LECTURE_VIEW: Record<LectureSubject, ActiveView> = { cs: 'lectures-cs', math: 'lectures-math', physics: 'lectures-physics', chemistry: 'lectures-chem', ai: 'lectures-ai' };
 const LECTURE_SUBJECT: Partial<Record<ActiveView, LectureSubject>> = { 'lectures-cs': 'cs', 'lectures-math': 'math', 'lectures-physics': 'physics', 'lectures-chem': 'chemistry', 'lectures-ai': 'ai' };
-const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes', 'exams', 'rooms', 'subjects', 'studio'];
+const SUB_ROUTE_VIEWS: ActiveView[] = ['practice', 'lectures-cs', 'lectures-math', 'lectures-physics', 'lectures-chem', 'lectures-ai', 'submissions', 'profile', 'forum', 'contests', 'classes', 'exams', 'rooms', 'subjects', 'studio', 'gaps', 'duel', 'share'];
 import type { PageKey } from './navigation';
 import type { StemSampleProblem } from './data/stemSamples';
 import { useI18n, type TKey } from './i18n/core';
@@ -97,6 +102,7 @@ const VIEWS: ActiveView[] = [
   'lectures-cs', 'lectures-math', 'lectures-physics', 'history', 'progress', 'settings', 'admin',
   'roadmap', 'leaderboard', 'submissions', 'profile', 'lectures-chem', 'curriculum', 'exercises', 'testgen', 'guide',
   'flashcards', 'lectures-ai', 'forum', 'contests', 'classes', 'simulations', 'exams', 'rooms', 'dashboard', 'subjects', 'masters',
+  'gaps', 'mistakes', 'plan', 'duel', 'share',
 ];
 const SETTINGS_SECTIONS: SettingsSection[] = ['basic', 'account', 'learning', 'data'];
 
@@ -213,7 +219,7 @@ export default function App() {
   /* ----------------------------- routing ----------------------------- */
 
   // Page views for the admin dashboard.
-  const trackedPage = activeView === 'library' ? `library/${libraryTab}` : subRoute && activeView !== 'studio' ? `${activeView}/${subRoute}` : activeView;
+  const trackedPage = activeView === 'library' ? `library/${libraryTab}` : subRoute && activeView !== 'studio' && activeView !== 'share' ? `${activeView}/${subRoute}` : activeView;
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void fetch('/api/track', {
@@ -247,7 +253,7 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const activePage: PageKey = activeView === 'library' ? libraryTab : activeView;
+  const activePage: PageKey = activeView === 'library' ? libraryTab : activeView === 'share' ? 'home' : activeView;
   const navLayout = useNavLayout();
 
   const openPage = useCallback(
@@ -803,6 +809,7 @@ export default function App() {
             onOpenSession={resumeSession}
             onDeleteSession={handleDeleteSession}
             onUpdateNotes={updateNotes}
+            onOpenCards={() => navigate('flashcards')}
             onOpenGraph={(expr) => {
               setGraphSeedExpression(expr);
               navigate('graph');
@@ -929,6 +936,25 @@ export default function App() {
           {activeView === 'exams' && <ExamsView sub={subRoute ?? null} onNavigate={(sub) => navigate('exams', sub ?? undefined)} onOpenPractice={() => navigate('practice')} onOpenProfile={(u) => navigate('profile', u)} onOpenContest={(id) => navigate('contests', id)} onOpenPaper={(subj, paper) => { setExercisePreset({ subject: subj === 'cs' ? 'math' : subj, track: 'chuyen', paper, nonce: Date.now() }); navigate('exercises'); }} />}
           {activeView === 'rooms' && <StudyRoomsView roomId={subRoute ?? null} onOpen={(id) => navigate('rooms', id ?? undefined)} onOpenProblem={(id) => navigate('practice', id)} />}
           {activeView === 'contests' && <ContestsView contestId={subRoute} onOpen={(id) => navigate('contests', id)} onOpenProblem={(id) => navigate('practice', id)} onOpenProfile={(u) => navigate('profile', u)} onOpenQuiz={(id) => navigate('exams', `contests/${id}`)} />}
+          {activeView === 'gaps' && <GapsView sub={subRoute} onOpen={(sub) => navigate('gaps', sub)} onAskTutor={(prompt) => askTutorWith('calculus', prompt)} />}
+          {activeView === 'mistakes' && <MistakesView onOpenProblem={(id) => navigate('practice', id)} onOpenExams={() => navigate('exams', 'mock')} onAskTutor={(prompt) => askTutorWith('calculus', prompt)} />}
+          {activeView === 'plan' && (
+            <PlanView
+              onGo={(task, grade) => {
+                if (task.refs?.[0]?.startsWith('gap:')) navigate('gaps');
+                else if (task.kind === 'review') navigate('mistakes');
+                else if (task.kind === 'mock') navigate('exams', 'mock');
+                else if (task.kind === 'learn') askTutorWith(CUR_TUTOR_SUBJECT[task.subject ?? 'math'], `Dạy mình phần "${task.title}" (${CUR_SUBJECT_LABEL[task.subject ?? 'math'].vi} lớp ${grade}) trong khoảng ${task.minutes} phút: ý chính, ví dụ mẫu, rồi vài câu cho mình tự làm.`);
+                else if (task.subject === 'cs') navigate('practice');
+                else {
+                  setExercisePreset({ subject: task.subject ?? 'math', grade, topic: task.title, nonce: Date.now() });
+                  navigate('exercises');
+                }
+              }}
+            />
+          )}
+          {activeView === 'duel' && <DuelView duelId={subRoute} onOpen={(id) => navigate('duel', id)} onOpenCodeDuels={() => navigate('contests')} />}
+          {activeView === 'share' && <SharedChatView shareId={subRoute} onTry={() => navigate('studio')} />}
           {activeView === 'classes' && <ClassesView classId={subRoute} onOpen={(id) => navigate('classes', id)} onGo={(v, sub) => navigate(v as ActiveView, sub)} onOpenProfile={(u) => navigate('profile', u)} />}
           {activeView === 'guide' && <GuideView onOpenPage={openPage} onStartTour={() => setTourOpen(true)} />}
           {lectureSubject && (

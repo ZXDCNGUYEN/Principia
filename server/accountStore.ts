@@ -460,6 +460,10 @@ export class AccountStore {
     return user;
   }
 
+  private deleteListeners: Array<(id: string) => void> = [];
+  /** Lets other stores drop what they keep about an account when it is deleted. */
+  onDelete(f: (id: string) => void) { this.deleteListeners.push(f); }
+
   deleteUser(id: string): void {
     this.users = this.users.filter((u) => u.id !== id);
     this.sessions = this.sessions.filter((s) => s.userId !== id);
@@ -467,9 +471,11 @@ export class AccountStore {
     this.saveSessions();
     try {
       fs.rmSync(this.userDataPath(id), { force: true });
+      notifyWrite(this.userDataPath(id));
     } catch {
       // ignore
     }
+    for (const f of this.deleteListeners) f(id);
   }
 
   /* ---------- sessions ---------- */

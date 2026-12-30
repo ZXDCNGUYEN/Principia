@@ -218,6 +218,10 @@ export function parseCustomProblem(body: unknown, builtinIds: Set<string>): { er
 export interface PracticeHubOptions {
   isAdmin?: (user: StoredUser | null | undefined) => boolean;
   isBlocked?: (userId: string) => boolean;
+  /** After a signed-in submission has been judged. */
+  onVerdict?: (userId: string, problemId: string, title: string, accepted: boolean) => void;
+  /** After a signed-in lecture quiz. */
+  onQuiz?: (userId: string, lectureId: string, questions: QuizQuestion[], answers: number[]) => void;
 }
 
 export class PracticeHub {
@@ -236,6 +240,10 @@ export class PracticeHub {
   private saveTimer: NodeJS.Timeout | null = null;
   private extraQuiz: (id: string) => QuizQuestion[] = () => [];
   private meta = new Map<string, { checker?: string; subtasks?: Subtask[]; grader?: string }>();
+
+  titleOf(id: string): string {
+    return (CODE_PROBLEMS.find((x) => x.id === id) ?? this.custom.find((c) => c.problem.id === id)?.problem)?.title.vi ?? id;
+  }
 
   /** Checker and subtasks of a problem (explicit, custom, or automatic). */
   judgeMeta(id: string): { checker?: string; subtasks?: Subtask[]; grader?: string } {
@@ -332,7 +340,7 @@ export class PracticeHub {
     return p;
   }
 
-  private touchDay(userId: string, ts = Date.now()) {
+  touchDay(userId: string, ts = Date.now()) {
     const p = this.prog(userId);
     const d = dayKey(ts);
     if (!p.days.includes(d)) {
@@ -757,6 +765,7 @@ export class PracticeHub {
           if (this.data.submissions.length > MAX_SUBMISSIONS) this.data.submissions.splice(0, this.data.submissions.length - MAX_SUBMISSIONS);
           this.touchDay(user.id);
           this.save();
+          this.options.onVerdict?.(user.id, problemId, this.titleOf(problemId), outcome.verdict === 'AC');
           if (firstSolve) gained = PROBLEM_POINTS[this.difficulty.get(problemId)!];
           submission = this.publicSubmission(s, false);
         }
@@ -987,6 +996,7 @@ export class PracticeHub {
         }
         this.touchDay(user.id);
         this.save();
+        this.options.onQuiz?.(user.id, req.params.lectureId, questions, questions.map((_, i) => (Number.isInteger(answers[i]) ? (answers[i] as number) : -1)));
       }
       res.json({ correct, total: questions.length, results, best, gained });
     });

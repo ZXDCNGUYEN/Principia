@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
+import { SearchCheck, NotebookPen, CalendarCheck,
   BookOpen, Brain, CalendarClock, CheckCircle2, Circle, Flame, LayoutGrid, ListTodo, Pause, Play, Plus, RotateCcw, ScrollText, Settings2,
   Sparkles, StickyNote, Swords, Target, Timer, Trash2, Trophy, Users, Zap, Rows3, FileCode2, PenLine,
 } from 'lucide-react';
@@ -221,6 +221,10 @@ export const DashboardView: React.FC<{
   };
   const quick: Array<[React.ComponentType<{ className?: string }>, string, string, () => void]> = [
     [PenLine, 'Hỏi bài với Chat AI', 'Ask the AI chat', onNewProblem],
+    [SearchCheck, 'Tìm lỗ hổng', 'Find gaps', () => onOpenPage('gaps')],
+    [NotebookPen, 'Sổ lỗi sai', 'Mistakes', () => onOpenPage('mistakes')],
+    [CalendarCheck, 'Kế hoạch ôn thi', 'Exam plan', () => onOpenPage('plan')],
+    [Zap, 'Đấu 1v1', '1v1 duel', () => onOpenPage('duel')],
     [FileCode2, 'Bài tập', 'Code practice', () => onOpenPage('practice')],
     [ScrollText, 'Thi thử', 'Mock exam', () => onOpenPage('exams')],
     [Swords, 'Kỳ thi', 'Contests', () => onOpenPage('contests')],

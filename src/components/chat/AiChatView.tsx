@@ -1,12 +1,12 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle, Bookmark, BookmarkCheck, BookOpen, Check, Copy, Download, Eye, FileText, Folder, Ghost, Lightbulb, LineChart,
-  ListChecks, Menu, Pencil, Plus, RefreshCw, Shuffle, Volume2, VolumeX,
+  Layers, ListChecks, Menu, Pencil, Plus, RefreshCw, Share2, Shuffle, Volume2, VolumeX,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/core';
 import type { CompilerLanguage } from '../../utils/compilerTypes';
 import { newId } from '../../utils/chatFiles';
-import { MAX_INSTRUCTIONS, MAX_PROJECTS, MAX_SAVED, messageImages, speakable, type ChatProject, type ChatWorkspace } from '../../utils/chatWorkspace';
+import { fitFiles, MAX_INSTRUCTIONS, MAX_PROJECTS, MAX_SAVED, messageImages, sessionFiles, speakable, type ChatProject, type ChatWorkspace } from '../../utils/chatWorkspace';
 import {
   formatSessionMarkdown,
   type ActionIntent, type ChatMode, type DialogueMessage, type ProblemSession, type ReasoningMode,
@@ -18,6 +18,8 @@ import { Composer, type ComposerHandle } from './Composer';
 import { CHAT_COPY, fill } from './copy';
 import { LibraryPage } from './LibraryPage';
 import { ProjectPage } from './ProjectPage';
+import { ShareDialog } from './ShareDialog';
+import { StudySetDialog } from './StudySetDialog';
 import type { ChatInput } from './types';
 import { chip, Dialog, field, iconBtn, primary, secondary, smallBtn } from './ui';
 
@@ -58,6 +60,7 @@ export interface AiChatViewProps {
   onUpdateNotes: (text: string) => void;
   onOpenGraph: (expression: string) => void;
   onOpenInCompiler: (code: string, language: CompilerLanguage) => void;
+  onOpenCards: () => void;
 }
 
 const FIRST = 'first';
@@ -66,7 +69,7 @@ const canSpeak = 'speechSynthesis' in window;
 export const AiChatView: React.FC<AiChatViewProps> = ({
   session, sessions, isReplying, isBusy, partialReply, errorMessage, mode, onModeChange, reasoningMode, onReasoningModeChange, greetingName, signedIn,
   focusSignal, page, onOpenPage, workspace, onWorkspaceChange, onSend, onEdit, onChangeSession, onSimilar, isGenerating, onStop, onRetry, onNewChat,
-  onOpenSession, onDeleteSession, onUpdateNotes, onOpenGraph, onOpenInCompiler,
+  onOpenSession, onDeleteSession, onUpdateNotes, onOpenGraph, onOpenInCompiler, onOpenCards,
 }) => {
   const { t, lang } = useI18n();
   const c = CHAT_COPY[lang];
@@ -81,6 +84,8 @@ export const AiChatView: React.FC<AiChatViewProps> = ({
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [setOpen, setSetOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [top, setTop] = useState(65);
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -338,6 +343,8 @@ export const AiChatView: React.FC<AiChatViewProps> = ({
                 className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ${detailsOpen ? 'bg-slate-100 text-slate-950' : 'text-slate-700 hover:bg-slate-100'}`}>
                 <ListChecks className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">{c.details}</span>{steps.length > 0 && <span className="tabular-nums">{doneSteps}/{steps.length}</span>}
               </button>
+              {signedIn && lastIsReply && <button type="button" onClick={() => setSetOpen(true)} className={iconBtn} title={lang === 'vi' ? 'Biến chat thành bài ôn' : 'Make revision'} aria-label={lang === 'vi' ? 'Biến chat thành bài ôn' : 'Make revision'}><Layers className="h-4 w-4" aria-hidden="true" /></button>}
+              {signedIn && lastIsReply && <button type="button" onClick={() => setShareOpen(true)} className={iconBtn} title={lang === 'vi' ? 'Chia sẻ' : 'Share'} aria-label={lang === 'vi' ? 'Chia sẻ' : 'Share'}><Share2 className="h-4 w-4" aria-hidden="true" /></button>}
               <button type="button" onClick={exportChat} className={iconBtn} title={c.exportNotes} aria-label={c.exportNotes}><Download className="h-4 w-4" aria-hidden="true" /></button>
             </>
           )}
@@ -427,6 +434,17 @@ export const AiChatView: React.FC<AiChatViewProps> = ({
         ))}
       </section>
 
+      {shareOpen && session && (
+        <ShareDialog title={session.title} hasFiles={bubbles.some((m) => m.files?.length || messageImages(m).length)} onClose={() => setShareOpen(false)}
+          messages={bubbles.map((m) => ({ role: m.role, content: [m.content, m.guidingQuestion].filter(Boolean).join('\n\n') }))} />
+      )}
+      {setOpen && session && (
+        <StudySetDialog subject={{ calculus: 'math', it: 'cs', physics: 'physics', chemistry: 'chemistry' }[session.subject]} onClose={() => setSetOpen(false)} onOpenCards={onOpenCards}
+          text={[
+            ...bubbles.map((m) => `${m.role === 'student' ? 'Q' : 'A'}: ${m.content}${m.guidingQuestion ? `\n${m.guidingQuestion}` : ''}`),
+            ...fitFiles(sessionFiles(session), 40_000).map((f) => `[${f.name}]\n${f.text}`),
+          ].join('\n\n').slice(-60_000)} />
+      )}
       {dialog && (
         <Dialog title={dialog === 'project' ? c.newProject : c.personal} closeLabel={c.close} onClose={() => setDialog(null)}>
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (dialog === 'project') createProject(); else { onWorkspaceChange((w) => ({ ...w, about: text.trim() })); setDialog(null); } }}>

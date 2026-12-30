@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { CODE_PROBLEMS } from '../data/codeProblems';
 import { LECTURES } from '../data/lectures';
 import { errText, SignInPrompt, useApi, UserChip, type PubUser } from '../community/shared';
+import { ClassGaps } from './gaps/ClassGaps';
 
 interface Assignment { id: string; title: string; kind: 'problem' | 'lecture' | 'exercise'; refId: string; due?: string }
 interface ClassDetail {
@@ -124,6 +125,7 @@ export const ClassesView: React.FC<{ classId?: string; onOpen: (id?: string) => 
                 <li><button type="button" onClick={() => void act(() => api(`/api/classes/${detail.id}`, { method: 'DELETE' }), () => onOpen())} className="text-xs text-slate-500 hover:text-rose-600">{vi ? 'Rời lớp' : 'Leave class'}</button></li>
               </ul>
             )}
+            <ClassGaps classId={detail.id} isTeacher={detail.isTeacher} onOpenTest={(id) => onGo('gaps', `test-${id}`)} />
             {detail.isTeacher && <button type="button" onClick={() => { if (window.confirm(vi ? 'Xoá lớp này?' : 'Delete this class?')) void act(() => api(`/api/classes/${detail.id}`, { method: 'DELETE' }), () => onOpen()); }} className="mt-6 text-xs text-slate-500 hover:text-rose-600">{vi ? 'Xoá lớp' : 'Delete class'}</button>}
           </>
         )}

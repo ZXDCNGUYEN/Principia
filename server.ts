@@ -14,6 +14,8 @@ import { registerAccountRoutes } from './server/accountRoutes.ts';
 import { AdminHub } from './server/adminHub.ts';
 import { PracticeHub } from './server/practiceHub.ts';
 import { ExerciseHub } from './server/exerciseHub.ts';
+import { LearningHub } from './server/learningHub.ts';
+import { DuelHub } from './server/duelHub.ts';
 import { ChatHub } from './server/chatHub.ts';
 import { CommunityHub } from './server/communityHub.ts';
 import { initCloudSync, cloudSyncStatus } from './server/cloudSync.ts';
@@ -71,7 +73,15 @@ adminHub.register(app);
 const practiceHub = new PracticeHub(
   path.resolve(process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')),
   accountStore,
-  { isAdmin: (u) => adminHub.isAdmin(u), isBlocked: (id) => adminHub.isUserBlocked(id) }
+  {
+    isAdmin: (u) => adminHub.isAdmin(u),
+    isBlocked: (id) => adminHub.isUserBlocked(id),
+    onVerdict: (userId, problemId, title, ok) => learningHub.noteWork(userId, ok, { key: `code:${problemId}`, kind: 'code', subject: 'cs', title, ref: problemId }),
+    onQuiz: (userId, lectureId, questions, answers) => {
+      const l = LECTURES.find((x) => x.id === lectureId);
+      learningHub.addPaper(userId, `quiz:${lectureId}`, l?.title.vi ?? lectureId, l?.subject ?? 'other', questions, answers);
+    },
+  }
 );
 practiceHub.register(app);
 const chatHub = new ChatHub(
@@ -269,12 +279,12 @@ const ROADMAP_SCHEMA = {
   required: ['summary', 'weeks'],
 };
 
-type AiJsonArgs = { system: string; prompt: string; schema: unknown; image?: { mimeType: string; data: string }; deep?: boolean };
+type AiJsonArgs = { system: string; prompt: string; schema: unknown; image?: { mimeType: string; data: string }; images?: Array<{ mimeType: string; data: string }>; deep?: boolean };
 const aiJson = sharedKeyPool.hasKeys()
-  ? async ({ system, prompt, schema, image, deep }: AiJsonArgs) => {
+  ? async ({ system, prompt, schema, image, images, deep }: AiJsonArgs) => {
       const response = await sharedKeyPool.executeWithFailover((apiKey) =>
         geminiGenerate(apiKey, {
-          contents: [{ role: 'user', parts: [{ text: prompt }, ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.data } }] : [])] }],
+          contents: [{ role: 'user', parts: [{ text: prompt }, ...[...(image ? [image] : []), ...(images ?? [])].map((x) => ({ inlineData: { mimeType: x.mimeType, data: x.data } }))] }],
           config: {
             systemInstruction: system,
             responseMimeType: 'application/json',
@@ -293,7 +303,10 @@ const exerciseHub = new ExerciseHub(
   {
     ai: aiJson,
     schemas: { exercise: EXERCISE_SCHEMA, grade: GRADE_SCHEMA },
-    recordScore: (userId, id, subject, score, correct) => practiceHub.recordExercise(userId, id, subject, score, correct),
+    recordScore: (userId, id, subject, score, correct) => {
+      learningHub.noteWork(userId, !!correct, { key: `ex:${id}`, kind: 'exercise', subject, title: exerciseHub.find(id)?.title ?? id, ref: id });
+      return practiceHub.recordExercise(userId, id, subject, score, correct);
+    },
     isAdmin: (u) => adminHub.isAdmin(u),
   }
 );
@@ -326,6 +339,12 @@ const examHub = new ExamHub(DATA_ROOT, accountStore, {
   exercises: { find: (id) => exerciseHub.find(id), bank: () => exerciseHub.bankList() },
   judge: { has: (id) => practiceHub.hasTests(id), run: (id, language, code) => practiceHub.judgeQueued(id, language, code) },
   notify: (u, kind, text, link) => communityHub.notify(u, kind, text, link),
+  mistakes: {
+    paper: (userId, id, title, subject, qs, answers) => learningHub.addPaper(userId, id, title, subject, qs, answers),
+    task: (userId, t, title, subject) => learningHub.noteWork(userId, false, t.kind === 'code'
+      ? { key: `code:${t.ref}`, kind: 'code', subject: 'cs', title: practiceHub.titleOf(t.ref), ref: t.ref }
+      : { key: `ex:${t.ref}`, kind: 'exercise', subject, title: exerciseHub.find(t.ref)?.title ?? title, ref: t.ref }),
+  },
   // Email reminders only when a Resend key is configured (RESEND_API_KEY, MAIL_FROM).
   email: process.env.RESEND_API_KEY && process.env.MAIL_FROM ? async (to, subject, html) => {
     await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject, html }), signal: AbortSignal.timeout(10_000) });
@@ -366,6 +385,24 @@ const roomHub = new RoomHub(DATA_ROOT, accountStore, {
   hasProblem: (id) => practiceHub.hasProblem(id),
 });
 roomHub.register(app);
+const learningHub = new LearningHub(DATA_ROOT, accountStore, {
+  ai: aiJson,
+  isAdmin: (u) => adminHub.isAdmin(u),
+  isBlocked: (id) => adminHub.isUserBlocked(id),
+  exercise: (id) => exerciseHub.find(id),
+  classes: { isTeacher: (u, c) => communityHub.isTeacher(u, c), isMember: (u, c) => communityHub.isMember(u, c), students: (c) => communityHub.classStudents(c), name: (c) => communityHub.className(c) },
+  notify: (u, kind, text, link) => communityHub.notify(u, kind, text, link),
+  touchDay: (u) => practiceHub.touchDay(u),
+});
+learningHub.register(app);
+const duelHub = new DuelHub(DATA_ROOT, accountStore, {
+  isBlocked: (id) => adminHub.isUserBlocked(id),
+  exercises: () => exerciseHub.bankList(),
+  notify: (u, kind, text, link) => communityHub.notify(u, kind, text, link),
+  touchDay: (u) => practiceHub.touchDay(u),
+});
+duelHub.register(app);
+accountStore.onDelete((id) => { learningHub.forget(id); duelHub.forget(id); });
 registerAiRoadmap(app, aiJson, ROADMAP_SCHEMA, accountStore, practiceHub);
 
 /** Admin-only: sends a tiny request to Gemini and reports which model answered (or the error). */

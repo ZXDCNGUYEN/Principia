@@ -400,12 +400,18 @@ export class ExamHub {
   /** What a profile shows: rating per subject, plus rated rounds the user joined that have not ended yet. */
   profileRatings(userId: string) {
     for (const c of this.data.contests) this.reward(c);
-    const titles = new Map(this.data.contests.map((c) => [c.id, c.title]));
+    const byId = new Map(this.data.contests.map((c) => [c.id, c]));
     const mine = this.ratingsOf(userId);
     return {
       subjects: RATED_SUBJECTS.flatMap((subject) => {
-        const r = mine[subject]; const last = r?.history.at(-1);
-        return r && last ? [{ subject, rating: r.rating, contests: r.contests, last: { title: titles.get(last.contestId) ?? last.contestId, delta: last.delta, rank: last.rank } }] : [];
+        const r = mine[subject];
+        if (!r?.history.length) return [];
+        const history = r.history.map((h) => {
+          const c = byId.get(h.contestId), e = c?.entries[userId];
+          const total = c ? (c.format === 'problems' ? c.tasks?.length ?? 0 : c.questions.length) : 0;
+          return { ...h, title: c?.title ?? h.contestId, open: !!c, solved: e && total ? `${e.correct}/${total}` : null };
+        });
+        return [{ subject, rating: r.rating, contests: r.contests, history }];
       }),
       pending: this.data.contests
         .filter((c) => c.div && !c.ratingApplied && RATED_SUBJECTS.includes(c.subject as RatedSubject) && c.entries[userId] && !c.entries[userId].upsolveOnly)

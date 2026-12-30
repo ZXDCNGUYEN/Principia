@@ -53,7 +53,7 @@ test('profile ratings show a running round as pending and a finished one as rate
   assert.deepEqual([running.subjects.length, running.pending.map((c) => c.id)], [0, ['now']]);
   const ended = hub([round('old', 200)]).profileRatings('u1');
   assert.equal(ended.pending.length, 0);
-  assert.deepEqual(ended.subjects.map((s) => [s.subject, s.rating, s.contests, s.last.rank]), [['math', 1224, 1, 1]]);
+  assert.deepEqual(ended.subjects.map((s) => [s.subject, s.rating, s.contests, s.history.at(-1)!.rank]), [['math', 1224, 1, 1]]);
 });
 
 test('a round counts for a single contestant, and rounds rated +0 by the old rules are upgraded once', () => {
@@ -65,10 +65,9 @@ test('a round counts for a single contestant, and rounds rated +0 by the old rul
   const round = (id: string, div: Div, ratings: number[], applied: boolean) => ({ id, title: id, kind: 'weekly', subject: 'math', div, start: new Date(Date.now() - 200 * 60_000).toISOString(), durationMin: 120, questions: [], format: 'problems', ratingApplied: applied, tasks: ratings.map((rating, i) => ({ ref: `x${i}`, kind: 'answer', rating })), entries: { u1: { answers: [], correct: ratings.length, at: '', ms: 1000, tasks: solved(ratings.length) } } });
   const rounds = (applied: boolean) => [round('d2', 'div2', [1200, 1200, 1200, 1700, 1700, 2200, 2200], applied), round('d1', 'div1', [1700, 1700, 2200, 2200, 2200, 2700], applied), round('gm', 'gm', [2200, 2200, 2200, 2700, 2700], applied)];
   const fresh = hub(rounds(false)).profileRatings('u1').subjects[0];
-  assert.ok(fresh.rating > 1450 && fresh.rating < 1600 && fresh.last.delta > 90, JSON.stringify(fresh));
+  assert.ok(fresh.rating > 1450 && fresh.rating < 1600 && fresh.history.at(-1)!.delta > 90 && fresh.history.every((h, i) => h.rating === (fresh.history[i - 1]?.rating ?? 1200) + h.delta), JSON.stringify(fresh));
   // The same three rounds as the old version stored them: contests rated, every delta 0.
-  const at = new Date().toISOString();
-  const history = ['d2', 'd1', 'gm'].map((contestId) => ({ contestId, rating: 1200, delta: 0, rank: 1, at }));
+  const history = ['d2', 'd1', 'gm'].map((contestId) => ({ contestId, rating: 1200, delta: 0, rank: 1, at: fresh.history[0].at }));
   const old = hub(rounds(true), { ratings: { u1: { math: { rating: 1200, contests: 3, history } } } });
   assert.deepEqual(old.profileRatings('u1').subjects[0], fresh);
   old.flush();
